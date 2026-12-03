@@ -1010,7 +1010,7 @@ function render(){
     `<div class="sum"><div class="k">KFRE 5 años</div><div class="v">${R.k4?pct((R.k8||R.k4).y5):'—'}</div><div class="s">${R.k4?(R.k8?'8 variables':'4 variables')+' · 2 años '+pct((R.k8||R.k4).y2):'Requiere FGe y CAC'}</div></div>`+(R.k4?(()=>{const kk=R.k8||R.k4,KK=kdigoKfre(kk,R.egfr,R.acr);const sm=KK.summary.charAt(0).toUpperCase()+KK.summary.slice(1);
       return `<div class="sum wide"><div class="widehead"><div class="k">Interpretación KFRE para atención primaria · KDIGO 2024</div><button type="button" data-copy="sumKfre">Copiar</button></div><div class="v">${sm}</div><div class="s" id="sumKfre">${kfrePCshort(S,R,kk,KK)}</div></div>`;})():'')
   ].join('');
-  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderPresc();
+  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
 }
 const EQN={ckd21:'CKD-EPI 2021',ckd09:'CKD-EPI 2009',ekfc:'EKFC',crcys:'CKD-EPI cr-cis 2021',cys:'CKD-EPI cis 2012'};
 
@@ -1521,6 +1521,143 @@ TABS.forEach(([t])=>{if(t==='rep'||t==='tto'||t==='presc')return;const pan=docum
   sc.innerHTML=`<h2>Texto de esta pestaña <span class="ref">datos, cálculos y recomendaciones</span></h2><div class="opts"><span class="note">Se actualiza con cada cambio.</span><div class="btns" style="margin-left:auto"><button type="button" class="primary" data-copyta="tx_${t}">Copiar texto</button></div></div><textarea class="out" id="tx_${t}" readonly spellcheck="false" aria-label="Texto de la pestaña"></textarea>`;
   pan.appendChild(sc);});
 function renderTabTexts(){TABS.forEach(([t])=>{const ta=$('tx_'+t);if(!ta)return;ta.value=tabText(t);ta.rows=Math.min(60,ta.value.split('\n').length+2);});}
+// ===== Texto resumido por pestaña =====
+const bJoin=a=>{a=a.filter(Boolean);return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];};
+const bCap=x=>x?x.charAt(0).toUpperCase()+x.slice(1):x;
+const bLc=x=>x?(/^[A-Z]{2,}|^[A-Z][a-z]?[A-Z(₂]|^c[A-Z]|^Lp|^HF|^IECA|^iS/.test(x)?x:x.charAt(0).toLowerCase()+x.slice(1)):x;
+const bDot=x=>x?(x=x.trim(),/[.:]$/.test(x)?x:x+'.'):'';
+function bWho(S){const sx=S.sex==='f'?'Mujer':S.sex==='m'?'Varón':'Paciente';return sx+(ok(S.age)?' de '+f(S.age)+' años':'');}
+function bRec(col,title){const el=$(col);if(!el)return '';const sc=[...el.querySelectorAll(':scope > section.res')].find(x=>norm(x.querySelector('h2').childNodes[0].textContent).startsWith(title));
+  if(!sc)return '';return cardSplit(sc).rec.map(l=>l.trim().replace(/^- /,'').replace(/^AVISO: /,'')).filter(Boolean).join(' ');}
+function bDatos(home){const G=[];let last=null;
+  REG.forEach(({f:fl,sec,tab,home:h})=>{if((home==='datos'?h:tab)!==home)return;const val=inputVal(fl);if(val==null)return;
+    const lab=norm(fl.l).replace(/ ↻$/,'');if(sec!==last){G.push({sec,it:[]});last=sec;}G[G.length-1].it.push(val==='Sí'?bLc(lab):bLc(lab)+' '+val);});
+  return G.map(g=>g.sec+': '+bJoin(g.it)+'.');}
+function bKdigoRisk(G,A){const gi={G1:0,G2:0,G3a:1,G3b:2,G4:3,G5:3}[G];const ai={A1:0,A2:1,A3:2}[A];if(gi==null||ai==null)return '';
+  return ['bajo','moderado','alto','muy alto'][Math.min(3,gi+ai)];}
+function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
+  const ldlOff=ok(R.ldl)&&ok(R.goal)&&R.ldl>R.goal;
+  switch(t){
+  case 'ant':{const o=antSections();
+    P.push(bDot(o.alg)+' '+(o.comL.length?'Antecedentes personales: '+bJoin(o.comL.map(bLc))+'.':'Sin antecedentes personales de interés registrados.'));
+    const stg=(o.smk.match(/\((precontemplación|contemplación|preparación|acción|mantenimiento)\)/)||[])[1];
+    const tb=S.smk===2?'fumador activo'+(ok(R.packs)?' ('+f(R.packs,1)+' paquetes-año'+(R.fag!=null?', Fagerström '+R.fag+'/10':'')+')':'')+(stg?', en fase de '+stg:''):S.smk===1?'exfumador'+(ok(R.packs)?' ('+f(R.packs,1)+' paquetes-año)':''):S.smk===0?'nunca fumador':bLc(o.smk).replace(/\.$/,'');
+    const au=(o.alc.match(/AUDIT-C \d+\/12, (negativo|positivo)/)||[])[0];
+    const al=R.alc&&R.alc.ube?`${f(R.alc.ube)} UBE/semana (${f(R.alc.g/7,1)} g/día)`+(au?', '+au.replace(/, (negativo|positivo)/,' ($1 para consumo de riesgo)'):''):bLc(o.alc).replace(/\.$/,'');
+    P.push('Hábitos: tabaco, '+tb+'; alcohol, '+al+'.');break;}
+  case 'tto':{const o=antSections();
+    P.push(o.tto.length?'Tratamiento actual: '+o.tto.join('; ')+'.':'Sin tratamiento cardiovascular registrado.');
+    if(o.reg)P.push('Intensidad hipolipemiante equivalente (tabla 11): '+bLc(o.reg)+'.');
+    if(o.other)P.push('Otros tratamientos: '+bDot(o.other));break;}
+  case 'datos':{const ex=[];
+    if(ok(S.wt)&&ok(S.ht))ex.push(`peso ${f(S.wt)} kg, talla ${f(S.ht)} cm (IMC ${f(R.bmi,1)} kg/m²)`);
+    const D=bDatos('datos');P.push(bWho(S)+(ex.length?'; '+ex.join('; '):'')+'.');
+    if(D.length)P.push(D.join(' '));else P.push('Sin datos clínicos introducidos.');
+    if(ok(R.egfr))P.push(`Valores derivados: FGe ${f(R.egfr)} mL/min/1,73 m² (${EQN[R.eqUsed]})${ok(R.ldl)?`, cLDL ${f(R.ldl)} mg/dL (${R.ldlSrc})`:''}${ok(R.nonhdl)?`, c-no-HDL ${f(R.nonhdl)} mg/dL`:''}.`);
+    else if(ok(R.ldl))P.push(`Valores derivados: cLDL ${f(R.ldl)} mg/dL (${R.ldlSrc})${ok(R.nonhdl)?`, c-no-HDL ${f(R.nonhdl)} mg/dL`:''}.`);
+    break;}
+  case 'resumen':{
+    if(R.cat==null){P.push(bWho(S)+'. Riesgo vascular global no clasificable: faltan edad, sexo, PAS, colesterol total y cHDL, o una condición que clasifique por sí misma.');}
+    else{let a=`${bWho(S)} con riesgo vascular global ${CATN[R.cat].toLowerCase()} (Estándares SEA 2026)${R.why.length?', por '+bJoin(R.why.map(bLc)):''}.`;
+      if(ok(R.score))a+=` ${R.model} a 10 años: ${pct(R.score)}${R.lpaC>1&&ok(R.scoreAdj)?' ('+pct(R.scoreAdj)+' ajustado por Lp(a))':''}`+(R.vage&&ok(R.vage.v)?`; edad vascular ${f(R.vage.v)} años.`:'.');
+      P.push(a);}
+    const fr=[...(R.frv||[])];if(R.ckd&&!fr.some(x=>/ERC/.test(x)))fr.push('ERC '+R.ckd);
+    const det=[fr.length?'factores de riesgo: '+bJoin(fr.map(bLc)):'',R.lod&&R.lod.length?'lesión de órgano diana: '+bJoin(R.lod.map(bLc)):'',R.evs&&R.evs.length?'enfermedad subclínica: '+bJoin(R.evs):'',R.mods&&R.mods.length?'moduladores: '+bJoin(R.mods.map(bLc)):''].filter(Boolean);
+    if(det.length)P.push(bCap(det.join('; '))+'.');
+    const off=[],on=[];
+    if(ok(R.ldl)&&ok(R.goal))(ldlOff?off:on).push(`cLDL ${f(R.ldl)} mg/dL (meta ${f(R.goal)})`);
+    if(ok(R.nonhdl)&&ok(R.nhT))(R.nonhdl>=R.nhT?off:on).push(`c-no-HDL ${f(R.nonhdl)} mg/dL (<${R.nhT})`);
+    if(ok(S.sbp)&&ok(S.dbp))((S.sbp>=130||S.dbp>=80)?off:on).push(`PA ${f(S.sbp)}/${f(S.dbp)} mmHg (<130/80)`);
+    if(S.dm&&ok(S.a1c))(S.a1c>=7?off:on).push(`HbA1c ${f(S.a1c,1)} %`);
+    if(ok(R.bmi))(R.bmi>=25?off:on).push(`IMC ${f(R.bmi,1)} kg/m²`);
+    if(S.smk===2)off.push('tabaquismo activo');
+    if(off.length||on.length)P.push((off.length?'Fuera de objetivo: '+bJoin(off)+'.':'')+(on.length?(off.length?' En objetivo: ':'En objetivo: ')+bJoin(on)+'.':''));
+    if(ok(R.egfr)){const kk=R.k8||R.k4;P.push(`Función renal: FGe ${f(R.egfr)} mL/min/1,73 m²${R.G?' ('+R.G+(R.Acat?' '+R.Acat:'')+')':''}`+(kk?`; KFRE ${pct(kk.y5)} a 5 años, ${R.kdigoK?R.kdigoK.summary:''}.`:'.'));}
+    const pr=bRec('rsum','Prioridades');if(pr&&!/^Sin prioridades/.test(pr))P.push('Prioridades: '+pr);
+    break;}
+  case 'global':{
+    if(R.cat==null){P.push('No es posible clasificar el riesgo vascular global: introduce edad, sexo, PAS, colesterol total y cHDL en Datos clínicos, o una condición que clasifique por sí misma (EVA, DM, ERC).');break;}
+    let a=`Riesgo vascular global ${CATN[R.cat].toLowerCase()} (tabla 7)${R.why.length?' por '+bJoin(R.why.map(bLc)):''}.`;
+    if(ok(R.score)){a+=` ${R.model} a 10 años: ${pct(R.score)}`;if(R.lpaC>1&&ok(R.scoreAdj))a+=`; con Lp(a) ${f(R.lpaMg)} mg/dL (×${f(R.lpaC,2)}) asciende a ${pct(R.scoreAdj)}`;a+='.';}
+    if(R.vage&&ok(R.vage.v)&&ok(S.age))a+=` Edad vascular ${f(R.vage.v)} años (${R.vage.v>=S.age?'+':''}${f(R.vage.v-S.age)} respecto a la cronológica).`;
+    P.push(a);
+    if(ok(R.ldlT)){let b=`Objetivo: cLDL <${R.ldlT} mg/dL${R.cat>=1?' y descenso ≥50 %':''}, c-no-HDL <${R.nhT} mg/dL.`;
+      if(ok(R.ldl))b+=ldlOff?` Con un cLDL de ${f(R.ldl)} mg/dL hace falta una reducción del ${f(R.need*100)} % desde el basal`:` cLDL actual ${f(R.ldl)} mg/dL: en objetivo.`;
+      if(ldlOff){const hit=document.querySelector('#r_global .tall tbody tr.hit td');b+=hit?`; la pauta mínima suficiente es ${bLc(norm(hit.textContent).replace(/ · .*$/,''))}.`:'.';}
+      P.push(b);}
+    const rc=bRec('r_global','Objetivo y tratamiento');if(rc&&ldlOff)P.push(rc);
+    break;}
+  case 'renal':{
+    if(!ok(R.egfr)){P.push('Sin FGe: introduce creatinina (o cistatina C), edad y sexo.');break;}
+    const kr=bKdigoRisk(R.G,R.Acat);
+    P.push(`FGe ${f(R.egfr)} mL/min/1,73 m² (${EQN[R.eqUsed]})${ok(R.acr)?` y CAC ${f(R.acr)} mg/g`:''}: ${R.G}${R.Acat?' '+R.Acat:''}${kr?', riesgo pronóstico KDIGO '+kr:''}.`+(R.ckd?` A efectos del riesgo vascular, ERC ${R.ckd}.`:''));
+    const kk=R.k8||R.k4;
+    if(kk){P.push(`KFRE de ${R.k8?8:4} variables: ${pct(kk.y2)} a 2 años y ${pct(kk.y5)} a 5 años. Según KDIGO 2024, ${R.kdigoK.summary}${R.egfr>=60?' (la KFRE no está validada con FGe ≥60)':''}.`);}
+    else P.push('KFRE no calculable: requiere FGe y cociente albúmina/creatinina.');
+    if(R.ckd||(ok(R.acr)&&R.acr>=30))P.push(`Nefroprotección: control de la PA${ok(R.acr)&&R.acr>=30?', IECA o ARA-II a dosis máxima tolerada':''}, iSGLT2, ajuste de fármacos al filtrado y evitar AINE. Repetir FGe y CAC ${{bajo:1,moderado:1,alto:2,'muy alto':3}[kr]||1} ${({bajo:1,moderado:1,alto:2,'muy alto':3}[kr]||1)>1?'veces':'vez'} al año.`);
+    break;}
+  case 'lip':{
+    const a=[ok(S.tc)?'CT '+f(S.tc):'',ok(S.hdl)?'cHDL '+f(S.hdl):'',ok(S.tg)?'TG '+f(S.tg):''].filter(Boolean);
+    if(!a.length&&!ok(R.ldl)){P.push('Sin perfil lipídico introducido.');break;}
+    P.push(`Perfil lipídico: ${a.join(', ')} mg/dL`+(ok(R.ldl)?`; cLDL ${f(R.ldl)} mg/dL (${R.ldlSrc})`:'')+(ok(R.nonhdl)?`, c-no-HDL ${f(R.nonhdl)}`:'')+(ok(R.rem)?` y colesterol remanente ${f(R.rem)} mg/dL`:'')+'.'+(ok(R.lpaMg)?` Lp(a) ${f(R.lpaMg)} mg/dL (≈${f(R.lpaNmol)} nmol/L).`:''));
+    const dx=(R.lipDx||[]).filter(d=>d[0]!=='Triglicéridos').map(d=>bLc(d[0])+(/^(Leve|Moderada|Grave)/.test(d[1])?' '+bLc(d[1].split(' (')[0]):''));
+    let b=dx.length?'Diagnósticos: '+bJoin(dx)+'.':'Sin alteraciones lipídicas destacables.';
+    if(R.dlcn)b+=` Dutch Lipid Clinic Network: ${R.dlcn.tot} punto${R.dlcn.tot===1?'':'s'}, ${bLc(R.dlcn.cls)}.`;
+    if(R.lipRef&&R.lipRef.length)b+=` Criterio de derivación a Unidad de Lípidos: ${R.lipRef.join(', ')}.`;
+    if(R.pcsk)b+=` iPCSK9 (tabla 13): ${R.pcsk.yes?'cumple':'no cumple'} el criterio de cLDL >${R.pcsk.th} mg/dL.`;
+    P.push(b);
+    if(ok(R.ldl)&&ok(R.goal))P.push(ldlOff?`cLDL fuera de objetivo (meta ${f(R.goal)} mg/dL; reducción necesaria ${f(R.need*100)} %): ver pautas en Riesgo global.`:`cLDL en objetivo (meta ${f(R.goal)} mg/dL).`);
+    if(R.ldlSrc==='Friedewald'&&S.tg>=175)P.push('Con estos TG, Friedewald puede infraestimar el cLDL; preferible cLDL directo.');
+    break;}
+  case 'met':{
+    if(R.bpc&&ok(S.sbp)){let a=`PA ${f(S.sbp)}/${f(S.dbp)} mmHg: ${bLc(R.bpc.n)}${R.bpc.isol?' sistólica aislada':''}${R.htaStage?', estadio '+R.htaStage:''}`;
+      if(R.oh!=null&&R.oh!==false)a+=', con hipotensión ortostática';a+='.';if(R.mapaPh)a+=` MAPA: ${bLc(R.mapaPh)}${R.mapaNoct?', con HTA nocturna':''}.`;
+      a+=R.fr&&R.fr.state===2?' Paciente frágil: individualizar el objetivo (no bajar de 120/70).':S.age>=80?' Objetivo individualizado (no bajar de 120/70).':' Objetivo: PAS <130 (no <120) y PAD 70-79 mmHg.';P.push(a);}
+    if(R.glyRows&&R.glyRows.length){const msg=bRec('r_met','Metabolismo');P.push(R.glyRows.map(r=>{const[x,y]=r[1].split(' · ');return r[0]+' '+x+(y?(y==='Normal'?' (normal)':', en rango de '+y.toLowerCase()):'');}).join('; ')+'.'+(msg?' '+bCap(msg.replace(/^(Prediabetes|Valores en rango de diabetes): ?/,'')):''));}
+    if(ok(R.bmi)){const w=v('waist');let c2=`IMC ${f(R.bmi,1)} kg/m² (${bLc(R.bmiCls)})`+(ok(w)?`, perímetro abdominal ${f(w)} cm${w>=(S.sex==='m'?94:80)?' (elevado)':''}`:'')+'.';
+      if(R.bmi>=25&&ok(S.wt))c2+=` Objetivo: perder un 7-10 % (${f(S.wt*0.07,1)}-${f(S.wt*0.10,1)} kg).`;
+      P.push(c2);}
+    if(R.smc&&R.smc.length)P.push(R.sm?`Síndrome metabólico (${R.smc.length}/5 criterios: ${bJoin(R.smc.map(bLc))}).`:`No cumple criterios de síndrome metabólico (${R.smc.length}/5).`);
+    if(!P.length)P.push('Sin datos de PA, glucemia ni peso.');
+    break;}
+  case 'life':{
+    let a=S.smk===2?'Fumador activo':S.smk===1?'Exfumador':S.smk===0?'Nunca fumador':'';
+    if(S.smk===2){const x=[ok(R.packs)?f(R.packs,1)+' paquetes-año':'',R.fag!=null?'Fagerström '+R.fag+'/10':'',R.hsi!=null?'HSI '+R.hsi+'/6 (dependencia '+(R.hsi<=2?'baja':R.hsi<=4?'moderada':'alta')+')':''].filter(Boolean);
+      a+=(x.length?': '+x.join(', '):'')+'. Aconsejar el abandono en cada visita; vareniclina, citisina o bupropión, con o sin sustitutos de nicotina, junto con tratamiento conductual.';}
+    else if(a){a+=ok(R.packs)?' ('+f(R.packs,1)+' paquetes-año).':'.';}
+    if(a)P.push(a);
+    if(R.alc&&R.alc.ube)P.push(`Alcohol: ${f(R.alc.ube)} UBE/semana (${f(R.alc.g/7,1)} g/día), ${R.alc.g/7>R.alc.lim?'por encima':'por debajo'} del límite recomendado de ${R.alc.lim} g/día.`);
+    const h=[R.medas?`MEDAS ${R.medas}/14 (${R.medas>=9?'buena':'baja'} adherencia a la dieta mediterránea)`:'',R.ipaq?`IPAQ ${f(R.ipaq.T)} MET-min/semana (actividad ${R.ipaq.lvl.toLowerCase()})`:''].filter(Boolean);
+    if(h.length)P.push(bCap(h.join('; '))+'.');
+    if(!P.length)P.push('Sin datos de hábitos introducidos.');
+    break;}
+  case 'fa':{
+    if(R.cha){const it=($('r_fa').querySelectorAll('section.res')[0]||{}).querySelectorAll?[...$('r_fa').querySelectorAll('section.res')[0].querySelectorAll('.note')].map(n=>norm(n.textContent)).find(x=>/\+\d/.test(x)):'';
+      P.push(`CHA₂DS₂-VA ${R.cha.pts}/9${it?' ('+it.replace(/ · /g,', ')+')':''}: ${bLc(R.cha.rec).replace(': ',', ')}`+(S.sbp>160?' Con PAS >160 mmHg, mejorar el control de la PA antes de anticoagular.':''));}
+    if(c('mech'))P.push('Prótesis valvular mecánica: ACOD contraindicados; usar AVK (INR 2-3, TTR >65 %).');
+    else if(ok(R.cg)&&R.doac)P.push(`Con aclaramiento de creatinina (Cockcroft-Gault) de ${f(R.cg)} mL/min, dosis de ACOD: ${R.doac.map(d=>bLc(d[0])+' '+bLc(d[1])).join('; ')}.`);
+    else P.push('Dosis de ACOD: necesita edad, sexo, peso y creatinina.');
+    break;}
+  case 'frag':{const F=R.fr||{};
+    if(F.state==null){P.push('Fragilidad sin evaluar.'+(ok(S.age)&&S.age>=70?' En ≥70 años se recomienda cribado con FRAIL, CFS o SPPB.':''));}
+    else{const st=['robusto','prefrágil','frágil'][F.state];const sc=[];
+      if(F.cfs)sc.push('CFS '+F.cfs+'/9');sc.push('FRAIL '+F.frailN+'/5');if(F.friedAny||(F.fried&&F.fried.length))sc.push('Fried '+F.fried.length+'/5');if(F.sppb!=null)sc.push('SPPB '+F.sppb+'/12');if(F.barthelDone)sc.push('Barthel '+F.barthel+'/100');if(ok(F.speed))sc.push('velocidad de marcha '+f(F.speed,2)+' m/s');
+      P.push(`Paciente ${st} (${sc.join(', ')})`+(F.flags.length?`; criterios de fragilidad: ${bJoin(F.flags.map(bLc))}`:F.pre.length?`; criterios de prefragilidad: ${bJoin(F.pre.map(bLc))}`:'')+'.');
+      if(F.state===2)P.push('Implicaciones: HbA1c 7-8,5 % evitando hipoglucemias, objetivo de PA individualizado con medida en bipedestación, la fragilidad no contraindica la anticoagulación, revisar polifarmacia antes de intensificar hipolipemiantes y prescribir ejercicio multicomponente.');}
+    break;}
+  case 'q':{const x=[];
+    if(ok(R.itbMin))x.push(`ITB más bajo ${f(R.itbMin,2)}${R.itbMin<0.9?' (patológico: enfermedad arterial periférica)':R.itbMin>=1.4?' (≥1,4: calcificación arterial)':' (normal)'}`);
+    if(R.edin)x.push('cuestionario de Edimburgo: '+bLc(R.edin));
+    if(R.squed!=null)x.push(`SQUED ${R.squed}/15 (${R.squed<=12?'sugiere disfunción eréctil, que puede preceder a la enfermedad coronaria':'sin disfunción eréctil'})`);
+    P.push(x.length?bCap(x.join('; '))+'.':'Sin cuestionarios completados.');break;}
+  default:return '';}
+  return P.filter(Boolean).map(p=>p.replace(/\s+/g,' ').replace(/\.\./g,'.').trim()).join('\n\n');}
+TABS.forEach(([t])=>{if(t==='rep'||t==='presc')return;const pan=document.querySelector(`.panel[data-tab="${t}"]`);if(!pan)return;
+  const sc=document.createElement('section');sc.className='card box';sc.style.gridColumn='1/-1';
+  sc.innerHTML=`<h2>Texto resumido <span class="ref">en párrafos, para la historia clínica</span></h2><div class="opts"><span class="note">Versión breve de esta pestaña. Se actualiza con cada cambio.</span><div class="btns" style="margin-left:auto"><button type="button" class="primary" data-copyta="br_${t}">Copiar texto</button></div></div><textarea class="out" id="br_${t}" readonly spellcheck="false" aria-label="Texto resumido de la pestaña"></textarea>`;
+  pan.appendChild(sc);});
+function renderBriefs(){TABS.forEach(([t])=>{const ta=$('br_'+t);if(!ta)return;let x='';try{x=briefText(t);}catch(e){console.error(e);x='';}
+  ta.value=x||'Sin datos suficientes.';ta.rows=Math.max(3,Math.min(30,Math.ceil(ta.value.length/130)+ta.value.split('\n').length));});}
 document.addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.copyta;if(!id)return;const ta=$(id);
   const fb=()=>{ta.focus();ta.select();toast('Texto seleccionado: cópialo con Ctrl/Cmd + C');};
   try{navigator.clipboard.writeText(ta.value).then(()=>toast('Texto copiado'),fb);}catch(_){fb();}});
