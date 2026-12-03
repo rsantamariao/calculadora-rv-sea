@@ -1725,7 +1725,7 @@ function renderEcg(S,R){const E=R.ecg;let h='';
 
 // ===== Importar analítica: lectura del informe, tabla editable y aplicación a la calculadora =====
 const LBN=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const LBG=['Hemograma','Bioquímica','Función renal','Perfil hepático','Perfil lipídico','Metabolismo glucídico','Hierro, tiroides y vitaminas','Marcadores cardiacos e inflamación','Coagulación','Orina','Otros'];
+const LBG=['Hemograma','Bioquímica','Función renal','Perfil hepático','Perfil lipídico','Metabolismo glucídico','Hierro, tiroides y vitaminas','Marcadores cardiacos e inflamación','Proteinograma e inmunoglobulinas','Coagulación','Orina','Otros'];
 const mm=(u,re)=>re.test(u||'');
 // [clave, etiqueta, grupo, patrón (texto normalizado), exclusión, variable destino, unidad por defecto, conversión]
 const LBF=[
@@ -1771,7 +1771,7 @@ const LBF=[
  ['mg','Magnesio','Bioquímica',/magnesio/,/orina/,'s_mg','mg/dL',(v,u)=>mm(u,/mmol/i)?{v:v*2.43,u:'mg/dL'}:{v,u:'mg/dL'}],
  ['osms','Osmolalidad plasmática','Bioquímica',/osmolal/,/orina/,'s_osm','mOsm/kg'],
  ['pt','Proteínas totales','Bioquímica',/proteinas totales/,/orina/,null,'g/dL'],
- ['alb','Albúmina','Bioquímica',/albumin/,/orina|cociente|\/|ratio|relacion|microalb/,'alb','g/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl/i)||v>10?{v:v/10,u:'g/dL'}:{v,u:'g/dL'}],
+ ['alb','Albúmina','Bioquímica',/albumin/,/orina|cociente|\/|ratio|relacion|microalb|\(ef\)|electrofor|porcentaje|%/,'alb','g/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl/i)||v>10?{v:v/10,u:'g/dL'}:{v,u:'g/dL'}],
  ['glu','Glucosa','Metabolismo glucídico',/glucosa|glucemia/,/orina|tolerancia|2 ?h/,'glu','mg/dL',(v,u)=>mm(u,/mmol/i)?{v:v*18,u:'mg/dL'}:{v,u:'mg/dL'}],
  ['a1c','HbA1c','Metabolismo glucídico',/glicosilada|glicada|hba1c|hemoglobina a1c|glicohemoglobina/,null,'a1c','%',(v,u)=>mm(u,/mmol\/mol/i)||v>20?{v:v/10.929+2.15,u:'%'}:{v,u:'%'}],
  ['ast','AST (GOT)','Perfil hepático',/\bast\b|\bgot\b|aspartato/,null,'ast','U/L'],
@@ -1796,6 +1796,34 @@ const LBF=[
  ['neu','Neutrófilos','Hemograma',/neutrofilos/,/%|porcentaje/,null,'×10³/µL',(v,u)=>v>=100?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
  ['lin','Linfocitos','Hemograma',/linfocitos/,/%|porcentaje/,null,'×10³/µL',(v,u)=>v>=100?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
  ['plt','Plaquetas','Hemograma',/plaquetas/,null,'plt','×10³/µL',(v,u)=>v>=1000?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
+ ['hcm','HCM','Hemograma',/^hemoglobina corpuscular|\bhcm\b/,null,null,'pg'],
+ ['chcm','CHCM','Hemograma',/concentracion de hemoglobina|\bchcm\b/,null,null,'g/dL'],
+ ['ade','ADE (RDW)','Hemograma',/dispersion de hematies|\bade\b|\brdw\b|amplitud de distribucion eritro/,null,null,'%'],
+ ['vpm','VPM','Hemograma',/volumen plaquetario|\bvpm\b|\bmpv\b/,null,null,'fL'],
+ ['mono','Monocitos','Hemograma',/monocitos/,/%|porcentaje|orina/,null,'×10³/µL',(v,u)=>v>=100?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
+ ['eos','Eosinófilos','Hemograma',/eosinofilos/,/%|porcentaje|orina/,null,'×10³/µL',(v,u)=>v>=100?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
+ ['baso','Basófilos','Hemograma',/basofilos/,/%|porcentaje|orina/,null,'×10³/µL',(v,u)=>v>=100?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
+ ['luc','Células LUC','Hemograma',/\bluc\b/,/%|porcentaje|orina/,null,'×10³/µL',(v,u)=>v>=100?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
+ ['neup','Neutrófilos (%)','Hemograma',/neutrofilos.*(%|porcentaje)/,/orina/,null,'%'],
+ ['linp','Linfocitos (%)','Hemograma',/linfocitos.*(%|porcentaje)/,/orina/,null,'%'],
+ ['monop','Monocitos (%)','Hemograma',/monocitos.*(%|porcentaje)/,/orina/,null,'%'],
+ ['eosp','Eosinófilos (%)','Hemograma',/eosinofilos.*(%|porcentaje)/,/orina/,null,'%'],
+ ['basop','Basófilos (%)','Hemograma',/basofilos.*(%|porcentaje)/,/orina/,null,'%'],
+ ['lucp','Células LUC (%)','Hemograma',/\bluc\b.*(%|porcentaje)/,/orina/,null,'%'],
+ ['agr','Cociente albúmina/globulina','Proteinograma e inmunoglobulinas',/albumin\w*\s*\/\s*globulin|cociente a\s*\/\s*g/,null,null,''],
+ ['albef','Albúmina (EF)','Proteinograma e inmunoglobulinas',/^albumin.*(\(ef\)|electrofor)/,/%|porcentaje|orina|\//,null,'g/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl/i)?{v:v/10,u:'g/dL'}:{v,u:'g/dL'}],
+ ['albefp','Albúmina (%)','Proteinograma e inmunoglobulinas',/^albumin.*(%|porcentaje)/,/orina|\//,null,'%'],
+ ['a1g','Alfa-1-globulinas','Proteinograma e inmunoglobulinas',/alfa.?1.?globulin/,/%|porcentaje|orina|\//,null,'g/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl/i)?{v:v/10,u:'g/dL'}:{v,u:'g/dL'}],
+ ['a1gp','Alfa-1-globulinas (%)','Proteinograma e inmunoglobulinas',/alfa.?1.?globulin.*(%|porcentaje)/,/orina|\//,null,'%'],
+ ['a2g','Alfa-2-globulinas','Proteinograma e inmunoglobulinas',/alfa.?2.?globulin/,/%|porcentaje|orina|\//,null,'g/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl/i)?{v:v/10,u:'g/dL'}:{v,u:'g/dL'}],
+ ['a2gp','Alfa-2-globulinas (%)','Proteinograma e inmunoglobulinas',/alfa.?2.?globulin.*(%|porcentaje)/,/orina|\//,null,'%'],
+ ['bg','Beta-globulinas','Proteinograma e inmunoglobulinas',/beta.?globulin/,/%|porcentaje|orina|\//,null,'g/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl/i)?{v:v/10,u:'g/dL'}:{v,u:'g/dL'}],
+ ['bgp','Beta-globulinas (%)','Proteinograma e inmunoglobulinas',/beta.?globulin.*(%|porcentaje)/,/orina|\//,null,'%'],
+ ['gg','Gammaglobulinas','Proteinograma e inmunoglobulinas',/gamma.?globulin/,/%|porcentaje|orina|\//,null,'g/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl/i)?{v:v/10,u:'g/dL'}:{v,u:'g/dL'}],
+ ['ggp','Gammaglobulinas (%)','Proteinograma e inmunoglobulinas',/gamma.?globulin.*(%|porcentaje)/,/orina|\//,null,'%'],
+ ['iga','IgA','Proteinograma e inmunoglobulinas',/inmunoglobulina a\b|\biga\b/,/orina|subclase|\biga\d/,null,'mg/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl|mg/i)?{v:v*100,u:'mg/dL'}:{v,u:'mg/dL'}],
+ ['igg','IgG','Proteinograma e inmunoglobulinas',/inmunoglobulina g\b|\bigg\b/,/orina|subclase|\bigg\d/,null,'mg/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl|mg/i)?{v:v*100,u:'mg/dL'}:{v,u:'mg/dL'}],
+ ['igm','IgM','Proteinograma e inmunoglobulinas',/inmunoglobulina m\b|\bigm\b/,/orina|subclase|\bigm\d/,null,'mg/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl|mg/i)?{v:v*100,u:'mg/dL'}:{v,u:'mg/dL'}],
  ['ferr','Ferritina','Hierro, tiroides y vitaminas',/ferritina/,null,null,'ng/mL'],
  ['ist','IST','Hierro, tiroides y vitaminas',/saturacion.{0,20}transferrina|indice de saturacion|\bist\b/,null,null,'%'],
  ['trf','Transferrina','Hierro, tiroides y vitaminas',/^transferrina\b/,/saturacion|indice/,null,'mg/dL'],
@@ -1830,7 +1858,7 @@ function lbParse(txt){const out=[],seen=new Set();const lines=txt.split(/\r?\n/)
         else{const t=raw.replace(/\t/g,'  ').trim().split(/\s{2,}/);const cell=(rawRest!=null?rawRest:t.length>1?t[1]:r).trim();if(!cell)continue;txtv=cell.replace(/\s+/g,' ').slice(0,90);}}
       seen.add(k);out.push({k,raw:line.trim(),val:txtv!=null?txtv:val,unit,ref});break;}});
   return out;}
-const LBU=u=>(u||'').replace(/^fl$/i,'fL').replace(/^meq/i,'mEq').replace(/^u\/l$/i,'U/L').replace(/\bdl\b/,'dL').replace(/(^|\/)l$/,'$1L').replace(/^ml/,'mL').replace(/\/ml\b/,'/mL').replace(/^u\/l$/,'U/L').replace(/^ui/,'UI').replace(/µui/,'µUI').replace(/1,73m2/,'1,73 m²');
+const LBU=u=>(u||'').replace(/^ratio$/i,'').replace(/^fl$/i,'fL').replace(/^meq/i,'mEq').replace(/^u\/l$/i,'U/L').replace(/\bdl\b/,'dL').replace(/(^|\/)l$/,'$1L').replace(/^ml/,'mL').replace(/\/ml\b/,'/mL').replace(/^u\/l$/,'U/L').replace(/^ui/,'UI').replace(/µui/,'µUI').replace(/1,73m2/,'1,73 m²');
 function lbRowFrom(k,val,unit,src,label,ref){const F=LBK[k];let v=val,u=LBU(unit),set=null;const conv=F&&F[7];
   if(typeof v==='number'&&conv){const rr=conv(v,unit||'');v=rr.v;u=rr.u;set=rr.set||null;}else if(F&&!u)u=F[6];
   let rf=null,flag='';
