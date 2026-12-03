@@ -123,6 +123,11 @@ tr.hit td{background:var(--ok-soft)} tr.cur td{background:var(--accent-soft)}
 .addrow3.presc{grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,.7fr) auto}
 @media (max-width:900px){.addrow3.presc{grid-template-columns:minmax(0,1fr)}}
 .fin a{color:var(--accent)}
+.bif{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;gap:6px;margin-top:8px}
+.bifh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bif .kv > :nth-child(even){font-family:var(--body);text-align:left}
+.bif .kv{grid-template-columns:minmax(120px,190px) minmax(0,1fr)}
+@media (max-width:560px){.bif .kv{grid-template-columns:minmax(0,1fr)}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips .chip button{border:none;background:none;padding:0 0 0 4px;font-size:14px;line-height:1;color:inherit;cursor:pointer}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
@@ -1318,15 +1323,52 @@ function nodeLines(el,out,ind,opts){
 
 // ===== Prescripción =====
 let PRESC=[];
-const NOFIN={grp:'nofin',t:'No financiado por el SNS (verificar)'};
-const FIN={
- 'Alirocumab':'ipcsk9','Evolocumab':'ipcsk9','Inclisirán':'ipcsk9',
- 'Ácido bempedoico':'bemp','Ácido bempedoico/ezetimiba':'bemp','Icosapento de etilo':'icos',
- 'Semaglutida subcutánea':'glp1','Semaglutida oral':'glp1','Dulaglutida':'glp1','Liraglutida':'glp1','Tirzepatida':'glp1','Insulina degludec/liraglutida':'glp1','Insulina glargina/lixisenatida':'glp1',
- 'Semaglutida 2,4 mg':'nofin','Liraglutida 3 mg':'nofin','Orlistat':'nofin','Naltrexona/bupropión':'nofin',
- 'Sacubitrilo/valsartán':'arni','Apixabán':'acod','Rivaroxabán':'acod','Edoxabán':'acod','Dabigatrán':'acod','Finerenona':'fine',
- 'Vareniclina':'tab','Citisina':'tab'};
-const FINTXT={ipcsk9:'Visado de inspección (financiación restringida)',bemp:'Financiación restringida (verificar condiciones)',icos:'Financiación restringida o no financiado (verificar)',glp1:'Visado de inspección en DM2 (criterio de IMC)',nofin:'No financiado por el SNS (verificar)',arni:'Visado de inspección',acod:'Visado de inspección (FA no valvular, IPT)',fine:'Financiación restringida (verificar condiciones)',tab:'Financiación condicionada a programa de deshabituación (verificar)'};
+// Situación de financiación según BIFIMED, recogida de fuentes que la reproducen (ver BIF_META)
+const BIF_META={revisado:'03/12/2026',nota:'Datos de BIFIMED (Ministerio de Sanidad) tomados de las fichas de acceso de Cardioteca, que citan textualmente BIFIMED y declaran su fecha de consulta. Revisados por Claude el 03/12/2026. No se han podido confirmar directamente en BIFIMED, porque su buscador no es accesible desde esta herramienta: compruébalos antes de prescribir.'};
+const SRC={
+ ap:['Cardioteca · Acceso en España: visados y financiación de lo que prescribe primaria','https://www.cardioteca.com/espacio-atencion-primaria/9244-acceso-en-espana-visados-y-financiacion-de-lo-que-prescribe.html'],
+ dm:['Cardioteca · Acceso en España: antidiabéticos, arGLP-1, tirzepatida, finerenona y antiobesidad','https://www.cardioteca.com/espacio-diabetes-cardiovascular/10087-acceso-en-espana.html'],
+ lip:['Cardioteca · Acceso en España: lípidos','https://www.cardioteca.com/espacio-lipidos/9434-acceso-en-espana.html'],
+ sca:['Cardioteca · Acceso en España: síndrome coronario agudo','https://www.cardioteca.com/espacio-sindrome-coronario-agudo/9513-acceso-en-espana.html'],
+ fa:['Cardioteca · Acceso en España: arritmias','https://www.cardioteca.com/espacio-arritmias/9090-acceso-en-espana.html']};
+// k: tipo de justificación · lvl: 'r' restringido, 'n' no financiado, 'h' hospital · est: estado literal · cond: condiciones · f: fecha de consulta en BIFIMED declarada por la fuente
+const BIF={
+ 'Alirocumab':{k:'ipcsk9',lvl:'h',est:'«Sí, con restricción a la indicación autorizada»',cond:'Dispensación en farmacia hospitalaria. Adultos con «C-LDL superior a 100 mg/dl» con la dosis máxima tolerada de estatinas (enfermedad cardiovascular establecida, HF). Niños de 8 a <18 años con HFHe: «C-LDL superior a 130 mg/dl».',f:'25/10/2026',s:'lip'},
+ 'Evolocumab':{k:'ipcsk9',lvl:'h',est:'«Sí, con restricción a la indicación autorizada»',cond:'Dispensación en farmacia hospitalaria. Pacientes «no controlados (definido como c-ldl superior a 100 mg/dl) con la dosis maxima tolerada de estatinas»: enfermedad cardiovascular establecida, HFHo y HFHe. La indicación ampliada por VESALIUS-CV (alto riesgo sin enfermedad establecida) figura «Sin petición de financiación».',f:'25/10/2026',s:'lip'},
+ 'Inclisirán':{k:'ipcsk9',lvl:'h',est:'«Sí, con restricción a la indicación autorizada»',cond:'Dispensación en farmacia hospitalaria. «Se financia para los siguientes grupos de pacientes»: c-LDL superior a 100 mg/dl con «la dosis máxima tolerada de estatinas (sola o en combinación con ezetimibe)».',f:'25/10/2026',s:'lip'},
+ 'Ácido bempedoico':{k:'bemp',lvl:'r',est:'«Sí, con restricción a la indicación autorizada»',cond:'Visado. «Se limita su dispensación, mediante visado, a pacientes con hipercolesterolemia familiar heterocigótica (HFHe)» no controlados con la dosis máxima de estatina y ezetimiba; sin cifra de cLDL. Financiado desde 01/09/2023.',f:'25/10/2026',s:'lip'},
+ 'Ácido bempedoico/ezetimiba':{k:'bemp',lvl:'r',est:'«Sí para determinadas indicaciones/condiciones»',cond:'Visado, con las mismas condiciones que el ácido bempedoico (HFHe). Financiado desde 01/09/2023.',f:'25/10/2026',s:'lip'},
+ 'Icosapento de etilo':{k:'icos',lvl:'r',est:'«Sí, con restricción a la indicación autorizada»',cond:'Visado, «para reducir el riesgo de eventos cardiovasculares en pacientes adultos» con «valores de C-LDL de entre mayor a 40 mg/dL y menor o igual a 100 mg/dL» y triglicéridos «mayor de 150 mg/dl».',f:'25/10/2026',s:'lip'},
+ 'Ácidos grasos omega-3':{k:'gen',lvl:'r',est:'«Sí para determinadas indicaciones/condiciones»',cond:'Visado. «Pacientes con hipertrigliceridemia grave en los que los fibratos están contraindicados».',f:'07/11/2026',s:'lip'},
+ 'Rosuvastatina/ezetimiba':{k:'gen',lvl:'r',only:/^40\//,est:'«Sí para determinadas indicaciones/condiciones»',cond:'Visado solo en las presentaciones con 30 y 40 mg de rosuvastatina; el resto sin visado.',f:'25/10/2026',s:'lip'},
+ 'Semaglutida subcutánea':{k:'glp1',lvl:'r',est:'Financiada con visado',cond:'«Limitar su dispensación, mediante visado para el tratamiento de la diabetes mellitus tipo 2 en obesos» con IMC «igual o mayor de 30Kg/m2», en combinación con otros antidiabéticos. Monoterapia: «No incluida». La posología de 2 mg semanal no se incluye en la prestación del SNS.',f:'11/11/2026',s:'dm'},
+ 'Semaglutida oral':{k:'glp1',lvl:'r',est:'Financiada con visado desde 01/02/2026',cond:'Diabetes tipo 2 con IMC ≥30 kg/m², en combinación. Monoterapia: «No incluida».',f:'11/11/2026',s:'dm'},
+ 'Dulaglutida':{k:'glp1',lvl:'r',est:'Financiada con visado',cond:'Diabetes tipo 2 con IMC ≥30 kg/m², en combinación (también de 10 a 18 años). Monoterapia: «No incluida».',f:'11/11/2026',s:'dm'},
+ 'Liraglutida':{k:'glp1',lvl:'r',est:'Financiada con visado',cond:'«Mediante visado a pacientes con sobrepeso con índice de masa corporal igual o mayor a 30 kg/m2», en combinación con antidiabéticos orales o insulina basal. Monoterapia no financiada.',f:'11/11/2026',s:'dm'},
+ 'Tirzepatida':{k:'nofin',lvl:'n',est:'«No financiado por resolución» desde 01/07/2024',cond:'Diabetes en adultos y control de peso: «No incluida». Receta privada.',f:'11/11/2026',s:'dm'},
+ 'Semaglutida 2,4 mg':{k:'nofin',lvl:'n',est:'«No financiado por resolución»',cond:'Control del peso en adultos: «No incluida». No figura en el Nomenclátor de facturación.',f:'11/11/2026',s:'dm'},
+ 'Liraglutida 3 mg':{k:'nofin',lvl:'n',est:'«No financiado por resolución» desde 01/06/2019',cond:'Control del peso: «No incluida».',f:'11/11/2026',s:'dm'},
+ 'Empagliflozina':{k:'sglt2',lvl:'r',est:'Diabetes tipo 2: «Sí, financiada indicación autorizada»',cond:'Insuficiencia cardiaca (10 mg): «En las condiciones descritas en el informe de posicionamiento terapéutico». ERC (10 mg): restringida a pacientes no controlados con IECA, ARA-II o sacubitrilo/valsartán. 25 mg en IC y ERC: «Sin petición de financiación». Sin visado.',f:'11/11/2026',s:'dm'},
+ 'Dapagliflozina':{k:'sglt2',lvl:'r',est:'Diabetes tipo 2: «Sí, financiada indicación autorizada»',cond:'Insuficiencia cardiaca: «Se restringe su financiación a pacientes con IC-FEr (FEVI < 40%)». ERC: «Se financia en las condiciones descritas en el informe de posicionamiento terapéutico». Sin visado.',f:'11/11/2026',s:'dm'},
+ 'Canagliflozina':{k:'gen',lvl:'r',only:/^300/,est:'100 mg sin condiciones; 300 mg con visado',cond:'300 mg: «Su uso se restringe al tratamiento de aquellos pacientes diabéticos» que no alcanzan el control glucémico con 100 mg.',f:'11/11/2026',s:'dm'},
+ 'Finerenona':{k:'fine',lvl:'r',est:'Financiada con visado',cond:'Solo en la ERC asociada a diabetes tipo 2: «se limita su dispensación, mediante visado», con FGe ≥25 mL/min/1,73 m² y cociente albúmina/creatinina ≥30 mg/g. Insuficiencia cardiaca: «En estudio».',f:'11/11/2026',s:'dm'},
+ 'Sacubitrilo/valsartán':{k:'arni',lvl:'r',est:'«Sí, con restricción a la indicación autorizada»',cond:'Restricción a la indicación: «Es una opción de tratamiento para los pacientes con insuficiencia cardíaca crónica grado II-III» (condiciones completas en BIFIMED y en el IPT).',f:'24/10/2026',s:'ap'},
+ 'Apixabán':{k:'acod',lvl:'r',est:'FA no valvular: «Sí, financiada indicación autorizada»',cond:'Visado de inspección. Trombosis venosa profunda y embolia pulmonar: «No incluida» en el original.',f:'15/10/2026',s:'fa'},
+ 'Edoxabán':{k:'acod',lvl:'r',est:'FA no valvular: «Sí, financiada indicación autorizada»',cond:'Visado de inspección. Trombosis venosa profunda y embolia pulmonar: «No incluida».',f:'15/10/2026',s:'fa'},
+ 'Rivaroxabán':{k:'acod',lvl:'r',est:'«Sí para determinadas indicaciones/condiciones»',cond:'Visado de inspección. La presentación de 2,5 mg (con AAS) no está financiada: ambas indicaciones «No incluida».',f:'15/10/2026',s:'fa',pres:{re:/^2,5/,lvl:'n',k:'nofin',est:'2,5 mg: no financiado',cond:'Indicaciones con ácido acetilsalicílico «No incluida»; sin presentaciones de 2,5 mg activas en el Nomenclátor.',f:'28/10/2026',s:'sca'}},
+ 'Dabigatrán':{k:'acod',lvl:'r',est:'«Sí para determinadas indicaciones/condiciones»',cond:'Visado de inspección.',f:'15/10/2026',s:'ap'},
+ 'Clopidogrel':{k:'gen',lvl:'r',est:'«Sí» / «Sí para determinadas indicaciones/condiciones»',cond:'Según la fuente, con visado. Financiado en SCA e IM reciente con AAS, infarto cerebral, EAP y FA sin opción a AVK. AIT o ictus menor en las primeras 24 h: «No incluida».',f:'28/10/2026',s:'sca'},
+ 'Prasugrel':{k:'gen',lvl:'r',est:'«Sí», con visado',cond:'SCA con ICP, junto con AAS.',f:'28/10/2026',s:'sca'},
+ 'Ticagrelor':{k:'gen',lvl:'r',est:'90 mg: «Sí»; 60 mg: «Sí, con restricción a la indicación autorizada»',cond:'Con visado. 60 mg: continuación tras 90 mg después de un IM, con al menos un factor de riesgo (p. ej. edad ≥65 años o diabetes en tratamiento).',f:'28/10/2026',s:'sca'},
+ 'Ácido acetilsalicílico/clopidogrel':{k:'gen',lvl:'r',est:'«Sí», con visado',cond:'Continuación en pacientes que ya toman ambos (SCASEST o IAMCEST con ICP o fibrinólisis).',f:'28/10/2026',s:'sca'},
+ 'Dronedarona':{k:'gen',lvl:'r',est:'«Sí»',cond:'«Diagnóstico hospitalario y Visado».',f:'15 y 19/10/2026',s:'ap'}};
+const UNVER=['Orlistat','Naltrexona/bupropión','Vareniclina','Citisina','Insulina degludec/liraglutida','Insulina glargina/lixisenatida'];
+function finOf(n,pres){const b=BIF[n];
+  if(!b)return UNVER.includes(n)?{k:'unv',lvl:'u',est:'Situación no verificada',cond:'No se ha encontrado la ficha de BIFIMED en las fuentes revisadas. Consúltala directamente.',f:'',s:''}:null;
+  if(b.pres&&b.pres.re.test(pres||''))return {...b,...b.pres};
+  if(b.only&&!b.only.test(pres||''))return null;
+  return b;}
+const FINLBL={h:['c1','Farmacia hospitalaria · restringido'],r:['cw','Financiación restringida o visado'],n:['c2','No financiado'],u:['cn','No verificado']};
 function popDrugsP(){const q=($('p_q').value||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const l=DRUGS.filter(n=>!q||n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));const cur=$('p_drug').value;
   $('p_drug').innerHTML=l.length?l.map(n=>`<option${n===cur?' selected':''}>${n===FREE?'Otro fármaco (escribir nombre)':n}</option>`).join(''):'<option value="">Sin resultados</option>';
@@ -1336,7 +1378,7 @@ function popPresP(){const n=$('p_drug').value;const isF=n===FREE;$('p_freeBox').
 popDrugsP();
 document.addEventListener('click',e=>{const t=e.target;
   if(t.id==='bAddPresc'){let n=$('p_drug').value;if(!n)return;if(n===FREE){n=$('p_free').value.trim();if(!n){toast('Escribe el nombre del fármaco');return;}}
-    PRESC.push({a:$('p_act').value,n,p:$('p_pres').value,d:$('p_dose').value.trim(),fin:FIN[n]||null});$('p_dose').value='';$('p_free').value='';render();}
+    PRESC.push({a:$('p_act').value,n,p:$('p_pres').value,d:$('p_dose').value.trim(),fin:finOf(n,$('p_pres').value)});$('p_dose').value='';$('p_free').value='';render();}
   if(t.dataset&&t.dataset.rmpresc!=null){PRESC.splice(+t.dataset.rmpresc,1);render();}});
 const lc1=x=>/^(AAS|HCTZ)/.test(x)?x:x.charAt(0).toLowerCase()+x.slice(1);
 function prescText(){const L=['Aconsejamos:'];
@@ -1346,35 +1388,41 @@ function prescText(){const L=['Aconsejamos:'];
   PRESC.forEach(x=>L.push(`${x.a} ${lc1(x.n)}${x.p&&x.a!=='Suspender'?' '+x.p:''}${x.d&&x.a!=='Suspender'?', '+x.d:''}.`));
   if(c('p_g4'))L.push('Control de factores de riesgo vascular hasta próxima revisión, ajustando el tratamiento si fuera preciso.');
   return L.join('\n');}
-function finJust(x){const S=window.__S||{},R=window.__R||{};const sx=S.sex==='f'?'Mujer':'Varón';const age=ok(S.age)?f(S.age):'[edad]';
+function finJust(x){const F=x.fin;const S=window.__S||{},R=window.__R||{};const sx=S.sex==='f'?'Mujer':'Varón';const age=ok(S.age)?f(S.age):'[edad]';
   const cur=TTO.length?TTO.map(t=>lc1(t.n)+(t.p?' '+t.p:'')).join(', '):'[tratamiento actual]';
   const lipCur=TTO.filter(t=>/statina|Ezetimiba|bempedoico|Alirocumab|Evolocumab|Inclisirán|Fenofibrato/i.test(t.n)).map(t=>lc1(t.n)+(t.p?' '+t.p:'')).join(', ')||(+s('regimen')>0?REGIMENS[+s('regimen')][0].toLowerCase():'[tratamiento hipolipemiante previo y dosis]');
   const cat=R.cat!=null?CATN[R.cat].toLowerCase():'[categoría]';const why=R.why&&R.why.length?' ('+R.why.join('; ')+')':'';
   const dg=x.n+(x.p?' '+x.p:'')+(x.d?', '+x.d:'');
   const head=`Solicitud de financiación de ${lc1(dg)}. ${sx} de ${age} años con riesgo vascular ${cat}${why}.`;
-  const tail=' Se considera que cumple los criterios de financiación vigentes para este medicamento.';
-  switch(x.fin){
-   case 'ipcsk9':return head+` cLDL actual ${ok(R.ldl)?f(R.ldl)+' mg/dL':'[cLDL] mg/dL'} con ${lipCur}${R.ldl?'':''} a la dosis máxima tolerada [o: intolerancia a estatinas documentada: describir]. Objetivo de cLDL según Estándares SEA 2026: <${R.ldlT||'[objetivo]'} mg/dL${ok(R.ldl)&&ok(R.goal)?`; reducción adicional necesaria del ${f(Math.max(0,(1-R.goal/R.ldl)*100))} %`:''}.${R.pcsk?` Situación clínica: ${R.pcsk.name}; umbral SEA para iPCSK9 >${R.pcsk.th} mg/dL (${R.pcsk.yes?'cumple':'no cumple'}).`:''} Antecedentes: ${antSections().comL.join(', ')||'[antecedentes]'}.`+tail;
-   case 'bemp':return head+` cLDL actual ${ok(R.ldl)?f(R.ldl)+' mg/dL':'[cLDL]'} con ${lipCur}. Objetivo de cLDL <${R.ldlT||'[objetivo]'} mg/dL no alcanzado [indicar intolerancia o contraindicación a estatinas si procede].`+tail;
-   case 'icos':return head+` Triglicéridos ${ok(S.tg)?f(S.tg)+' mg/dL':'[TG]'} en tratamiento con estatina (${lipCur}); cLDL ${ok(R.ldl)?f(R.ldl)+' mg/dL':'[cLDL]'}.`+tail;
-   case 'glp1':return head+` Diabetes mellitus tipo 2${ok(R.dmYears)?' de '+f(R.dmYears)+' años de evolución':''}, HbA1c ${ok(S.a1c)?f(S.a1c,1)+' %':'[HbA1c] %'}, IMC ${ok(R.bmi)?f(R.bmi,1)+' kg/m²':'[IMC] kg/m²'}${ok(R.bmi)&&R.bmi<30?' [atención: IMC <30, revisar criterio de financiación]':''}. Tratamiento actual: ${cur}.`+tail;
-   case 'arni':return head+` Insuficiencia cardiaca con fracción de eyección reducida (FEVI [ ] %), clase funcional NYHA [ ], sintomática pese a tratamiento con ${cur} a dosis óptimas toleradas.`+tail;
-   case 'acod':return head+` Fibrilación auricular no valvular con CHA₂DS₂-VA ${R.cha?R.cha.pts:'[ ]'}; aclaramiento de creatinina (Cockcroft-Gault) ${ok(R.cg)?f(R.cg)+' mL/min':'[ ] mL/min'}. Motivo de elección de ACOD según IPT: [mal control con AVK (TRT <65 %) / contraindicación o intolerancia a AVK / antecedente de hemorragia intracraneal / imposibilidad de control del INR / otro].`+tail;
-   case 'fine':return head+` Enfermedad renal crónica asociada a diabetes tipo 2: FGe ${ok(R.egfr)?f(R.egfr)+' mL/min/1,73 m²':'[FGe]'}, CAC ${ok(R.acr)?f(R.acr)+' mg/g':'[CAC]'}, en tratamiento con IECA o ARA-II a dosis máxima tolerada; potasio [ ] mmol/L.`+tail;
-   case 'tab':return head+` Fumador de ${ok(v('cpd'))?f(v('cpd'))+' cigarrillos/día':'[ ] cigarrillos/día'}${R.fag!=null?', Fagerström '+R.fag+'/10':''}, con motivación para el abandono e incluido en programa de apoyo a la deshabituación.`+tail;
-   case 'nofin':return `${lc1(dg).replace(/^./,m=>m.toUpperCase())}: no financiado por el SNS (verificar). Informar al paciente del coste.`;}
-  return '';}
+  const bif=F.lvl==='u'?'':` Situación en BIFIMED: ${F.est}. Condiciones: ${F.cond}`;
+  const tail=' Se considera que cumple las condiciones de financiación vigentes para este medicamento.';
+  const ldl=ok(R.ldl)?f(R.ldl)+' mg/dL':'[cLDL] mg/dL';
+  switch(F.k){
+   case 'ipcsk9':return head+` cLDL actual ${ldl}${ok(R.ldl)?(R.ldl>100?' (superior a 100 mg/dL)':' [atención: no supera 100 mg/dL, umbral de financiación]'):''} con ${lipCur} a la dosis máxima tolerada [o: intolerancia a estatinas documentada: describir]. Diagnóstico que justifica la indicación: [enfermedad cardiovascular establecida / HFHe / HFHo]. Objetivo de cLDL según Estándares SEA 2026: <${R.ldlT||'[objetivo]'} mg/dL${ok(R.ldl)&&ok(R.goal)?`; reducción adicional necesaria del ${f(Math.max(0,(1-R.goal/R.ldl)*100))} %`:''}.${R.pcsk?` Criterio SEA (tabla 13): ${R.pcsk.name}, umbral >${R.pcsk.th} mg/dL (${R.pcsk.yes?'cumple':'no cumple'}).`:''}`+bif+tail;
+   case 'bemp':return head+` Diagnóstico de hipercolesterolemia familiar heterocigótica [confirmar: genética o DLCN${R.dlcn&&R.dlcn.tot?' '+R.dlcn.tot+' puntos':''}]. cLDL actual ${ldl} con ${lipCur} a la dosis máxima tolerada de estatina y ezetimiba.`+bif+tail;
+   case 'icos':return head+` cLDL ${ldl}${ok(R.ldl)?(R.ldl>40&&R.ldl<=100?' (entre >40 y ≤100 mg/dL)':' [atención: fuera del rango >40-≤100 mg/dL]'):''} y triglicéridos ${ok(S.tg)?f(S.tg)+' mg/dL':'[TG] mg/dL'}${ok(S.tg)?(S.tg>150?' (>150 mg/dL)':' [atención: no superan 150 mg/dL]'):''}, en tratamiento con estatina (${lipCur}).`+bif+tail;
+   case 'glp1':return head+` Diabetes mellitus tipo 2${ok(R.dmYears)?' de '+f(R.dmYears)+' años de evolución':''}, HbA1c ${ok(S.a1c)?f(S.a1c,1)+' %':'[HbA1c] %'}, IMC ${ok(R.bmi)?f(R.bmi,1)+' kg/m²':'[IMC] kg/m²'}${ok(R.bmi)?(R.bmi>=30?' (≥30 kg/m²)':' [atención: IMC <30, no cumple la condición de financiación]'):''}. Se prescribe en combinación con: ${cur}.`+bif+tail;
+   case 'sglt2':return head+` Indicación: [diabetes tipo 2 / insuficiencia cardiaca con FEVI ${'[ ]'} % / enfermedad renal crónica con FGe ${ok(R.egfr)?f(R.egfr):'[ ]'} mL/min/1,73 m² y CAC ${ok(R.acr)?f(R.acr):'[ ]'} mg/g]. Tratamiento actual: ${cur}.`+bif+tail;
+   case 'arni':return head+` Insuficiencia cardiaca crónica con fracción de eyección reducida (FEVI [ ] %), clase funcional NYHA [II-III], sintomática pese a tratamiento con ${cur} a dosis óptimas toleradas.`+bif+tail;
+   case 'acod':return head+` Fibrilación auricular no valvular con CHA₂DS₂-VA ${R.cha?R.cha.pts:'[ ]'}; aclaramiento de creatinina (Cockcroft-Gault) ${ok(R.cg)?f(R.cg)+' mL/min':'[ ] mL/min'}. Motivo de elección de ACOD según IPT: [mal control con AVK (TRT <65 %) / contraindicación o intolerancia a AVK / antecedente de hemorragia intracraneal / imposibilidad de control del INR / otro].`+bif+tail;
+   case 'fine':return head+` Enfermedad renal crónica asociada a diabetes tipo 2: FGe ${ok(R.egfr)?f(R.egfr)+' mL/min/1,73 m²':'[FGe]'}${ok(R.egfr)&&R.egfr<25?' [atención: FGe <25]':''}, CAC ${ok(R.acr)?f(R.acr)+' mg/g':'[CAC]'}${ok(R.acr)&&R.acr<30?' [atención: CAC <30 mg/g]':''}, en tratamiento con IECA o ARA-II a dosis máxima tolerada; potasio [ ] mmol/L.`+bif+tail;
+   case 'nofin':return `${lc1(dg).replace(/^./,m=>m.toUpperCase())}: ${F.est}. ${F.cond} Informar al paciente de que no está financiado por el SNS.`;
+   case 'unv':return `${lc1(dg).replace(/^./,m=>m.toUpperCase())}: situación de financiación no verificada. Consultar BIFIMED antes de prescribir.`;
+   default:return head+` Indicación: [describir]. Tratamiento actual: ${cur}.`+bif+tail;}}
 function renderPresc(){
-  $('prescList').innerHTML=PRESC.length?PRESC.map((x,i)=>`<tr><td>${x.a}</td><td>${x.n}</td><td>${x.p||'—'}</td><td>${x.d||'—'}</td><td>${x.fin?chip(x.fin==='nofin'?'c2':'cw',FINTXT[x.fin]):chip('c0','Sin restricciones conocidas')}</td><td><button type="button" class="x" data-rmpresc="${i}">Quitar</button></td></tr>`).join(''):'<tr><td colspan="6" class="note">Sin tratamientos nuevos añadidos.</td></tr>';
+  $('prescList').innerHTML=PRESC.length?PRESC.map((x,i)=>{const F=x.fin;const L=F?FINLBL[F.lvl]:['c0','Sin restricciones en las fuentes revisadas'];return `<tr><td>${x.a}</td><td>${x.n}</td><td>${x.p||'—'}</td><td>${x.d||'—'}</td><td>${chip(L[0],L[1])}</td><td><button type="button" class="x" data-rmpresc="${i}">Quitar</button></td></tr>`;}).join(''):'<tr><td colspan="6" class="note">Sin tratamientos nuevos añadidos.</td></tr>';
   const ta=$('prescTxt');ta.value=prescText();ta.rows=ta.value.split('\n').length+2;
   const rs=PRESC.filter(x=>x.fin&&x.a!=='Suspender');
   $('finBox').hidden=!rs.length;
-  $('finInfo').innerHTML=rs.length?`<div class="warn">Hay ${rs.length===1?'un fármaco':rs.length+' fármacos'} con financiación limitada: ${[...new Set(rs.map(x=>x.n))].join(', ')}. Antes de prescribir, consulta los criterios de financiación vigentes y, si procede, el informe de posicionamiento terapéutico.</div>
-    <ul class="reasons fin"><li><a href="https://www.sanidad.gob.es/profesionales/medicamentos.do" target="_blank" rel="noopener">BIFIMED · Buscador de la información sobre la situación de financiación de los medicamentos (Ministerio de Sanidad)</a></li>
+  const seen=new Set();const cards=rs.filter(x=>{const k=x.n+'|'+x.fin.est;if(seen.has(k))return false;seen.add(k);return true;}).map(x=>{const F=x.fin;const sc=SRC[F.s];
+    return `<div class="bif"><div class="bifh"><strong>${x.n}</strong> ${chip(FINLBL[F.lvl][0],FINLBL[F.lvl][1])}</div>
+      <div class="kv"><span>Situación en BIFIMED</span><span>${F.est}</span><span>Indicación y condiciones</span><span>${F.cond}</span>${F.f?`<span>Consulta en BIFIMED (fuente)</span><span>${F.f}</span>`:''}${sc?`<span>Fuente</span><span><a href="${sc[1]}" target="_blank" rel="noopener">${sc[0]}</a></span>`:''}</div></div>`;}).join('');
+  $('finInfo').innerHTML=rs.length?`<div class="warn">Revisa la financiación antes de prescribir. ${BIF_META.nota}</div>${cards}
+    <ul class="reasons fin"><li><a href="https://www.sanidad.gob.es/profesionales/medicamentos.do" target="_blank" rel="noopener">BIFIMED · Buscador de la situación de financiación de los medicamentos (Ministerio de Sanidad)</a></li>
     <li><a href="https://cima.aemps.es/cima/publico/home.html" target="_blank" rel="noopener">CIMA · Centro de información de medicamentos (AEMPS)</a></li>
     <li><a href="https://www.aemps.gob.es/medicamentos-de-uso-humano/informes-publicos/informes-de-posicionamiento-terapeutico/" target="_blank" rel="noopener">Informes de posicionamiento terapéutico (AEMPS)</a></li>
-    <li>Normativa y protocolos de visado de tu comunidad autónoma.</li></ul>`:'';
-  const ft=$('finTxt');ft.value=rs.map(finJust).filter(Boolean).join('\n\n');ft.rows=Math.max(6,Math.ceil(ft.value.length/120)+ft.value.split('\n').length+1);}
+    <li>Protocolos de visado de tu comunidad autónoma.</li></ul><p class="note">Información revisada el ${BIF_META.revisado}.</p>`:'';
+  const ft=$('finTxt');ft.value=rs.map(finJust).filter(Boolean).join('\n\n')+(rs.length?`\n\n[Situación de financiación según BIFIMED recogida de fuentes secundarias; revisada el ${BIF_META.revisado}. Verificar en BIFIMED.]`:'');ft.rows=Math.max(6,Math.ceil(ft.value.length/120)+ft.value.split('\n').length+1);}
 
 // ===== Texto por pestaña =====
 const METHOD=/^(Variables:|Marcha:|cLDL: >330|Superficie corporal|El cLDL de referencia|CAD-RADS|Apixabán: reducir|Martin-Hopkins|Se requieren|Edad de una persona|Ecuación KFRE|Basada en el KFRE|Edad, HTA, DM|EKFC usa|Sin cociente|Usa edad, peso|Lentitud y debilidad|Las que modifican)/;
