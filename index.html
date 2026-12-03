@@ -153,8 +153,8 @@ tr.hit td{background:var(--ok-soft)} tr.cur td{background:var(--accent-soft)}
 .bif{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;gap:6px;margin-top:8px}
 .bifh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bif .kv > :nth-child(even){font-family:var(--body);text-align:left}
-#rsum .kv,#globIn .kv,#r_ob .kv,#r_aos .kv,#r_hig .kv,#r_vasc .kv,#vascIn .kv,#obIn .kv,#aosIn .kv,#higIn .kv{grid-template-columns:minmax(110px,38%) minmax(0,1fr)}
-#rsum .kv > :nth-child(even),#globIn .kv > :nth-child(even),#r_ob .kv > :nth-child(even),#r_aos .kv > :nth-child(even),#r_hig .kv > :nth-child(even),#r_vasc .kv > :nth-child(even),#vascIn .kv > :nth-child(even),#obIn .kv > :nth-child(even),#aosIn .kv > :nth-child(even),#higIn .kv > :nth-child(even){font-family:var(--body);text-align:left}
+#rsum .kv,#globIn .kv,#r_ob .kv,#r_aos .kv,#r_hig .kv,#r_vasc .kv,#vascIn .kv,#r_cv .kv,#cvIn .kv,#obIn .kv,#aosIn .kv,#higIn .kv{grid-template-columns:minmax(110px,38%) minmax(0,1fr)}
+#rsum .kv > :nth-child(even),#globIn .kv > :nth-child(even),#r_ob .kv > :nth-child(even),#r_aos .kv > :nth-child(even),#r_hig .kv > :nth-child(even),#r_vasc .kv > :nth-child(even),#vascIn .kv > :nth-child(even),#r_cv .kv > :nth-child(even),#cvIn .kv > :nth-child(even),#obIn .kv > :nth-child(even),#aosIn .kv > :nth-child(even),#higIn .kv > :nth-child(even){font-family:var(--body);text-align:left}
 #rsum td{vertical-align:top}
 .bif .kv{grid-template-columns:minmax(140px,230px) minmax(0,1fr)}
 .bift{font-size:12.5px}.bift td{min-width:160px}
@@ -322,6 +322,18 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
       <section class="card box"><h2>Aorta <span class="ref">ESC 2024 · ESVS 2024</span></h2><div class="grid" id="f_ao"></div><div class="checks" id="f_ao_cb"></div></section>
     </div>
     <div class="col" id="r_vasc"></div>
+  </div>
+
+  <!-- Patología cerebrovascular -->
+  <div class="panel" data-tab="cv" hidden>
+    <div class="col">
+      <section class="card box"><h2>Datos de otras pestañas</h2><div id="cvIn"></div><p class="note">La estenosis carotídea se introduce en <a href="#vasc">Arteriopatía periférica y aorta</a>; la FA, en <a href="#ant">Antecedentes</a>.</p></section>
+      <section class="card box"><h2>Evento cerebrovascular <span class="ref">TOAST</span></h2><div data-scl="toast"></div><div class="grid" id="f_cv"></div><div class="checks" id="f_cv_cb"></div></section>
+      <section class="card box"><h2>Escala ABCD² <span class="ref">AIT</span></h2><div data-scl="abcd2"></div><p class="note">Edad, PA (la de Datos clínicos, o la del momento del AIT si se conoce) y diabetes puntúan solas.</p><div class="grid" id="f_abcd"></div></section>
+      <section class="card box"><h2>Escala de Rankin modificada <span class="ref">mRS</span></h2><div data-scl="mrs"></div><div class="grid" id="f_mrs"></div></section>
+      <section class="card box"><h2>Puntuación RoPE <span class="ref">foramen oval permeable</span></h2><div data-scl="rope"></div><p class="note">Se calcula sola con edad, HTA, diabetes, tabaco, ictus previo e infarto cortical.</p></section>
+    </div>
+    <div class="col" id="r_cv"></div>
   </div>
 
   <!-- 5 Tabaco y estilo de vida -->
@@ -540,6 +552,10 @@ const SCL={
  eap:['Diagnosticar y graduar la enfermedad arterial periférica con el ITB, el índice dedo-brazo y la clínica.','Claudicación, pulsos débiles, úlceras que no cicatrizan, ≥65 años, o <65 años con DM, tabaco u otros FRV.','ITB ≤0,90 diagnóstico (0,70-0,90 leve, 0,40-0,69 moderada, <0,40 grave); 0,91-0,99 limítrofe; >1,40 no compresible. Índice dedo-brazo <0,70 diagnóstico. Presión en tobillo <50, en dedo <30 o TcPO₂ <30 mmHg orientan a isquemia crítica.'],
  carot:['Valorar la estenosis carotídea por eco-Doppler y su indicación de revascularización.','Ictus o AIT, soplo carotídeo, o enfermedad aterosclerótica en otros territorios.','<50 % no significativa; ≥50 % enfermedad vascular establecida. Sintomática 70-99 %: revascularización en ≤14 días; 50-69 %: considerarla. Asintomática ≥60 %: considerarla solo con alto riesgo de ictus y esperanza de vida >5 años.'],
  aorta:['Detectar y seguir la dilatación y el aneurisma de aorta abdominal y torácica.','Cribado de AAA: varones ≥65 años con antecedente de tabaquismo, todos los varones ≥75, mujeres ≥75 fumadoras o hipertensas, y familiares de primer grado ≥50 años de pacientes con AAA.','Aorta abdominal: <25 mm normal; 25-29 subaneurismática; ≥30 aneurisma. Reparación con ≥55 mm (varones) o ≥50 mm (mujeres), o crecimiento ≥10 mm/año. Aorta ascendente >40 mm dilatada; cirugía con ≥55 mm (antes con aortopatía hereditaria, válvula bicúspide o crecimiento rápido).'],
+ toast:['Clasificar la causa del ictus isquémico para orientar la prevención secundaria.','Todo ictus isquémico o AIT, tras completar el estudio (imagen vascular, ECG prolongado y ecocardiograma).','Aterotrombótico de gran arteria (estenosis ≥50 % en la arteria responsable), cardioembólico (FA u otra fuente), lacunar (infarto <15 mm por enfermedad de pequeño vaso), otra causa determinada, o indeterminado/ESUS. Cada uno tiene un tratamiento preventivo distinto.'],
+ abcd2:['Estimar el riesgo de ictus en los 2 días siguientes a un AIT.','AIT en las primeras horas o días; no sustituye a la evaluación urgente de todo AIT.','0-7 puntos: 0-3 riesgo bajo (≈1 % a 2 días); 4-5 moderado (≈4 %); 6-7 alto (≈8 %). ≥4 indica AIT de alto riesgo, candidato a doble antiagregación si no es cardioembólico.'],
+ mrs:['Medir la discapacidad funcional global tras un ictus.','Al alta y en el seguimiento; también para valorar la situación previa al evento.','0 sin síntomas; 1 sin discapacidad significativa; 2 discapacidad leve (autónomo); 3 moderada (camina sin ayuda); 4 moderada-grave; 5 grave (encamado); 6 fallecido. 0-2 se considera buena recuperación funcional.'],
+ rope:['Estimar la probabilidad de que un foramen oval permeable sea la causa de un ictus criptogénico.','Ictus isquémico criptogénico en menores de 60 años con FOP.','0-10 puntos: más puntos, más probable que el FOP sea causal. ≥7 sugiere FOP causal; junto con un shunt grande o un aneurisma del septo, favorece el cierre percutáneo.'],
  score2:['Estimar el riesgo a 10 años de eventos cardiovasculares mortales y no mortales (SCORE2 de 40 a 69 años; SCORE2-OP desde 70; SCORE2-Diabetes en DM2 de 40 a 69).','Prevención primaria sin enfermedad vascular establecida, ERC moderada-grave ni HF, que ya clasifican el riesgo por sí mismas.','Por edad (tabla 6): <50 años, <2,5 % bajo-moderado, 2,5-7,5 % alto y ≥7,5 % muy alto; 50-69 años, <5 %, 5-10 % y ≥10 %; ≥70 años, <7,5 %, 7,5-15 % y ≥15 %. La Lp(a) elevada multiplica el riesgo (tabla 8).'],
  vage:['Expresar el riesgo como la edad de una persona con factores de riesgo óptimos y el mismo riesgo.','Adultos jóvenes con riesgo absoluto bajo, para comunicar el riesgo y motivar cambios.','Edad vascular mayor que la cronológica: envejecimiento vascular acelerado; la diferencia en años es el margen de mejora.'],
  kfre:['Estimar la probabilidad de fallo renal (diálisis o trasplante) a 2 y 5 años.','ERC G3-G5 (FGe <60 mL/min/1,73 m²) con cociente albúmina/creatinina.','5 años ≥3-5 %: derivar a nefrología; 2 años >10 %: atención multidisciplinar; 2 años >40 %: preparar el tratamiento renal sustitutivo (KDIGO 2024).'],
@@ -550,7 +566,7 @@ const SCL={
 const sclHTML=k=>{const x=SCL[k];return x?`<div class="scl"><p><strong>Objetivo:</strong> ${x[0]}</p><p><strong>Cuándo usarla:</strong> ${x[1]}</p><p><strong>Interpretación:</strong> ${x[2]}</p></div>`:'';};
 const sclD=k=>SCL[k]?`<details class="expl scld"><summary>Objetivo, cuándo usarla e interpretación</summary>${sclHTML(k)}</details>`:'';
 document.querySelectorAll('[data-scl]').forEach(el=>{el.outerHTML=sclD(el.dataset.scl);});
-const CARDSCL={'Riesgo a 10 años de eventos CV fatales y no fatales':'score2','Edad vascular':'vage','Riesgo de fallo renal (KFRE)':'kfre','Distribución y composición corporal':'comp','Índices de esteatosis':'steat','Riesgo de fibrosis':'fib','Índice de masa corporal':'imc','Filtrado glomerular estimado':'fge','Pronóstico KDIGO y riesgo vascular':'kdigo','Calcio score coronario':'csc','Presión arterial':'pa','Síndrome metabólico':'sm','Índice tobillo/brazo':'itb','Enfermedad arterial periférica':'eap','Enfermedad carotídea':'carot','Aorta abdominal y torácica':'aorta'};
+const CARDSCL={'Riesgo a 10 años de eventos CV fatales y no fatales':'score2','Edad vascular':'vage','Riesgo de fallo renal (KFRE)':'kfre','Distribución y composición corporal':'comp','Índices de esteatosis':'steat','Riesgo de fibrosis':'fib','Índice de masa corporal':'imc','Filtrado glomerular estimado':'fge','Pronóstico KDIGO y riesgo vascular':'kdigo','Calcio score coronario':'csc','Presión arterial':'pa','Síndrome metabólico':'sm','Índice tobillo/brazo':'itb','Enfermedad arterial periférica':'eap','Enfermedad carotídea':'carot','Aorta abdominal y torácica':'aorta','ABCD²':'abcd2','RoPE':'rope'};
 const REG=[];
 function put(id,arr,tab){const el=$(id);el.innerHTML=arr.map(fld).join('');
   const sec=el.closest('section');let title='Paciente';
@@ -674,6 +690,18 @@ put('f_car',[{t:'s',id:'carSt',l:'Estenosis carotídea máxima (eco-Doppler)',o:
 put('f_car_cb',[{t:'c',id:'carSym',l:'Sintomática: ictus, AIT o amaurosis fugaz ipsilateral en los últimos 6 meses'}],'vasc');
 put('f_ao',[{id:'aoAbd',l:'Diámetro máximo de aorta abdominal',u:'mm'},{id:'aoAsc',l:'Diámetro máximo de aorta ascendente o raíz',u:'mm'},{id:'aoGr',l:'Crecimiento anual',u:'mm/año'}],'vasc');
 put('f_ao_cb',[{t:'c',id:'ao_rep',l:'Aneurisma de aorta reparado'},{t:'c',id:'ao_fam',l:'Familiar de primer grado con aneurisma de aorta'},{t:'c',id:'ao_bav',l:'Válvula aórtica bicúspide'},{t:'c',id:'ao_gen',l:'Síndrome de Marfan u otra aortopatía hereditaria'},{t:'c',id:'ao_diss',l:'Disección aórtica previa'}],'vasc');
+put('f_cv',[
+  {t:'s',id:'cv_tipo',l:'Tipo de evento',o:[['','Sin evento cerebrovascular'],['ait','AIT'],['isq','Ictus isquémico'],['hic','Hemorragia intracerebral'],['hsa','Hemorragia subaracnoidea']]},
+  {t:'s',id:'cv_t',l:'Tiempo desde el evento',o:[['','—'],['1','<24 h'],['2','24 h - 7 días'],['3','7 días - 3 meses'],['4','>3 meses']]},
+  {t:'s',id:'cv_toast',l:'Etiología (TOAST)',o:[['','—'],['ga','Aterotrombótico de gran arteria'],['ce','Cardioembólico'],['lac','Lacunar (pequeño vaso)'],['otr','Otra causa determinada'],['ind','Indeterminado o ESUS']]},
+  {id:'nihss',l:'NIHSS al ingreso',u:'/42'}
+],'cv');
+put('f_cv_cb',[{t:'c',id:'cv_prev',l:'Ictus o AIT previo al actual'},{t:'c',id:'cv_cort',l:'Infarto cortical en la imagen'},{t:'c',id:'cv_pfo',l:'Foramen oval permeable'},{t:'c',id:'cv_mon',l:'Monitorización ECG prolongada (≥72 h) sin FA'},{t:'c',id:'cv_sil',l:'Infartos silentes o leucoaraiosis en RM'},{t:'c',id:'cv_mb',l:'Microsangrados cerebrales'},{t:'c',id:'cv_cog',l:'Deterioro cognitivo'}],'cv');
+put('f_abcd',[
+  {t:'s',id:'ab_cl',l:'Clínica',o:[['','—'],['2','Debilidad unilateral (2)'],['1','Alteración del habla sin debilidad (1)'],['0','Otros síntomas (0)']]},
+  {t:'s',id:'ab_du',l:'Duración',o:[['','—'],['2','≥60 min (2)'],['1','10-59 min (1)'],['0','<10 min (0)']]}
+],'cv');
+put('f_mrs',[{t:'s',id:'mrs',l:'Situación funcional actual',o:[['','—'],['0','0 · Sin síntomas'],['1','1 · Síntomas sin discapacidad significativa'],['2','2 · Discapacidad leve, autónomo'],['3','3 · Discapacidad moderada, camina sin ayuda'],['4','4 · Discapacidad moderada-grave, no camina sin ayuda'],['5','5 · Discapacidad grave, encamado'],['6','6 · Fallecido']]}],'cv');
 put('f_renal',[
   {t:'s',id:'eqSel',l:'FGe para clasificar',o:[['ckd09','CKD-EPI 2009 (por defecto)'],['auto','Automático: cr-cis 2021 si hay cistatina C; si no, CKD-EPI 2021'],['ckd21','CKD-EPI 2021'],['ekfc','EKFC'],['crcys','CKD-EPI cr-cis 2021'],['cys','CKD-EPI cistatina 2012']]},
   {t:'s',id:'kfreReg',l:'Calibración KFRE',o:[['non','Fuera de Norteamérica'],['na','Norteamérica']]}
@@ -975,7 +1003,7 @@ function renderAnt(){const o=antSections();
   const ta=$('antTxt');ta.value=antText(false);ta.rows=ta.value.split('\n').length+4;}
 
 // ===== Pestañas =====
-const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['vasc','Arteriopatía periférica y aorta'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados'],['bib','Bibliografía']];
+const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['vasc','Arteriopatía periférica y aorta'],['cv','Patología cerebrovascular'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados'],['bib','Bibliografía']];
 const TGRP={ant:'Paciente',resumen:'Evaluación',presc:'Plan y documentos'};
 $('tabs').innerHTML=TABS.map((t,i)=>(TGRP[t[0]]?`<div class="grp">${TGRP[t[0]]}</div>`:'')+`<button type="button" role="tab" id="t-${t[0]}" aria-selected="false" data-t="${t[0]}"><span class="n">${i+1}</span><span>${t[1]}</span></button>`).join('');
 function showTab(name){if(!TABS.some(t=>t[0]===name))name='ant';
@@ -1074,7 +1102,7 @@ function compute(){
   R.frv=frv;R.hta=hta;
   // LOD, EVS, moduladores
   // Obesidad, AOS y MASLD
-  R.aos=aosCalc(S,R);R.hig=higCalc(S,R);R.ob=obCalc(S,R);R.vasc=vascCalc(S,R);
+  R.aos=aosCalc(S,R);R.hig=higCalc(S,R);R.ob=obCalc(S,R);R.cv=cvCalc(S,R);R.vasc=vascCalc(S,R);
   const lod=[],evs=[],mods=[];
   if(c('lvh'))lod.push('Hipertrofia ventricular izquierda');
   if(v('pwv')>10)lod.push('VOP c-f >10 m/s');
@@ -1100,6 +1128,7 @@ function compute(){
   const why=[],notes=[];let cat=null;
   const evaC=[['e_cor','Episodio coronario'],['e_stroke','Ictus o AIT'],['e_pad','EAP sintomática'],['e_aaa','Aneurisma de aorta abdominal'],['e_corSten','Estenosis coronaria >50 %'],['e_carSten','Estenosis carotídea/femoral >50 %']].filter(([id])=>c(id)).map(x=>x[1]);
   if(csc>300)evaC.push('CSC >300');
+  if(R.cv.isch&&!c('e_stroke'))evaC.push('Ictus o AIT');
   {const V=R.vasc;if(V.sympt&&V.pad&&!c('e_pad'))evaC.push('EAP sintomática');if(V.car>=50&&!c('e_carSten'))evaC.push('Estenosis carotídea ≥50 %');if((V.aaa||c('ao_rep'))&&!c('e_aaa'))evaC.push('Aneurisma de aorta abdominal');
    if(!V.sympt&&ok(V.tbi)&&V.tbi<0.7&&!(S.itb<0.9))evs.push('Índice dedo-brazo <0,70');}
   const dmYears=ok(S.dmAge)&&ok(A)?A-S.dmAge:NaN;R.dmYears=dmYears;
@@ -1152,7 +1181,7 @@ function render(){
     `<div class="sum"><div class="k">KFRE 5 años</div><div class="v">${R.k4?pct((R.k8||R.k4).y5):'—'}</div><div class="s">${R.k4?(R.k8?'8 variables':'4 variables')+' · 2 años '+pct((R.k8||R.k4).y2):'Requiere FGe y CAC'}</div></div>`+(R.k4?(()=>{const kk=R.k8||R.k4,KK=kdigoKfre(kk,R.egfr,R.acr);const sm=KK.summary.charAt(0).toUpperCase()+KK.summary.slice(1);
       return `<div class="sum wide"><div class="widehead"><div class="k">Interpretación KFRE para atención primaria · KDIGO 2024</div><button type="button" data-copy="sumKfre">Copiar</button></div><div class="v">${sm}</div><div class="s" id="sumKfre">${kfrePCshort(S,R,kk,KK)}</div></div>`;})():'')
   ].join('');
-  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderOb(S,R);renderAos(S,R);renderHig(S,R);renderVasc(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
+  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderOb(S,R);renderAos(S,R);renderHig(S,R);renderVasc(S,R);renderCv(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
 }
 const EQN={ckd21:'CKD-EPI 2021',ckd09:'CKD-EPI 2009',ekfc:'EKFC',crcys:'CKD-EPI cr-cis 2021',cys:'CKD-EPI cis 2012'};
 
@@ -1369,6 +1398,15 @@ const BIB=[
   ['Wanhainen A, Van Herzeele I, Bastos Goncalves F, et al. European Society for Vascular Surgery (ESVS) 2024 Clinical Practice Guidelines on the Management of Abdominal Aorto-Iliac Artery Aneurysms. Eur J Vasc Endovasc Surg. 2024;67:192-331.','Cribado, intervalos de seguimiento (incluida la aorta subaneurismática) y umbrales de reparación del aneurisma de aorta abdominal (55 mm en varones, 50 mm en mujeres).','10.1016/j.ejvs.2023.11.002'],
   ['Anand SS, Caron F, Eikelboom JW, et al. Major adverse limb events and mortality in patients with peripheral artery disease: the COMPASS trial. Lancet. 2018;391:219-29.','Rivaroxabán 2,5 mg/12 h + AAS redujo los eventos cardiovasculares y de extremidades en la EAP estable.','10.1016/S0140-6736(17)32409-1'],
   ['Bonaca MP, Bauersachs RM, Anand SS, et al. Rivaroxaban in peripheral artery disease after revascularization. N Engl J Med. 2020;382:1994-2004.','Ensayo VOYAGER PAD: rivaroxabán 2,5 mg/12 h + AAS tras revascularización de miembros inferiores redujo los eventos isquémicos.','10.1056/NEJMoa2000052']]],
+ ['Patología cerebrovascular',[
+  ['Kleindorfer DO, Towfighi A, Chaturvedi S, et al. 2021 Guideline for the Prevention of Stroke in Patients With Stroke and Transient Ischemic Attack: a guideline from the American Heart Association/American Stroke Association. Stroke. 2021;52:e364-e467.','Prevención secundaria del ictus isquémico y AIT según la etiología: antitrombóticos, doble antiagregación, anticoagulación, control de FRV y cierre del FOP.','10.1161/STR.0000000000000375'],
+  ['Adams HP Jr, Bendixen BH, Kappelle LJ, et al. Classification of subtype of acute ischemic stroke. Definitions for use in a multicenter clinical trial. TOAST. Stroke. 1993;24:35-41.','Clasificación etiológica TOAST del ictus isquémico.','10.1161/01.STR.24.1.35'],
+  ['Johnston SC, Rothwell PM, Nguyen-Huynh MN, et al. Validation and refinement of scores to predict very early stroke risk after transient ischaemic attack. Lancet. 2007;369:283-92.','Desarrollo y validación de la escala ABCD² para el riesgo de ictus tras un AIT.','10.1016/S0140-6736(07)60150-0'],
+  ['van Swieten JC, Koudstaal PJ, Visser MC, et al. Interobserver agreement for the assessment of handicap in stroke patients. Stroke. 1988;19:604-7.','Escala de Rankin modificada de discapacidad tras el ictus.','10.1161/01.STR.19.5.604'],
+  ['Kent DM, Ruthazer R, Weimar C, et al. An index to identify stroke-related vs incidental patent foramen ovale in cryptogenic stroke. Neurology. 2013;81:619-25.','Puntuación RoPE para estimar si un FOP es causal en el ictus criptogénico.','10.1212/WNL.0b013e3182a08d59'],
+  ['Wang Y, Wang Y, Zhao X, et al. Clopidogrel with aspirin in acute minor stroke or transient ischemic attack. N Engl J Med. 2013;369:11-9.','Ensayo CHANCE: AAS + clopidogrel 21 días reduce la recurrencia tras ictus menor o AIT de alto riesgo.','10.1056/NEJMoa1215340'],
+  ['Johnston SC, Easton JD, Farrant M, et al. Clopidogrel and aspirin in acute ischemic stroke and high-risk TIA. N Engl J Med. 2018;379:215-25.','Ensayo POINT: confirma el beneficio de la doble antiagregación precoz, con más hemorragias si se prolonga 90 días.','10.1056/NEJMoa1800410'],
+  ['Fischer U, Koga M, Strbian D, et al. Early versus later anticoagulation for stroke with atrial fibrillation. N Engl J Med. 2023;388:2411-21.','Ensayo ELAN: iniciar el ACOD de forma precoz tras un ictus con FA es al menos tan seguro como hacerlo tarde.','10.1056/NEJMoa2303048']]],
  ['Obesidad',[
   ['Rubino F, Cummings DE, Eckel RH, et al. Definition and diagnostic criteria of clinical obesity. Lancet Diabetes Endocrinol. 2025;13:221-62.','Comisión internacional que define la obesidad clínica (disfunción orgánica por exceso de adiposidad) frente a la preclínica, y exige confirmar el exceso de adiposidad más allá del IMC.','10.1016/S2213-8587(24)00316-4'],
   ['Gómez-Ambrosi J, Silva C, Catalán V, et al. Clinical usefulness of a new equation for estimating body fat. Diabetes Care. 2012;35:383-8.','Ecuación CUN-BAE para estimar el porcentaje de grasa corporal a partir de edad, sexo e IMC, validada en población española.','10.2337/dc11-1334'],
@@ -1427,7 +1465,7 @@ function vascCalc(S,R){const V={},A=S.age;const fo=s('fontaine');V.fo=fo;
   const smoker=S.smk>=1;
   V.scr=(S.sex==='m'&&A>=65&&smoker)||(S.sex==='m'&&A>=75)||(S.sex==='f'&&A>=75&&(S.smk===2||R.hta))||(c('ao_fam')&&A>=50);
   V.scrWhy=[S.sex==='m'&&A>=65&&smoker&&'varón ≥65 años con antecedente de tabaquismo',S.sex==='m'&&A>=75&&'varón ≥75 años',S.sex==='f'&&A>=75&&(S.smk===2||R.hta)&&'mujer ≥75 años fumadora o hipertensa',c('ao_fam')&&A>=50&&'familiar de primer grado con AAA y ≥50 años'].filter(Boolean);
-  const terr=[(c('e_cor')||c('a_ci')||c('e_corSten'))&&'coronario',(c('e_stroke')||c('a_ictus')||V.car>=50)&&'cerebrovascular',V.pad&&(V.sympt||c('e_pad')||c('a_eap')||c('v_rev')||c('v_amp')||(ok(V.itb)&&V.itb<=0.9))&&'periférico',(V.aaa||c('ao_rep')||c('e_aaa'))&&'aórtico'].filter(Boolean);
+  const terr=[(c('e_cor')||c('a_ci')||c('e_corSten'))&&'coronario',(c('e_stroke')||c('a_ictus')||V.car>=50||(R.cv&&R.cv.isch))&&'cerebrovascular',V.pad&&(V.sympt||c('e_pad')||c('a_eap')||c('v_rev')||c('v_amp')||(ok(V.itb)&&V.itb<=0.9))&&'periférico',(V.aaa||c('ao_rep')||c('e_aaa'))&&'aórtico'].filter(Boolean);
   V.terr=terr;V.poly=terr.length>=2;
   return V;}
 function renderVasc(S,R){const V=R.vasc;let h='';
@@ -1468,6 +1506,44 @@ function renderVasc(S,R){const V=R.vasc;let h='';
   if(rec.length)h+=card('Recomendación','ESC 2024',`<ul class="reasons">${rec.map(x=>`<li>${x}</li>`).join('')}</ul>`);
   $('r_vasc').innerHTML=h;}
 
+// ===== Patología cerebrovascular =====
+function cvCalc(S,R){const C={},A=S.age;C.tipo=s('cv_tipo');C.isch=C.tipo==='ait'||C.tipo==='isq';C.hem=C.tipo==='hic'||C.tipo==='hsa';
+  C.t=s('cv_t');C.toast=s('cv_toast');C.nihss=v('nihss');C.mrs=s('mrs');
+  const cl=s('ab_cl'),du=s('ab_du');
+  if(C.tipo==='ait'&&cl!==''&&du!==''&&ok(A)){C.abcd2=(A>=60?1:0)+((S.sbp>=140||S.dbp>=90)?1:0)+(+cl)+(+du)+(S.dm?1:0);C.abRisk=C.abcd2<=3?0:C.abcd2<=5?1:2;}
+  C.ce=C.toast==='ce'||c('a_fa');
+  C.minor=(C.tipo==='isq'&&ok(C.nihss)&&C.nihss<=3)||(C.tipo==='ait'&&C.abcd2>=4);
+  C.dapt=C.isch&&C.minor&&!C.ce&&(C.t==='1'||C.t==='2');
+  if(ok(A)&&A<60&&C.isch){C.rope=(R.hta?0:1)+(S.dm?0:1)+(c('cv_prev')?0:1)+(S.smk===2?0:1)+(c('cv_cort')?1:0)+(A<30?5:A<40?4:A<50?3:2);}
+  C.esus=C.isch&&C.toast==='ind';C.needMon=C.isch&&!C.ce&&!c('cv_mon')&&(C.toast==='ind'||C.toast==='');
+  return C;}
+function renderCv(S,R){const C=R.cv,V=R.vasc;let h='';
+  $('cvIn').innerHTML=kv([['FA',c('a_fa')?'Sí':'No'],['Estenosis carotídea',V&&V.car!=null?({0:'<50 %',50:'50-69 %',70:'70-99 %',100:'oclusión'})[V.car]+(V.carSym?' (sintomática)':''):'No estudiada'],['PA · diabetes',(ok(S.sbp)?f(S.sbp)+'/'+f(S.dbp)+' mmHg':'—')+' · '+(S.dm?'DM'+S.dm:'no')],['Antecedente de ictus o AIT',(c('a_ictus')||c('e_stroke'))?'Sí':'No']]);
+  if(!C.tipo&&!c('a_ictus')&&!c('e_stroke')&&!c('cv_sil')){$('r_cv').innerHTML=card('Patología cerebrovascular','','<div class="note">Sin evento cerebrovascular registrado. Indica el tipo de evento o los hallazgos de imagen.</div>');return;}
+  const TN={ait:'AIT',isq:'Ictus isquémico',hic:'Hemorragia intracerebral',hsa:'Hemorragia subaracnoidea'},TO={ga:'aterotrombótico de gran arteria',ce:'cardioembólico',lac:'lacunar',otr:'otra causa determinada',ind:'indeterminado o ESUS'},TT={1:'<24 h',2:'24 h - 7 días',3:'7 días - 3 meses',4:'>3 meses'};
+  if(C.tipo){const rows=[C.toast&&C.isch?['Etiología (TOAST)',TO[C.toast]]:null,C.t?['Tiempo desde el evento',TT[C.t]]:null,ok(C.nihss)?['NIHSS',f(C.nihss)+(C.nihss<=3?' · ictus menor':C.nihss<=15?' · moderado':C.nihss<=20?' · moderado-grave':' · grave')]:null,C.mrs!==''?['Rankin modificada',C.mrs+' · '+(+C.mrs<=1?'sin discapacidad significativa':+C.mrs<=2?'discapacidad leve':+C.mrs<=3?'discapacidad moderada':+C.mrs<=5?'discapacidad grave':'fallecido')]:null];
+    h+=card('Evento cerebrovascular','',`<div>${chip(C.hem?'c2':C.isch?'c2':'cn',TN[C.tipo])}</div>`+kv(rows)+(C.isch?'<div class="note">El ictus isquémico o AIT es enfermedad vascular establecida: riesgo vascular muy alto (tabla 7).</div>':'<div class="note">La hemorragia cerebral no cuenta como enfermedad vascular aterosclerótica; el riesgo se clasifica con los demás criterios.</div>'));}
+  if(C.abcd2!=null)h+=card('ABCD²','Johnston 2007',`<div class="big">${C.abcd2} <small>/ 7</small></div><div>${chip(['cw','c1','c2'][C.abRisk],'Riesgo '+['bajo','moderado','alto'][C.abRisk]+' de ictus a 2 días ('+['≈1 %','≈4 %','≈8 %'][C.abRisk]+')')}</div><div class="note">Todo AIT requiere estudio urgente, sea cual sea la puntuación.</div>`);
+  if(C.rope!=null)h+=card('RoPE','Kent 2013',`<div class="big">${C.rope} <small>/ 10</small></div><div>${chip(C.rope>=7?'c1':'cw',C.rope>=7?'FOP probablemente causal':'FOP probablemente incidental')}</div><div class="note">${c('cv_pfo')?(C.rope>=7&&C.toast==='ind'?'Ictus criptogénico <60 años con FOP y RoPE ≥7: valorar con neurología y cardiología el cierre percutáneo, sobre todo si hay aneurisma del septo o shunt grande.':'Valorar el FOP en el contexto global; el cierre se plantea en ictus criptogénico <60 años.'):'Aplicable si se detecta foramen oval permeable en un ictus criptogénico.'}</div>`);
+  const sil=[c('cv_sil')&&'infartos silentes o leucoaraiosis',c('cv_mb')&&'microsangrados',c('cv_cog')&&'deterioro cognitivo'].filter(Boolean);
+  if(sil.length)h+=card('Enfermedad cerebral de pequeño vaso','',`<div class="note">${bCap(sil.join(', '))}: marcadores de enfermedad de pequeño vaso, asociados a mayor riesgo de ictus y demencia. Control estricto de la PA.${c('cv_mb')?' Los microsangrados aumentan el riesgo hemorrágico: revisar la indicación de antitrombóticos.':''}</div>`);
+  // Recomendación
+  const rec=[];
+  if(C.isch){
+    if(C.dapt)rec.push('Ictus menor (NIHSS ≤3) o AIT de alto riesgo (ABCD² ≥4) no cardioembólico: doble antiagregación AAS + clopidogrel durante 21 días, iniciada en las primeras 24 h (hasta 7 días), y después antiagregación simple.');
+    else if(!C.ce)rec.push('Antiagregación simple a largo plazo (AAS o clopidogrel).');
+    if(C.ce)rec.push('Cardioembólico o FA: anticoagulación oral con ACOD en lugar de antiagregación; inicio precoz según la gravedad (≈48 h en ictus leve-moderado, días 6-7 en el grave). Ver pestaña Fibrilación auricular.');
+    if(C.needMon)rec.push('Sin causa definida: monitorización ECG prolongada (≥72 h) y valorar Holter implantable para descartar FA.');
+    if(C.toast==='ga'||(V&&V.car>=50&&V.carSym))rec.push('Aterosclerosis de gran arteria: estudio carotídeo e intracraneal; estenosis carotídea sintomática 70-99 % → revascularización en ≤14 días.');
+    if(C.toast==='lac')rec.push('Ictus lacunar: el control de la PA es la medida clave.');
+    rec.push('Objetivos: cLDL <55 mg/dL (riesgo muy alto) con estatina de alta intensidad ± ezetimiba; PA <130/80 mmHg; abandono del tabaco; control de la diabetes y actividad física.');}
+  if(C.hem){rec.push('Hemorragia intracerebral: PA <130/80 mmHg a largo plazo; evitar antitrombóticos salvo indicación clara, decisión individualizada con neurología.');
+    if(c('a_fa'))rec.push('FA tras hemorragia cerebral: valorar con neurología reiniciar la anticoagulación o el cierre de orejuela.');}
+  if(C.mrs!==''&&+C.mrs>=2&&+C.mrs<=5)rec.push('Discapacidad tras el ictus: rehabilitación, valoración de la deglución, prevención de caídas y apoyo social.');
+  if(C.isch||C.hem)rec.push('Conducción: no conducir hasta la valoración médica; con secuelas, revisar la aptitud según el Reglamento General de Conductores.');
+  if(rec.length)h+=card('Recomendación','AHA/ASA 2021 · ESC 2024',`<ul class="reasons">${rec.map(x=>`<li>${x}</li>`).join('')}</ul>`);
+  $('r_cv').innerHTML=h;}
+
 // ===== Resumen del riesgo =====
 function renderResumen(S,R){const A=S.age;let h='';
   const lad=`<div class="ladder">${CATN.map((n,i)=>`<div class="c${i} ${R.cat===i?'on':''}">${n}</div>`).join('')}</div>`;
@@ -1507,6 +1583,7 @@ function renderResumen(S,R){const A=S.age;let h='';
     if(Q&&ok(Q.iah))cm.push(['Apnea del sueño',Q.dx?'AOS '+Q.sev.toLowerCase()+' (IAH '+f(Q.iah,1)+')'+(Q.cpap?' · con CPAP':''):'No confirmada (IAH '+f(Q.iah,1)+')']);
     else if(Q&&Q.sbAny)cm.push(['Apnea del sueño','STOP-Bang '+Q.sb+'/8 · riesgo '+['bajo','intermedio','alto'][Q.sbRisk]]);
     if(H&&(H.type||H.risk!=null))cm.push(['Hígado graso',(H.type||'Esteatosis no evaluada')+(H.risk!=null?' · fibrosis: riesgo '+['bajo','intermedio','alto'][H.risk]+' ('+H.src+')':'')]);
+    if(R.cv&&R.cv.tipo)cm.push(['Cerebrovascular',{ait:'AIT',isq:'Ictus isquémico',hic:'Hemorragia intracerebral',hsa:'Hemorragia subaracnoidea'}[R.cv.tipo]+(R.cv.isch&&R.cv.toast?' · '+{ga:'gran arteria',ce:'cardioembólico',lac:'lacunar',otr:'otra causa',ind:'ESUS'}[R.cv.toast]:'')+(R.cv.mrs!==''?' · Rankin '+R.cv.mrs:'')]);
     {const V=R.vasc;if(V&&(V.pad||V.car>=50||V.aaa||V.ascDil))cm.push(['Arterias y aorta',[V.pad?(V.sympt?'EAP sintomática':'EAP asintomática'):'',V.car>=50?'estenosis carotídea ≥50 %':'',V.aaa?'aneurisma de aorta abdominal '+f(V.aoAbd)+' mm':'',V.ascDil?'aorta ascendente '+f(V.aoAsc)+' mm':'',V.poly?'enfermedad polivascular':''].filter(Boolean).join(' · ')]);}
     if(cm.length)h+=card('Comorbilidades metabólicas y vasculares','Obesidad · AOS · MASLD · arterias',kv(cm)); }
   // FA y fragilidad
@@ -1524,6 +1601,7 @@ function renderResumen(S,R){const A=S.age;let h='';
   if(R.ckd&&ok(R.acr)&&R.acr>=30)pr.push('ERC con albuminuria: IECA o ARA-II a dosis máxima tolerada e iSGLT2; finerenona si hay DM2 y persiste la albuminuria.');
   if(R.aos&&R.aos.dx&&R.aos.iah>=15&&!R.aos.cpap)pr.push('Apnea del sueño con IAH ≥15/h sin CPAP: valorar el tratamiento.');
   if(R.aos&&!ok(R.aos.iah)&&R.aos.sbRisk===2)pr.push('STOP-Bang de riesgo alto: solicitar poligrafía respiratoria.');
+  if(R.cv){if(R.cv.dapt)pr.push('Ictus menor o AIT de alto riesgo reciente: doble antiagregación 21 días.');if(R.cv.isch&&R.cv.ce)pr.push('Ictus cardioembólico: anticoagulación oral.');if(R.cv.needMon)pr.push('Ictus sin causa definida: monitorización ECG prolongada para descartar FA.');}
   if(R.vasc){const V=R.vasc;if(V.clti||V.cltiHemo.length)pr.push('Isquemia crónica que amenaza la extremidad: derivación preferente a cirugía vascular.');
     if(V.carSym&&V.car>=50&&V.car<100)pr.push('Estenosis carotídea sintomática ≥50 %: valoración urgente para revascularización.');
     if(V.aaaRep||V.aaaFast||V.aoAsc>=55)pr.push('Aneurisma de aorta en umbral de intervención: derivar a cirugía vascular o cardiaca.');
@@ -1776,7 +1854,7 @@ function renderFA(S,R){
   if(R.hta){pts+=1;it.push('HTA +1');}
   if(A>=75){pts+=2;it.push('Edad ≥75 +2');}else if(A>=65){pts+=1;it.push('Edad 65-74 +1');}
   if(S.dm){pts+=1;it.push('DM +1');}
-  if(c('c_stroke')||c('e_stroke')){pts+=2;it.push('Ictus/AIT/embolia +2');}
+  if(c('c_stroke')||c('e_stroke')||(R.cv&&R.cv.isch)){pts+=2;it.push('Ictus/AIT/embolia +2');}
   if(c('c_vasc')||c('e_cor')||c('e_pad')){pts+=1;it.push('Enfermedad vascular +1');}
   $('chaAuto').innerHTML='Edad, HTA, DM, ictus y enfermedad vascular se toman de las demás pestañas.';
   let rec=c('c_hcm')?'Anticoagulación indicada con independencia de la puntuación (miocardiopatía hipertrófica o amiloidosis).':pts>=2?'Riesgo alto: anticoagulación oral indicada (clase I).':pts===1?'Riesgo moderado: considerar anticoagulación (clase IIa).':'Riesgo bajo: no se recomienda anticoagulación.';
@@ -2014,7 +2092,7 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
       if(O&&O.excess)cm.push({clinica:'obesidad clínica',probable:'obesidad (posible obesidad clínica)',preclinica:'obesidad preclínica'}[O.status]);
       if(Q&&Q.dx)cm.push('apnea obstructiva del sueño '+Q.sev.toLowerCase()+(Q.cpap?' con CPAP':''));
       if(H&&H.type)cm.push(bLc(H.type)+(H.risk!=null?' con riesgo '+['bajo','intermedio','alto'][H.risk]+' de fibrosis':''));
-      {const V=R.vasc;if(V){if(V.pad)cm.push(V.sympt?'EAP sintomática':'EAP asintomática');if(V.car>=50)cm.push('estenosis carotídea ≥50 %');if(V.aaa)cm.push('aneurisma de aorta abdominal ('+f(V.aoAbd)+' mm)');if(V.ascDil)cm.push('aorta ascendente dilatada ('+f(V.aoAsc)+' mm)');if(V.poly)cm.push('enfermedad polivascular');}}
+      {const V=R.vasc;if(V){if(V.pad)cm.push(V.sympt?'EAP sintomática':'EAP asintomática');if(V.car>=50)cm.push('estenosis carotídea ≥50 %');if(V.aaa)cm.push('aneurisma de aorta abdominal ('+f(V.aoAbd)+' mm)');if(V.ascDil)cm.push('aorta ascendente dilatada ('+f(V.aoAsc)+' mm)');if(V.poly)cm.push('enfermedad polivascular');}if(R.cv&&R.cv.tipo)cm.push({ait:'AIT',isq:'ictus isquémico',hic:'hemorragia intracerebral',hsa:'hemorragia subaracnoidea'}[R.cv.tipo]);}
       if(cm.length)P.push('Comorbilidades metabólicas y vasculares: '+bJoin(cm)+'.');}
     {const sc=[...($('rsum')||document).querySelectorAll(':scope > section.res')].find(x=>/^Prioridades/.test(norm(x.querySelector('h2').childNodes[0].textContent)));
       const L=sc?[...sc.querySelectorAll('ul.reasons > li')].map(li=>norm(li.textContent)).filter(Boolean):[];
@@ -2099,6 +2177,12 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
     if(V.poly)P.push(`Enfermedad polivascular: ${bJoin(V.terr)}.`);
     const rc=bRec('r_vasc','Recomendación');if(rc)P.push(rc);
     if(!P.length)P.push('Sin datos de enfermedad arterial periférica ni aórtica.');break;}
+  case 'cv':{const C=R.cv;if(!C)break;const TN={ait:'AIT',isq:'ictus isquémico',hic:'hemorragia intracerebral',hsa:'hemorragia subaracnoidea'},TO={ga:'aterotrombótico de gran arteria',ce:'cardioembólico',lac:'lacunar',otr:'de otra causa determinada',ind:'de causa indeterminada (ESUS)'};
+    if(C.tipo)P.push(bCap(TN[C.tipo])+(C.isch&&C.toast?' '+TO[C.toast]:'')+(ok(C.nihss)?`, NIHSS ${f(C.nihss)}`:'')+(C.mrs!==''?`, Rankin modificada ${C.mrs}`:'')+'.');
+    else if(c('a_ictus')||c('e_stroke'))P.push('Antecedente de ictus o AIT.');
+    const sc=[C.abcd2!=null?`ABCD² ${C.abcd2}/7 (riesgo ${['bajo','moderado','alto'][C.abRisk]})`:'',C.rope!=null&&c('cv_pfo')?`RoPE ${C.rope}/10`:''].filter(Boolean);if(sc.length)P.push(bCap(bJoin(sc))+'.');
+    const rc=bRec('r_cv','Recomendación');if(rc)P.push(rc);
+    if(!P.length)P.push('Sin patología cerebrovascular registrada.');break;}
   case 'life':{
     let a=S.smk===2?'Fumador activo':S.smk===1?'Exfumador':S.smk===0?'Nunca fumador':'';
     if(S.smk===2){const x=[ok(R.packs)?f(R.packs,1)+' paquetes-año':'',R.fag!=null?'Fagerström '+R.fag+'/10':'',R.hsi!=null?'HSI '+R.hsi+'/6 (dependencia '+(R.hsi<=2?'baja':R.hsi<=4?'moderada':'alta')+')':''].filter(Boolean);
