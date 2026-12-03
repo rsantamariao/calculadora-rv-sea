@@ -87,6 +87,9 @@ nav.tabs button[aria-selected=true] .n{background:var(--accent);border-color:var
  .sidefoot{display:none}}
 .panel{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .panel.one{grid-template-columns:minmax(0,1fr)!important}
+.col.rescol{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:start}
+.box a,.note a{color:var(--accent)}
+.st{white-space:nowrap}
 .opts{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 textarea#full{width:100%;min-height:62vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;background:var(--sunken);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:12px;resize:vertical;white-space:pre;overflow:auto}
 @media (min-width:1180px){.panel{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
@@ -147,6 +150,9 @@ tr.hit td{background:var(--ok-soft)} tr.cur td{background:var(--accent-soft)}
 .bif{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;gap:6px;margin-top:8px}
 .bifh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bif .kv > :nth-child(even){font-family:var(--body);text-align:left}
+#rsum .kv,#globIn .kv{grid-template-columns:minmax(110px,38%) minmax(0,1fr)}
+#rsum .kv > :nth-child(even),#globIn .kv > :nth-child(even){font-family:var(--body);text-align:left}
+#rsum td{vertical-align:top}
 .bif .kv{grid-template-columns:minmax(140px,230px) minmax(0,1fr)}
 .bift{font-size:12.5px}.bift td{min-width:160px}
 @media (max-width:560px){.bif .kv{grid-template-columns:minmax(0,1fr)}}
@@ -197,7 +203,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
         <div class="addrow"><div class="fld"><label class="lbl" for="a_more">Seleccionar de la lista</label><select id="a_more"></select></div><div class="fld"><label class="lbl" for="a_moreD">Fecha de diagnóstico</label><input type="text" id="a_moreD" placeholder="Año o mm/aaaa" style="width:170px"></div><button type="button" id="bAddCom">Añadir</button></div>
         <div class="chips" id="comList"></div>
         <div class="grid" id="f_comTxt"></div>
-        <p class="note">Las que modifican el riesgo (SAHOS, hígado graso, enfermedades inflamatorias, VIH, cáncer, EPOC, trastorno mental grave, menopausia precoz, HTA del embarazo, aneurisma de aorta) marcan su casilla en la pestaña Riesgo global.</p></section>
+        <p class="note">Las que modifican el riesgo (SAHOS, hígado graso, enfermedades inflamatorias, VIH, cáncer, EPOC, trastorno mental grave, menopausia precoz, HTA del embarazo, aneurisma de aorta) marcan su casilla en Factores moduladores, en la pestaña Datos clínicos.</p></section>
       <section class="card box"><h2>Tabaquismo</h2><div class="grid" id="f_smkA"></div><div class="grid" id="f_tab"></div><div class="grid" id="f_smkB"></div></section>
       <section class="card box"><h2>Consumo de alcohol <span class="ref">1 UBE = 10 g</span></h2><div class="grid" id="f_alcA"></div><div class="grid" id="f_alc"></div><h3>AUDIT-C</h3><div class="grid" id="f_audit"></div></section>
     </div>
@@ -222,15 +228,31 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
       <textarea class="out" id="antTxt" readonly spellcheck="false" aria-label="Antecedentes y tratamiento en texto"></textarea></section>
   </div>
 
-  <!-- 1 Riesgo global -->
-  <div class="panel" data-tab="global">
+  <!-- Datos clínicos -->
+  <div class="panel" data-tab="datos" hidden>
     <div class="col">
-      <section class="card box"><h2>Factores de riesgo clásicos <span class="ref">Tablas 5 y 7</span></h2><div class="grid" id="f_classic"></div><div class="checks" id="f_classic_cb"></div></section>
-      <section class="card box"><h2>Diabetes</h2><div class="grid" id="f_dm"></div><div id="frvList" class="note"></div></section>
-      <section class="card box"><h2>Enfermedad vascular establecida o equivalente <span class="ref">Tabla 7, nota e</span></h2><div class="checks" id="f_eva"></div></section>
-      <section class="card box"><h2>Imagen, LOD y enfermedad subclínica <span class="ref">Tabla 5</span></h2><div class="grid" id="f_img"></div><div class="checks" id="f_img_cb"></div></section>
+      <section class="card box"><h2>Exploración física y presión arterial <span class="ref">Tablas 14 y 15</span></h2><p class="note">Edad, sexo, peso y talla se introducen en la banda superior.</p><div class="grid" id="d_pa"></div><h3>MAPA y tratamiento antihipertensivo</h3><div class="grid" id="d_mapa"></div></section>
+      <section class="card box"><h2>Perfil lipídico</h2><div class="grid" id="d_lip"></div><div class="checks" id="d_lip_cb"></div><p class="note">El tratamiento hipolipemiante actual se indica en Tratamiento.</p></section>
+      <section class="card box"><h2>Metabolismo glucídico <span class="ref">Tabla 16</span></h2><p class="note" id="dmNote"></p><div class="grid" id="d_glu"></div></section>
+      <section class="card box"><h2>Función renal</h2><div class="grid" id="d_ren"></div><h3>Para el KFRE de 8 variables</h3><div class="grid" id="d_kfre"></div></section>
+    </div>
+    <div class="col">
+      <section class="card box"><h2>Lesión de órgano diana, imagen y enfermedad vascular <span class="ref">Tablas 5 y 7</span></h2><div class="grid" id="d_img"></div><div class="checks" id="d_img_cb"></div><p class="note">Cardiopatía isquémica, ictus y EAP se marcan en Antecedentes.</p></section>
+      <section class="card box"><h2>Índice tobillo/brazo</h2><div class="grid" id="f_itb"></div><p class="note">Se usa la PAS braquial más alta y, en cada pierna, la más alta entre pedia y tibial posterior. Si rellenas «ITB más bajo» arriba, prevalece ese valor.</p></section>
       <section class="card box"><h2>Factores moduladores del riesgo <span class="ref">Tabla 7, nota b</span></h2><div class="checks" id="f_mod"></div><div id="autoMods" class="note"></div></section>
       <section class="card box"><h2>Criterios de riesgo extremo <span class="ref">ESC/EAS 2025</span></h2><div class="checks" id="f_ext"></div></section>
+    </div>
+  </div>
+
+  <!-- Resumen del riesgo -->
+  <div class="panel one" data-tab="resumen" hidden>
+    <div class="col rescol" id="rsum"></div>
+  </div>
+
+  <!-- 1 Riesgo global -->
+  <div class="panel" data-tab="global" hidden>
+    <div class="col">
+      <section class="card box"><h2>Datos usados en la clasificación</h2><div id="globIn"></div><div id="frvList" class="note"></div><p class="note">Los antecedentes se marcan en <a href="#ant">Antecedentes</a>; exploración, analítica, imagen y moduladores, en <a href="#datos">Datos clínicos</a>.</p><div hidden><div id="f_hid"></div></div></section>
     </div>
     <div class="col" id="r_global"></div>
   </div>
@@ -238,8 +260,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <!-- 2 Renal -->
   <div class="panel" data-tab="renal" hidden>
     <div class="col">
-      <section class="card box"><h2>Función renal</h2><div class="grid" id="f_renal"></div></section>
-      <section class="card box"><h2>Variables adicionales KFRE 8 variables</h2><div class="grid" id="f_kfre"></div></section>
+      <section class="card box"><h2>Opciones de cálculo</h2><div class="grid" id="f_renal"></div><p class="note">Creatinina, cistatina C, cociente albúmina/creatinina y las variables del KFRE de 8 variables se introducen en <a href="#datos">Datos clínicos</a>.</p></section>
     </div>
     <div class="col" id="r_renal"></div>
   </div>
@@ -247,7 +268,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <!-- 3 Lípidos -->
   <div class="panel" data-tab="lip" hidden>
     <div class="col">
-      <section class="card box"><h2>Lipoproteínas adicionales</h2><div class="grid" id="f_lip"></div><p class="note">CT, cHDL, TG, cLDL y Lp(a) se introducen en la pestaña Riesgo global.</p></section>
+      <section class="card box"><h2>Datos lipídicos</h2><p class="note">El perfil lipídico, la Lp(a) y las apolipoproteínas se introducen en <a href="#datos">Datos clínicos</a>.</p></section>
       <section class="card box"><h2>Dutch Lipid Clinic Network <span class="ref">Anexo 6</span></h2><div class="checks" id="f_dlcn"></div><p class="note">El cLDL puntúa con el valor basal sin tratamiento (estimado a partir del tratamiento actual si lo hay).</p></section>
       <section class="card box"><h2>Indicación de iPCSK9 según la SEA <span class="ref">Tabla 13</span></h2><div class="grid" id="f_pcsk"></div></section>
     </div>
@@ -255,13 +276,8 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   </div>
 
   <!-- 4 PA, glucemia, peso -->
-  <div class="panel" data-tab="met" hidden>
-    <div class="col">
-      <section class="card box"><h2>Presión arterial <span class="ref">Tablas 3, 14 y 15</span></h2><div class="grid" id="f_pa"></div></section>
-      <section class="card box"><h2>Glucemia <span class="ref">Tabla 16</span></h2><div class="grid" id="f_glu"></div></section>
-      <section class="card box"><h2>Obesidad y síndrome metabólico <span class="ref">Tablas 24 y 27</span></h2><div class="grid" id="f_ob"></div><div class="checks" id="f_ob_cb"></div></section>
-    </div>
-    <div class="col" id="r_met"></div>
+  <div class="panel one" data-tab="met" hidden>
+    <div class="col rescol" id="r_met"></div>
   </div>
 
   <!-- 5 Tabaco y estilo de vida -->
@@ -277,7 +293,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <!-- 6 FA -->
   <div class="panel" data-tab="fa" hidden>
     <div class="col">
-      <section class="card box"><h2>CHA₂DS₂-VA <span class="ref">Tabla 33</span></h2><div class="checks" id="f_cha"></div><div id="chaAuto" class="note"></div></section>
+      <section class="card box"><h2>CHA₂DS₂-VA <span class="ref">Tabla 33</span></h2><div class="checks" id="f_cha"></div><div hidden id="f_hidfa"></div><div id="chaAuto" class="note"></div></section>
       <section class="card box"><h2>Dosis de ACOD <span class="ref">Tabla 35</span></h2><div class="checks" id="f_doac"></div><p class="note">Usa edad, peso y creatinina del paciente; el aclaramiento es el de Cockcroft-Gault.</p></section>
     </div>
     <div class="col" id="r_fa"></div>
@@ -299,7 +315,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <!-- 7 Cuestionarios -->
   <div class="panel" data-tab="q" hidden>
     <div class="col">
-      <section class="card box"><h2>Índice tobillo/brazo</h2><div class="grid" id="f_itb"></div><p class="note">Se usa la PAS braquial más alta y, en cada pierna, la más alta entre pedia y tibial posterior.</p></section>
+      <section class="card box"><h2>Datos de exploración</h2><p class="note">Las presiones para el índice tobillo/brazo se introducen en <a href="#datos">Datos clínicos</a>; el resultado se muestra aquí.</p></section>
       <section class="card box"><h2>Cuestionario de Edimburgo <span class="ref">Anexo 1</span></h2><div class="grid" id="f_ed"></div></section>
       <section class="card box"><h2>SQUED · disfunción eréctil <span class="ref">Anexo 2</span></h2><div class="grid" id="f_sq"></div></section>
     </div>
@@ -441,10 +457,10 @@ function fld(f){
   return `<div class="fld"><label class="lbl" for="${f.id}">${f.l}</label><div class="row"><input type="number" inputmode="decimal" step="${f.st||'any'}" id="${f.id}" ${f.ph?`placeholder="${f.ph}"`:''}>${uSel}</div></div>`;
 }
 const REG=[];
-function put(id,arr){const el=$(id);el.innerHTML=arr.map(fld).join('');
+function put(id,arr,tab){const el=$(id);el.innerHTML=arr.map(fld).join('');
   const sec=el.closest('section');let title='Paciente';
   if(sec){const h=sec.querySelector('h2');title=h?[...h.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim():'';}
-  const pan=el.closest('.panel');arr.forEach(f=>REG.push({f,sec:title,tab:pan?pan.dataset.tab:'pac'}));}
+  const pan=el.closest('.panel');const home=pan?pan.dataset.tab:'pac';arr.forEach(f=>REG.push({f,sec:title,home,tab:f.tab||tab||home}));}
 const YN=[['','—'],['1','Sí'],['0','No']];
 
 put('patient',[
@@ -453,43 +469,62 @@ put('patient',[
   {id:'wt',l:'Peso',u:'kg'},{id:'ht',l:'Talla',u:'cm'},
   {t:'s',id:'region',l:'Región SCORE2',o:[['low','Bajo riesgo (España)'],['moderate','Riesgo moderado'],['high','Riesgo alto'],['veryhigh','Riesgo muy alto']]}
 ]);
-put('f_classic',[
+put('f_hid',[
   {t:'s',id:'smk',l:'Tabaco',o:[['0','Nunca fumador'],['1','Exfumador (≥6 meses)'],['2','Fumador actual']]},
-  {id:'sbp',l:'PAS consulta',u:'mmHg'},{id:'dbp',l:'PAD consulta',u:'mmHg'},
-  {id:'tc',l:'Colesterol total',u:'mg/dL'},{id:'hdl',l:'cHDL',u:'mg/dL'},{id:'tg',l:'Triglicéridos',u:'mg/dL'},
-  {id:'ldl',l:'cLDL directo',u:'mg/dL',ph:'calculado'},
-  {id:'lpa',l:'Lp(a)',uid:'lpaU',uo:[['mg','mg/dL'],['nmol','nmol/L']]}
-]);
-put('f_reg',[{t:'s',id:'regimen',l:'Pauta hipolipemiante equivalente',o:REGIMENS.map((r,i)=>[i,r[0]])}]);
-put('f_classic_cb',[
+  {t:'s',id:'dm',l:'Diabetes',o:[['0','Sin diabetes'],['2','Diabetes tipo 2'],['1','Diabetes tipo 1']]},
   {t:'c',id:'htaTx',l:'HTA diagnosticada o en tratamiento'},
   {t:'c',id:'dislip',l:'Dislipemia diagnosticada o en tratamiento'},
-  {t:'c',id:'fh',l:'Hipercolesterolemia familiar confirmada'}
-]);
-put('f_dm',[
-  {t:'s',id:'dm',l:'Tipo',o:[['0','Sin diabetes'],['2','Diabetes tipo 2'],['1','Diabetes tipo 1']]},
-  {id:'dmAge',l:'Edad al diagnóstico',u:'años'},
-  {id:'a1c',l:'HbA1c',u:'%'}
-]);
-put('f_eva',[
+  {t:'c',id:'fh',l:'Hipercolesterolemia familiar confirmada'},
   {t:'c',id:'e_cor',l:'Episodio coronario (SCA, angina estable, revascularización)'},
   {t:'c',id:'e_stroke',l:'Ictus o AIT'},
-  {t:'c',id:'e_pad',l:'Enfermedad arterial periférica sintomática'},
-  {t:'c',id:'e_aaa',l:'Aneurisma de aorta abdominal'},
-  {t:'c',id:'e_corSten',l:'Estenosis coronaria >50 % (coronariografía o angio-TAC)'},
-  {t:'c',id:'e_carSten',l:'Estenosis carotídea o femoral >50 % (ecografía)'}
+  {t:'c',id:'e_pad',l:'Enfermedad arterial periférica sintomática'}
 ]);
-put('f_img',[
+put('d_pa',[
+  {id:'sbp',l:'PAS consulta',u:'mmHg',tab:'global'},{id:'dbp',l:'PAD consulta',u:'mmHg',tab:'global'},
+  {id:'sbpSt',l:'PAS en bipedestación',u:'mmHg'},{id:'dbpSt',l:'PAD en bipedestación',u:'mmHg'},
+  {id:'armDiff',l:'Diferencia PAS entre brazos',u:'mmHg'},{id:'waist',l:'Perímetro abdominal',u:'cm'}
+],'met');
+put('d_mapa',[
+  {id:'m24s',l:'MAPA 24 h PAS',u:'mmHg'},{id:'m24d',l:'MAPA 24 h PAD',u:'mmHg'},
+  {id:'mDs',l:'MAPA diurna PAS',u:'mmHg'},{id:'mDd',l:'MAPA diurna PAD',u:'mmHg'},
+  {id:'mNs',l:'MAPA nocturna PAS',u:'mmHg'},{id:'mNd',l:'MAPA nocturna PAD',u:'mmHg'},
+  {id:'nDrugs',l:'N.º antihipertensivos a dosis plenas',u:'',ph:'según Tratamiento'}
+],'met');
+put('d_lip',[
+  {id:'tc',l:'Colesterol total',u:'mg/dL'},{id:'hdl',l:'cHDL',u:'mg/dL'},{id:'tg',l:'Triglicéridos',u:'mg/dL'},
+  {id:'ldl',l:'cLDL directo',u:'mg/dL',ph:'calculado'},
+  {id:'lpa',l:'Lp(a)',uid:'lpaU',uo:[['mg','mg/dL'],['nmol','nmol/L']]},
+  {id:'apob',l:'Apo B',u:'mg/dL',tab:'lip'},{id:'apoa1',l:'Apo A1',u:'mg/dL',tab:'lip'},{id:'vldl',l:'cVLDL (ultracentrifugación)',u:'mg/dL',tab:'lip'}
+],'global');
+put('d_lip_cb',[{t:'c',id:'tgTx',l:'Tratamiento para reducir TG'},{t:'c',id:'hdlTx',l:'Tratamiento para elevar cHDL'}],'met');
+put('d_glu',[
+  {id:'a1c',l:'HbA1c',u:'%',tab:'global'},{id:'dmAge',l:'Edad al diagnóstico de la diabetes',u:'años',tab:'global'},
+  {id:'glu',l:'Glucemia en ayunas',u:'mg/dL'},{id:'ogtt',l:'Glucemia 2 h SOG',u:'mg/dL'}
+],'met');
+put('d_ren',[
+  {id:'cr',l:'Creatinina',uid:'crU',uo:[['mg','mg/dL'],['umol','µmol/L']]},
+  {id:'cys',l:'Cistatina C',u:'mg/L'},
+  {id:'acr',l:'Cociente albúmina/creatinina',uid:'acrU',uo:[['mgg','mg/g'],['mgmmol','mg/mmol']]}
+],'renal');
+put('d_kfre',[
+  {id:'ca',l:'Calcio',u:'mg/dL'},{id:'phos',l:'Fósforo',u:'mg/dL'},
+  {id:'alb',l:'Albúmina',u:'g/dL'},{id:'hco3',l:'Bicarbonato',u:'mEq/L'}
+],'renal');
+put('d_img',[
   {id:'csc',l:'Calcio score coronario',u:'Agatston'},
   {id:'plaqueMm',l:'Espesor máx. placa carotídea',u:'mm'},
-  {id:'itb',l:'ITB más bajo',u:'',ph:'o pestaña Cuestionarios'},
+  {id:'itb',l:'ITB más bajo',u:'',ph:'o calcúlalo abajo'},
   {id:'pwv',l:'VOP carotídeo-femoral',u:'m/s'}
-]);
-put('f_img_cb',[
+],'global');
+put('d_img_cb',[
   {t:'c',id:'cscP75',l:'CSC ≥ percentil 75 (MESA)'},
   {t:'c',id:'plaque',l:'Placa ateromatosa en coronaria, carótida o femoral'},
-  {t:'c',id:'lvh',l:'Hipertrofia ventricular izquierda (ECG o ecocardiograma)'}
-]);
+  {t:'c',id:'lvh',l:'Hipertrofia ventricular izquierda (ECG o ecocardiograma)'},
+  {t:'c',id:'e_corSten',l:'Estenosis coronaria >50 % (coronariografía o angio-TAC)'},
+  {t:'c',id:'e_carSten',l:'Estenosis carotídea o femoral >50 % (ecografía)'},
+  {t:'c',id:'e_aaa',l:'Aneurisma de aorta abdominal'}
+],'global');
+put('f_reg',[{t:'s',id:'regimen',l:'Pauta hipolipemiante equivalente',o:REGIMENS.map((r,i)=>[i,r[0]])}]);
 put('f_mod',[
   {t:'c',id:'m_sed',l:'Sedentarismo'},{t:'c',id:'m_soc',l:'Exclusión social'},
   {t:'c',id:'m_fam',l:'AF de EVA precoz (varón <55, mujer <60 años)'},
@@ -498,25 +533,15 @@ put('f_mod',[
   {t:'c',id:'m_preg',l:'Enfermedad hipertensiva del embarazo'},{t:'c',id:'m_meno',l:'Menopausia prematura'},
   {t:'c',id:'m_sahos',l:'SAHOS'},{t:'c',id:'m_pcr',l:'PCR ultrasensible >2 mg/L persistente'},
   {t:'c',id:'m_apob',l:'Apo B elevada persistente'}
-]);
+],'global');
 put('f_ext',[
   {t:'c',id:'x_recur',l:'Nuevos eventos vasculares con estatina a dosis máxima tolerada'},
   {t:'c',id:'x_poly',l:'Enfermedad vascular significativa en varios territorios'},
   {t:'c',id:'x_prog',l:'Progresión de la aterosclerosis por imagen pese a tratamiento óptimo'}
-]);
+],'global');
 put('f_renal',[
-  {id:'cr',l:'Creatinina',uid:'crU',uo:[['mg','mg/dL'],['umol','µmol/L']]},
-  {id:'cys',l:'Cistatina C',u:'mg/L'},
-  {id:'acr',l:'Cociente albúmina/creatinina',uid:'acrU',uo:[['mgg','mg/g'],['mgmmol','mg/mmol']]},
   {t:'s',id:'eqSel',l:'FGe para clasificar',o:[['auto','Automático'],['ckd21','CKD-EPI 2021'],['ckd09','CKD-EPI 2009'],['ekfc','EKFC'],['crcys','CKD-EPI cr-cis 2021'],['cys','CKD-EPI cistatina 2012']]},
   {t:'s',id:'kfreReg',l:'Calibración KFRE',o:[['non','Fuera de Norteamérica'],['na','Norteamérica']]}
-]);
-put('f_kfre',[
-  {id:'ca',l:'Calcio',u:'mg/dL'},{id:'phos',l:'Fósforo',u:'mg/dL'},
-  {id:'alb',l:'Albúmina',u:'g/dL'},{id:'hco3',l:'Bicarbonato',u:'mEq/L'}
-]);
-put('f_lip',[
-  {id:'apob',l:'Apo B',u:'mg/dL'},{id:'apoa1',l:'Apo A1',u:'mg/dL'},{id:'vldl',l:'cVLDL (ultracentrifugación)',u:'mg/dL'}
 ]);
 put('f_dlcn',[
   {t:'c',id:'d_f1',l:'Familiar 1.er grado con CI precoz o cLDL >p95',p:1},
@@ -532,21 +557,6 @@ const PCSK=[['','— Situación clínica —'],
  ['130|Prevención secundaria estable','Prev. secundaria estable'],['100|SCA en el último año','SCA <1 año'],['100|Prev. secundaria con DM y FRV adicional','Prev. secundaria + DM + FRV adicional'],['100|Prev. secundaria con >2 FRV no controlados','Prev. secundaria + >2 FRV no controlados'],['70|Prev. secundaria con Lp(a) >50 mg/dL','Prev. secundaria + Lp(a) >50 mg/dL'],['70|EC recurrente o multivaso no revascularizable','EC recurrente o multivaso no revascularizable'],['70|EAP sintomática aislada o enfermedad polivascular','EAP sintomática o polivascular'],['70|SCA <1 año y DM','SCA <1 año + DM'],['70|Prev. secundaria con IRC ≥3 y 1 FRV','Prev. secundaria + IRC ≥3 + 1 FRV'],
  ['130|Prev. primaria de muy alto riesgo: IRC ≥3b (no diálisis) y DM','Prev. primaria: IRC ≥3b + DM']];
 put('f_pcsk',[{t:'s',id:'pcsk',l:'Situación',o:PCSK}]);
-put('f_pa',[
-  {id:'sbpSt',l:'PAS en bipedestación',u:'mmHg'},{id:'dbpSt',l:'PAD en bipedestación',u:'mmHg'},
-  {id:'armDiff',l:'Diferencia PAS entre brazos',u:'mmHg'},
-  {id:'m24s',l:'MAPA 24 h PAS',u:'mmHg'},{id:'m24d',l:'MAPA 24 h PAD',u:'mmHg'},
-  {id:'mDs',l:'MAPA diurna PAS',u:'mmHg'},{id:'mDd',l:'MAPA diurna PAD',u:'mmHg'},
-  {id:'mNs',l:'MAPA nocturna PAS',u:'mmHg'},{id:'mNd',l:'MAPA nocturna PAD',u:'mmHg'},
-  {id:'nDrugs',l:'N.º antihipertensivos a dosis plenas',u:''}
-]);
-put('f_glu',[
-  {id:'glu',l:'Glucemia en ayunas',u:'mg/dL'},{id:'ogtt',l:'Glucemia 2 h SOG',u:'mg/dL'}
-]);
-put('f_ob',[{id:'waist',l:'Perímetro abdominal',u:'cm'}]);
-put('f_ob_cb',[
-  {t:'c',id:'tgTx',l:'Tratamiento para reducir TG'},{t:'c',id:'hdlTx',l:'Tratamiento para elevar cHDL'}
-]);
 put('f_tab',[{id:'cpd',l:'Cigarrillos/día (actual o previo)',u:''},{id:'yrs',l:'Años fumando',u:''}]);
 put('f_fag',[
   {t:'s',id:'fa1',l:'Primer cigarrillo tras despertar',o:[['','—'],['0','>60 min'],['1','31-60 min'],['2','6-30 min'],['3','≤5 min']]},
@@ -566,13 +576,14 @@ put('f_ipaq',[
   {id:'wd',l:'Caminar: días/sem',u:''},{id:'wm',l:'Caminar: min/día',u:''},
   {id:'sit',l:'Sentado día laborable',u:'h/día'}
 ]);
-put('f_cha',[{t:'c',id:'c_ic',l:'Insuficiencia cardiaca congestiva',p:1},{t:'c',id:'c_stroke',l:'Ictus, AIT o embolia periférica previa',p:2},{t:'c',id:'c_vasc',l:'Placa aórtica u otra enfermedad vascular no recogida',p:1},{t:'c',id:'c_hcm',l:'Miocardiopatía hipertrófica o amiloidosis cardiaca'}]);
+put('f_hidfa',[{t:'c',id:'c_ic',l:'Insuficiencia cardiaca congestiva',p:1}]);
+put('f_cha',[{t:'c',id:'c_stroke',l:'Ictus, AIT o embolia periférica previa',p:2},{t:'c',id:'c_vasc',l:'Placa aórtica u otra enfermedad vascular no recogida',p:1},{t:'c',id:'c_hcm',l:'Miocardiopatía hipertrófica o amiloidosis cardiaca'}]);
 put('f_doac',[{t:'c',id:'verap',l:'Tratamiento con verapamilo'},{t:'c',id:'pgp',l:'Ciclosporina, dronedarona, eritromicina o ketoconazol'},{t:'c',id:'mech',l:'Válvula mecánica o estenosis mitral moderada-grave'}]);
 put('f_itb',[
   {id:'aR',l:'PAS brazo derecho',u:'mmHg'},{id:'aL',l:'PAS brazo izquierdo',u:'mmHg'},
   {id:'rDP',l:'Pedia derecha',u:'mmHg'},{id:'rPT',l:'Tibial post. derecha',u:'mmHg'},
   {id:'lDP',l:'Pedia izquierda',u:'mmHg'},{id:'lPT',l:'Tibial post. izquierda',u:'mmHg'}
-]);
+],'q');
 put('f_ed',[
   {t:'s',id:'ed1',l:'¿Dolor o molestias en las piernas al caminar?',o:YN},
   {t:'s',id:'ed2',l:'¿Comienza a veces sentado o de pie sin moverse?',o:YN},
@@ -777,7 +788,7 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.id==='bCopyAnt'){const tx=$('antTxt').value;const fb=()=>{$('antTxt').focus();$('antTxt').select();toast('Texto seleccionado: cópialo con Ctrl/Cmd + C');};try{navigator.clipboard.writeText(tx).then(()=>toast('Texto copiado'),fb);}catch(_){fb();}}
 });
 document.addEventListener('input',e=>{if(e.target.id==='t_q')popDrugs();if(e.target.id==='p_q')popDrugsP();},true);
-document.addEventListener('change',e=>{const id=e.target.id;if(id==='t_drug')popPres();if(id==='p_drug')popPresP();syncFrom(id);},true);
+document.addEventListener('change',e=>{const id=e.target.id;if(id==='t_drug')popPres();if(id==='p_drug')popPresP();syncFrom(id);if(id==='cpd'){const n=v('cpd');if(ok(n))$('fa4').value=n<=10?'0':n<=20?'1':n<=30?'2':'3';}},true);
 function auditC(){const q=['au1','au2','au3'].map(s);if(q.some(x=>x===''))return null;const t=q.reduce((a,b)=>a+ +b,0);const cut=s('sex')==='f'?4:5;return {t,pos:t>=cut,cut};}
 function antSections(){const S=window.__S||{},R=window.__R||{};const lcf=x=>x.charAt(0).toLowerCase()+x.slice(1);
   const o={};
@@ -829,8 +840,8 @@ function renderAnt(){const o=antSections();
   const ta=$('antTxt');ta.value=antText(false);ta.rows=ta.value.split('\n').length+4;}
 
 // ===== Pestañas =====
-const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados']];
-const TGRP={ant:'Paciente',global:'Evaluación',presc:'Plan y documentos'};
+const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados']];
+const TGRP={ant:'Paciente',resumen:'Evaluación',presc:'Plan y documentos'};
 $('tabs').innerHTML=TABS.map((t,i)=>(TGRP[t[0]]?`<div class="grp">${TGRP[t[0]]}</div>`:'')+`<button type="button" role="tab" id="t-${t[0]}" aria-selected="false" data-t="${t[0]}"><span class="n">${i+1}</span><span>${t[1]}</span></button>`).join('');
 function showTab(name){if(!TABS.some(t=>t[0]===name))name='ant';
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.tab!==name);
@@ -1000,13 +1011,18 @@ function render(){
     `<div class="sum"><div class="k">KFRE 5 años</div><div class="v">${R.k4?pct((R.k8||R.k4).y5):'—'}</div><div class="s">${R.k4?(R.k8?'8 variables':'4 variables')+' · 2 años '+pct((R.k8||R.k4).y2):'Requiere FGe y CAC'}</div></div>`+(R.k4?(()=>{const kk=R.k8||R.k4,KK=kdigoKfre(kk,R.egfr,R.acr);const sm=KK.summary.charAt(0).toUpperCase()+KK.summary.slice(1);
       return `<div class="sum wide"><div class="widehead"><div class="k">Interpretación KFRE para atención primaria · KDIGO 2024</div><button type="button" data-copy="sumKfre">Copiar</button></div><div class="v">${sm}</div><div class="s" id="sumKfre">${kfrePCshort(S,R,kk,KK)}</div></div>`;})():'')
   ].join('');
-  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderAnt();renderFull();renderTabTexts();renderPresc();
+  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderPresc();
 }
 const EQN={ckd21:'CKD-EPI 2021',ckd09:'CKD-EPI 2009',ekfc:'EKFC',crcys:'CKD-EPI cr-cis 2021',cys:'CKD-EPI cis 2012'};
 
 function renderGlobal(S,R){
   const A=S.age;
   $('frvList').innerHTML=S.dm?`FRV detectados: <strong>${R.frv.length?R.frv.join(', '):'ninguno'}</strong> (${R.frv.length}). ${ok(R.dmYears)?'Evolución: '+f(R.dmYears)+' años.':''}`:'';
+  const yn=x=>x?'Sí':'No';const SMK=['Nunca fumador','Exfumador','Fumador actual'];const DMN=['Sin diabetes','Diabetes tipo 1','Diabetes tipo 2'];
+  const eva=[['e_cor','cardiopatía isquémica'],['e_stroke','ictus o AIT'],['e_pad','EAP'],['e_aaa','aneurisma de aorta'],['e_corSten','estenosis coronaria >50 %'],['e_carSten','estenosis carotídea/femoral >50 %']].filter(([id])=>c(id)).map(x=>x[1]);
+  $('globIn').innerHTML=kv([['Tabaco',SMK[S.smk]||'—'],['HTA',yn(c('htaTx'))+(ok(S.sbp)?' · PA '+f(S.sbp)+'/'+f(S.dbp)+' mmHg':'')],['Dislipemia',yn(c('dislip'))+(c('fh')?' · HF confirmada':'')],['Diabetes',DMN[S.dm]+(S.dm&&ok(S.a1c)?' · HbA1c '+f(S.a1c,1)+' %':'')],
+    ['Enfermedad vascular',eva.length?eva.join(', '):'No'],['Lípidos',ok(S.tc)?'CT '+f(S.tc)+' · cHDL '+f(S.hdl)+(ok(R.ldl)?' · cLDL '+f(R.ldl):'')+' mg/dL':'—'],['Función renal',ok(R.egfr)?'FGe '+f(R.egfr)+(ok(R.acr)?' · CAC '+f(R.acr)+' mg/g':''):'—']]);
+  $('dmNote').innerHTML=`Situación: <strong>${DMN[S.dm]}</strong> (se indica en <a href="#ant">Antecedentes</a>). La HbA1c y la edad al diagnóstico se usan en SCORE2-Diabetes.`;
   $('autoMods').innerHTML=R.autoMods.length?'Detectados con los datos introducidos: <strong>'+R.autoMods.join(', ')+'</strong>.':'';
   let h='';
   // Categoría
@@ -1058,6 +1074,56 @@ function renderGlobal(S,R){
   $('r_global').innerHTML=h;
 }
 
+// ===== Resumen del riesgo =====
+function renderResumen(S,R){const A=S.age;let h='';
+  const lad=`<div class="ladder">${CATN.map((n,i)=>`<div class="c${i} ${R.cat===i?'on':''}">${n}</div>`).join('')}</div>`;
+  h+=card('Riesgo vascular global','Estándares SEA 2026 · tabla 7',(R.cat!=null?`<div class="big">${CATN[R.cat]}</div>`:`<div class="note">Faltan datos: introduce edad, sexo, PAS, colesterol total y cHDL en Datos clínicos, o una condición que clasifique por sí misma (EVA, DM, ERC).</div>`)+lad+
+    (R.why.length?`<ul class="reasons">${R.why.map(w=>`<li>${w}</li>`).join('')}</ul>`:'')+R.notes.map(n=>`<div class="warn">${n}</div>`).join(''));
+  // Estimaciones
+  const csc=v('csc');
+  const est=[ok(R.score)?[R.model+' a 10 años',pct(R.score)+(R.lpaC>1&&ok(R.scoreAdj)?' · ajustado por Lp(a) '+pct(R.scoreAdj):'')]:null,
+    ok(R.scoreDM)?['SCORE2-Diabetes',pct(R.scoreDM)]:null,
+    R.vage?['Edad vascular',`${R.vage.below?'≤':R.vage.above?'≥':''}${f(R.vage.v)} años (cronológica ${f(A)})`]:null,
+    ok(csc)?['Calcio score coronario',f(csc)+' Agatston']:null,
+    ok(R.lpaMg)?['Lp(a)',f(R.lpaMg)+' mg/dL'+(R.lpaMg>=50?' · elevada':'')]:null].filter(Boolean);
+  h+=card('Estimaciones','SCORE2 · edad vascular',est.length?kv(est):'<div class="note">SCORE2 necesita edad 40-89 años, sexo, PAS, colesterol total y cHDL.</div>');
+  // Determinantes
+  const eva=[['e_cor','Cardiopatía isquémica'],['e_stroke','Ictus o AIT'],['e_pad','EAP sintomática'],['e_aaa','Aneurisma de aorta abdominal'],['e_corSten','Estenosis coronaria >50 %'],['e_carSten','Estenosis carotídea/femoral >50 %']].filter(([id])=>c(id)).map(x=>x[1]);
+  const frv=[S.smk===2?'Tabaquismo activo':S.smk===1?'Exfumador':null,R.hta?'HTA':null,(c('dislip')||R.ldlBase>=116||S.reg>0)?'Dislipemia':null,c('fh')?'Hipercolesterolemia familiar':null,S.dm?'Diabetes tipo '+S.dm:null,R.bmi>=30?'Obesidad':null,R.ckd?'ERC '+R.ckd:null].filter(Boolean);
+  const det=[['Factores de riesgo',frv.length?frv.join(', '):'Ninguno registrado'],['Enfermedad vascular establecida',eva.length?eva.join(', '):'No'],
+    R.lod.length?['Lesión de órgano diana',R.lod.join(', ')]:null,R.evs.length?['Enfermedad subclínica',R.evs.join(', ')]:null,R.mods.length?['Moduladores',R.mods.join(', ')]:null];
+  h+=card('Qué determina el riesgo','',kv(det));
+  // Objetivos
+  const st=(x,txt)=>x==null?'—':`<span class="st">${chip(x?'c0':'c2',txt||(x?'En objetivo':'No alcanzado'))}</span>`;
+  const rows=[];
+  if(ok(R.ldlT))rows.push(['cLDL',ok(R.ldl)?f(R.ldl)+' mg/dL':'—','<'+R.ldlT+' mg/dL'+(R.cat>=1?' y descenso ≥50 %':''),ok(R.ldl)&&ok(R.goal)?st(R.ldl<=R.goal):'—']);
+  if(ok(R.nhT))rows.push(['c-no-HDL',ok(R.nonhdl)?f(R.nonhdl)+' mg/dL':'—','<'+R.nhT+' mg/dL',ok(R.nonhdl)?st(R.nonhdl<R.nhT):'—']);
+  const frail=R.fr&&R.fr.state===2;
+  if(ok(S.sbp)&&ok(S.dbp))rows.push(['Presión arterial',f(S.sbp)+'/'+f(S.dbp)+' mmHg',frail||A>=80?'Individualizar (no <120/70)':'<130/80 mmHg',frail||A>=80?'—':st(S.sbp<130&&S.dbp<80)]);
+  if(S.dm)rows.push(['HbA1c',ok(S.a1c)?f(S.a1c,1)+' %':'—',frail?'7-8,5 %':'<7 %',ok(S.a1c)?st(frail?S.a1c<=8.5:S.a1c<7):'—']);
+  if(ok(R.bmi))rows.push(['IMC',f(R.bmi,1)+' kg/m²','<25 kg/m²'+(R.bmi>=25&&ok(S.wt)?' (perder '+f(S.wt*0.07,0)+'-'+f(S.wt*0.1,0)+' kg)':''),st(R.bmi<25)]);
+  rows.push(['Tabaco',['Nunca fumador','Exfumador','Fumador actual'][S.smk]||'—','Abstinencia',st(S.smk!==2,S.smk===2?'Fuma':'Sin consumo')]);
+  h+=card('Objetivos de control','Tablas 12, 15 y 16',`<div class="scroll"><table><thead><tr><th>Parámetro</th><th>Actual</th><th>Objetivo</th><th>Situación</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div>`);
+  // Riñón
+  if(ok(R.egfr)){const kk=R.k8||R.k4;const KK=kk?kdigoKfre(kk,R.egfr,R.acr):null;
+    h+=card('Función renal','KDIGO 2024',kv([['FGe',f(R.egfr)+' mL/min/1,73 m² ('+EQN[R.eqUsed]+')'],['Categoría KDIGO',R.G+(R.Acat?' '+R.Acat:'')+(ok(R.acr)?' · CAC '+f(R.acr)+' mg/g':'')],R.ckd?['ERC para el riesgo vascular',R.ckd]:null,kk?['KFRE '+(R.k8?'8':'4')+' variables',pct(kk.y2)+' a 2 años · '+pct(kk.y5)+' a 5 años']:null])+(KK?`<div class="note">${KK.summary.charAt(0).toUpperCase()+KK.summary.slice(1)}.</div>`:''));}
+  // FA y fragilidad
+  if((c('a_fa')||c('c_hcm'))&&R.cha)h+=card('Fibrilación auricular','CHA₂DS₂-VA',kv([['Puntuación',R.cha.pts+' / 9']])+`<div class="note">${R.cha.rec}</div>`);
+  if(R.fr&&R.fr.state!=null)h+=card('Fragilidad','',kv([['Situación',['Robusto','Prefrágil','Frágil'][R.fr.state]],(R.fr.flags.length||R.fr.pre.length)?['Escalas',[...R.fr.flags,...R.fr.pre].join(', ')]:null]));
+  // Prioridades
+  const pr=[];
+  if(ok(R.ldl)&&ok(R.goal)&&R.ldl>R.goal)pr.push(`Intensificar el tratamiento hipolipemiante: cLDL ${f(R.ldl)} mg/dL frente a una meta de ${f(R.goal)} mg/dL${ok(R.need)?' (reducción necesaria desde el basal del '+f(R.need*100)+' %)':''}.`);
+  if(ok(S.sbp)&&!(frail||A>=80)&&(S.sbp>=130||S.dbp>=80))pr.push(`Mejorar el control de la presión arterial (${f(S.sbp)}/${f(S.dbp)} mmHg; objetivo <130/80).`);
+  if(S.dm&&ok(S.a1c)&&S.a1c>=(frail?8.5:7))pr.push(`Optimizar el control glucémico (HbA1c ${f(S.a1c,1)} %).`);
+  if(S.dm&&(R.cat>=2||c('a_ic')||R.ckd))pr.push('Diabetes con riesgo muy alto, IC o ERC: iSGLT2 o arGLP-1 con beneficio cardiovascular demostrado.');
+  if(S.smk===2)pr.push('Abandono del tabaco: consejo en cada visita y tratamiento farmacológico con apoyo conductual.');
+  if(R.bmi>=30)pr.push(`Reducir peso un 7-10 % (IMC ${f(R.bmi,1)} kg/m²).`);
+  if(R.k4){const kk=R.k8||R.k4;if(kk.y5>=0.03||kk.y2>0.1)pr.push(`KFRE ${pct(kk.y2)} a 2 años y ${pct(kk.y5)} a 5 años: ${kdigoKfre(kk,R.egfr,R.acr).summary} (KDIGO 2024).`);}
+  if(R.ckd&&ok(R.acr)&&R.acr>=30)pr.push('ERC con albuminuria: IECA o ARA-II a dosis máxima tolerada e iSGLT2; finerenona si hay DM2 y persiste la albuminuria.');
+  if(R.cha&&c('a_fa')&&R.cha.pts>=2)pr.push('Fibrilación auricular con CHA₂DS₂-VA ≥2: anticoagulación oral.');
+  if(R.cat===0&&!pr.length)pr.push('Mantener hábitos saludables y revaluar el riesgo periódicamente.');
+  h+=card('Prioridades de actuación','',pr.length?`<ul class="reasons">${pr.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<div class="note">Sin prioridades específicas con los datos actuales.</div>');
+  $('rsum').innerHTML=h;}
 
 // ===== Recomendaciones KDIGO 2024 sobre el KFRE =====
 const KDIGO_REF='KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease. Kidney Int. 2024;105(4S):S117-S314. (capítulo 2, evaluación del riesgo; capítulo 5, derivación y modelos de atención).';
@@ -1434,7 +1500,7 @@ function cardSplit(sec){const h2=sec.querySelector('h2');const ref=h2.querySelec
   const title=[...h2.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()+(ref&&norm(ref.textContent)?' ['+norm(ref.textContent)+']':'');
   const res=[],rec=[];
   [...sec.children].forEach(ch=>{if(ch===h2)return;const cl=ch.classList;
-    const isRec=cl.contains('warn')||cl.contains('note')||cl.contains('pc')||(ch.tagName==='UL'&&/Recomendación|Situación de fragilidad/.test(title));
+    const isRec=cl.contains('warn')||cl.contains('note')||cl.contains('pc')||(ch.tagName==='UL'&&/Recomendación|Situación de fragilidad|Prioridades/.test(title));
     const tmp=[];nodeLines(ch,tmp,'    ',{tab:true});
     tmp.filter(l=>!METHOD.test(l.trim())&&!/^(Interpretación para atención primaria|Versión breve para atención primaria):?$/.test(l.trim())).forEach(l=>(isRec?rec:res).push(l));});
   const dd=a=>a.filter((l,i)=>i===0||l!==a[i-1]);
@@ -1443,9 +1509,10 @@ function tabText(t){const name=(TABS.find(x=>x[0]===t)||[0,t])[1];const L=[name.
   if(t==='ant'){L.push('',antText(false).split('\nTRATAMIENTO ACTUAL')[0].trim());return L.join('\n');}
   // Datos
   const D=[];let last=null;
-  REG.forEach(({f,sec,tab})=>{if(tab!==t)return;const val=inputVal(f);if(val==null)return;if(sec!==last){D.push('  '+sec);last=sec;}D.push('    '+norm(f.l).replace(/ ↻$/,'')+': '+val);});
-  L.push('','DATOS INTRODUCIDOS');L.push(...(D.length?D:['  Sin datos introducidos en esta pestaña.']));
-  const col=$('r_'+t);const cards=col?[...col.querySelectorAll(':scope > section.res')].map(cardSplit):[];
+  REG.forEach(({f,sec,tab,home})=>{if((t==='datos'?home:tab)!==t)return;const val=inputVal(f);if(val==null)return;if(sec!==last){D.push('  '+sec);last=sec;}D.push('    '+norm(f.l).replace(/ ↻$/,'')+': '+val);});
+  if(t!=='resumen'){L.push('','DATOS INTRODUCIDOS');L.push(...(D.length?D:['  Sin datos introducidos en esta pestaña.']));}
+  if(t==='datos')return L.join('\n');
+  const col=$(t==='resumen'?'rsum':'r_'+t);const cards=col?[...col.querySelectorAll(':scope > section.res')].map(cardSplit):[];
   const C=[],Rc=[];cards.forEach(cd=>{if(cd.res.length){C.push('  '+cd.title);C.push(...cd.res);}if(cd.rec.length){Rc.push('  '+cd.title);Rc.push(...cd.rec);}});
   L.push('','CÁLCULOS Y RESULTADOS');L.push(...(C.length?C:['  No hay datos suficientes para calcular.']));
   L.push('','INTERPRETACIÓN Y RECOMENDACIONES');L.push(...(Rc.length?Rc:['  Sin recomendaciones específicas con los datos actuales.']));
