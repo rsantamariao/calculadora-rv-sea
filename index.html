@@ -151,8 +151,8 @@ tr.hit td{background:var(--ok-soft)} tr.cur td{background:var(--accent-soft)}
 .bif{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;gap:6px;margin-top:8px}
 .bifh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bif .kv > :nth-child(even){font-family:var(--body);text-align:left}
-#rsum .kv,#globIn .kv{grid-template-columns:minmax(110px,38%) minmax(0,1fr)}
-#rsum .kv > :nth-child(even),#globIn .kv > :nth-child(even){font-family:var(--body);text-align:left}
+#rsum .kv,#globIn .kv,#r_ob .kv,#r_aos .kv,#r_hig .kv,#obIn .kv,#aosIn .kv,#higIn .kv{grid-template-columns:minmax(110px,38%) minmax(0,1fr)}
+#rsum .kv > :nth-child(even),#globIn .kv > :nth-child(even),#r_ob .kv > :nth-child(even),#r_aos .kv > :nth-child(even),#r_hig .kv > :nth-child(even),#obIn .kv > :nth-child(even),#aosIn .kv > :nth-child(even),#higIn .kv > :nth-child(even){font-family:var(--body);text-align:left}
 #rsum td{vertical-align:top}
 .bif .kv{grid-template-columns:minmax(140px,230px) minmax(0,1fr)}
 .bift{font-size:12.5px}.bift td{min-width:160px}
@@ -233,7 +233,8 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
       <section class="card box"><h2>Exploración física y presión arterial <span class="ref">Tablas 14 y 15</span></h2><p class="note">Edad, sexo, peso y talla se introducen en la banda superior.</p><div class="grid" id="d_pa"></div><h3>MAPA y tratamiento antihipertensivo</h3><div class="grid" id="d_mapa"></div></section>
       <section class="card box"><h2>Perfil lipídico</h2><div class="grid" id="d_lip"></div><div class="checks" id="d_lip_cb"></div><p class="note">El tratamiento hipolipemiante actual se indica en Tratamiento.</p></section>
       <section class="card box"><h2>Metabolismo glucídico <span class="ref">Tabla 16</span></h2><p class="note" id="dmNote"></p><div class="grid" id="d_glu"></div></section>
-      <section class="card box"><h2>Función renal</h2><div class="grid" id="d_ren"></div><h3>Para el KFRE de 8 variables</h3><div class="grid" id="d_kfre"></div></section>
+      <section class="card box"><h2>Función renal</h2><div class="grid" id="d_ren"></div><h3>Bioquímica adicional (KFRE de 8 variables; la albúmina también para el NFS)</h3><div class="grid" id="d_kfre"></div></section>
+      <section class="card box"><h2>Perfil hepático y hemograma <span class="ref">FIB-4 · NFS · FLI</span></h2><div class="grid" id="d_hep"></div></section>
     </div>
     <div class="col">
       <section class="card box"><h2>Lesión de órgano diana, imagen y enfermedad vascular <span class="ref">Tablas 5 y 7</span></h2><div class="grid" id="d_img"></div><div class="checks" id="d_img_cb"></div><p class="note">Cardiopatía isquémica, ictus y EAP se marcan en Antecedentes.</p></section>
@@ -278,6 +279,36 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <!-- 4 PA, glucemia, peso -->
   <div class="panel one" data-tab="met" hidden>
     <div class="col rescol" id="r_met"></div>
+  </div>
+
+  <!-- Obesidad -->
+  <div class="panel" data-tab="ob" hidden>
+    <div class="col">
+      <section class="card box"><h2>Datos de otras pestañas</h2><div id="obIn"></div><p class="note">Peso y talla, en la banda superior; perímetros abdominal y de cadera, en <a href="#datos">Datos clínicos</a>.</p></section>
+      <section class="card box"><h2>Composición corporal e historia ponderal</h2><div class="grid" id="f_obA"></div></section>
+      <section class="card box"><h2>Disfunción orgánica atribuible a la obesidad <span class="ref">Lancet Diabetes Endocrinol 2025</span></h2><p class="use"><strong>Para qué:</strong> distinguir obesidad clínica (enfermedad por el exceso de adiposidad) de obesidad preclínica (riesgo sin disfunción). Marca solo lo que atribuyas a la obesidad.</p><div id="obAuto" class="note"></div><div class="checks" id="f_obC"></div></section>
+    </div>
+    <div class="col" id="r_ob"></div>
+  </div>
+
+  <!-- SAOS -->
+  <div class="panel" data-tab="aos" hidden>
+    <div class="col">
+      <section class="card box"><h2>Datos de otras pestañas</h2><div id="aosIn"></div><p class="note">El perímetro del cuello se introduce en <a href="#datos">Datos clínicos</a>.</p></section>
+      <section class="card box"><h2>STOP-Bang <span class="ref">cribado</span></h2><p class="use"><strong>Cuándo usarlo:</strong> cribado de apnea del sueño en consulta, sobre todo con HTA resistente, FA, obesidad o somnolencia. Presión arterial, IMC, edad, cuello y sexo puntúan solos.</p><div class="checks" id="f_sb"></div></section>
+      <section class="card box"><h2>Escala de somnolencia de Epworth</h2><p class="use">¿Con qué probabilidad se adormilaría en estas situaciones? 0 nunca, 1 baja, 2 moderada, 3 alta.</p><div class="grid" id="f_ep"></div></section>
+      <section class="card box"><h2>Estudio de sueño y tratamiento</h2><div class="grid" id="f_psg"></div><div class="checks" id="f_psg_cb"></div></section>
+    </div>
+    <div class="col" id="r_aos"></div>
+  </div>
+
+  <!-- Hígado graso -->
+  <div class="panel" data-tab="hig" hidden>
+    <div class="col">
+      <section class="card box"><h2>Datos de otras pestañas</h2><div id="higIn"></div><p class="note">Transaminasas, GGT, plaquetas y albúmina se introducen en <a href="#datos">Datos clínicos</a>; el consumo de alcohol, en <a href="#ant">Antecedentes</a>.</p></section>
+      <section class="card box"><h2>Imagen, elastografía y biomarcadores</h2><div class="grid" id="f_hig"></div><div class="checks" id="f_hig_cb"></div></section>
+    </div>
+    <div class="col" id="r_hig"></div>
   </div>
 
   <!-- 5 Tabaco y estilo de vida -->
@@ -482,7 +513,8 @@ put('f_hid',[
 put('d_pa',[
   {id:'sbp',l:'PAS consulta',u:'mmHg',tab:'global'},{id:'dbp',l:'PAD consulta',u:'mmHg',tab:'global'},
   {id:'sbpSt',l:'PAS en bipedestación',u:'mmHg'},{id:'dbpSt',l:'PAD en bipedestación',u:'mmHg'},
-  {id:'armDiff',l:'Diferencia PAS entre brazos',u:'mmHg'},{id:'waist',l:'Perímetro abdominal',u:'cm'}
+  {id:'armDiff',l:'Diferencia PAS entre brazos',u:'mmHg'},{id:'waist',l:'Perímetro abdominal',u:'cm'},
+  {id:'hip',l:'Perímetro de cadera',u:'cm',tab:'ob'},{id:'neck',l:'Perímetro del cuello',u:'cm',tab:'aos'}
 ],'met');
 put('d_mapa',[
   {id:'m24s',l:'MAPA 24 h PAS',u:'mmHg'},{id:'m24d',l:'MAPA 24 h PAD',u:'mmHg'},
@@ -539,6 +571,34 @@ put('f_ext',[
   {t:'c',id:'x_poly',l:'Enfermedad vascular significativa en varios territorios'},
   {t:'c',id:'x_prog',l:'Progresión de la aterosclerosis por imagen pese a tratamiento óptimo'}
 ],'global');
+put('d_hep',[
+  {id:'ast',l:'AST (GOT)',u:'U/L'},{id:'alt',l:'ALT (GPT)',u:'U/L'},{id:'ggt',l:'GGT',u:'U/L'},
+  {id:'plt',l:'Plaquetas',u:'×10³/µL'}
+],'hig');
+put('f_obA',[
+  {id:'fatPct',l:'Grasa corporal medida (bioimpedancia, DEXA)',u:'%'},
+  {id:'wtMax',l:'Peso máximo alcanzado',u:'kg'},{id:'wt1y',l:'Peso hace 1 año',u:'kg'}
+]);
+const OBC=[['ob_dysp','Disnea o sibilancias por la obesidad'],['ob_hypov','Síndrome de obesidad-hipoventilación'],['ob_hfpef','IC con FE preservada o disfunción cardiaca por la obesidad'],
+ ['ob_oa','Dolor de rodilla o cadera con limitación de la movilidad'],['ob_inc','Incontinencia urinaria'],['ob_rep','Hipogonadismo masculino o anovulación crónica'],
+ ['ob_lymph','Linfedema de miembros inferiores'],['ob_iih','Hipertensión intracraneal idiopática'],['ob_adl','Limitación de las actividades básicas de la vida diaria']];
+put('f_obC',OBC.map(([id,l])=>({t:'c',id,l})));
+put('f_sb',[{t:'c',id:'sb_s',l:'S · Ronquido fuerte (se oye con la puerta cerrada)'},{t:'c',id:'sb_t',l:'T · Cansancio, fatiga o somnolencia diurna frecuentes'},{t:'c',id:'sb_o',l:'O · Apneas observadas durante el sueño'}]);
+const EPW=['Sentado leyendo','Viendo la televisión','Sentado, inactivo, en un lugar público (teatro, reunión)','De pasajero en un coche durante una hora seguida','Descansando echado por la tarde, si puede','Sentado charlando con alguien','Sentado tranquilamente después de comer, sin alcohol','En un coche, parado unos minutos por el tráfico'];
+const EPO=[['','—'],['0','0 · Nunca'],['1','1 · Baja'],['2','2 · Moderada'],['3','3 · Alta']];
+put('f_ep',EPW.map((l,i)=>({t:'s',id:'ep'+i,l,o:EPO})));
+put('f_psg',[
+  {t:'s',id:'sl_type',l:'Estudio de sueño',o:[['','No realizado'],['PR','Poligrafía respiratoria'],['PSG','Polisomnografía']]},
+  {id:'iah',l:'IAH (o IAR en poligrafía)',u:'/h'},{id:'odi',l:'Índice de desaturación (ODI 3 %)',u:'/h'},
+  {id:'ct90',l:'Tiempo con SatO₂ <90 % (CT90)',u:'%'},{id:'satmin',l:'SatO₂ mínima',u:'%'},
+  {t:'s',id:'cpap',l:'CPAP',o:[['','—'],['0','No'],['1','Sí']]},{id:'cpapH',l:'Uso de CPAP',u:'h/noche'}
+]);
+put('f_psg_cb',[{t:'c',id:'sl_ins',l:'Sueño no reparador, cansancio o cefalea matutina'},{t:'c',id:'sl_cent',l:'Predominio de eventos centrales'},{t:'c',id:'sl_drv',l:'Conductor profesional o trabajo con riesgo por somnolencia'}]);
+put('f_hig',[
+  {t:'s',id:'hg_us',l:'Ecografía hepática',o:[['','No realizada'],['0','Sin esteatosis'],['1','Esteatosis leve'],['2','Esteatosis moderada'],['3','Esteatosis grave']]},
+  {id:'lsm',l:'Elastografía de transición (LSM)',u:'kPa'},{id:'cap',l:'CAP',u:'dB/m'},{id:'elf',l:'Test ELF',u:''}
+]);
+put('f_hig_cb',[{t:'c',id:'hg_other',l:'Otras causas de hepatopatía descartadas (virus, fármacos, autoinmunidad, sobrecarga férrica…)'},{t:'c',id:'hg_cirr',l:'Cirrosis conocida o signos de hipertensión portal'}]);
 put('f_renal',[
   {t:'s',id:'eqSel',l:'FGe para clasificar',o:[['auto','Automático'],['ckd21','CKD-EPI 2021'],['ckd09','CKD-EPI 2009'],['ekfc','EKFC'],['crcys','CKD-EPI cr-cis 2021'],['cys','CKD-EPI cistatina 2012']]},
   {t:'s',id:'kfreReg',l:'Calibración KFRE',o:[['non','Fuera de Norteamérica'],['na','Norteamérica']]}
@@ -840,7 +900,7 @@ function renderAnt(){const o=antSections();
   const ta=$('antTxt');ta.value=antText(false);ta.rows=ta.value.split('\n').length+4;}
 
 // ===== Pestañas =====
-const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados']];
+const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados']];
 const TGRP={ant:'Paciente',resumen:'Evaluación',presc:'Plan y documentos'};
 $('tabs').innerHTML=TABS.map((t,i)=>(TGRP[t[0]]?`<div class="grp">${TGRP[t[0]]}</div>`:'')+`<button type="button" role="tab" id="t-${t[0]}" aria-selected="false" data-t="${t[0]}"><span class="n">${i+1}</span><span>${t[1]}</span></button>`).join('');
 function showTab(name){if(!TABS.some(t=>t[0]===name))name='ant';
@@ -938,6 +998,8 @@ function compute(){
   const frv=[];if(cur)frv.push('tabaquismo');if(hta)frv.push('HTA');if(c('dislip')||R.ldlBase>=116||S.reg>0)frv.push('dislipemia');if(R.bmi>=30)frv.push('obesidad');
   R.frv=frv;R.hta=hta;
   // LOD, EVS, moduladores
+  // Obesidad, AOS y MASLD
+  R.aos=aosCalc(S,R);R.hig=higCalc(S,R);R.ob=obCalc(S,R);
   const lod=[],evs=[],mods=[];
   if(c('lvh'))lod.push('Hipertrofia ventricular izquierda');
   if(v('pwv')>10)lod.push('VOP c-f >10 m/s');
@@ -955,6 +1017,8 @@ function compute(){
   if(R.prediab)auto.push('Prediabetes');
   if(S.tg>=150)auto.push('TG elevados');
   if(R.lpaMg>=50)auto.push('Lp(a) ≥50 mg/dL');
+  if(R.aos.dx&&!c('m_sahos'))auto.push('Apnea del sueño confirmada');
+  if(R.hig.masld&&!c('m_nafld'))auto.push('Hígado graso metabólico');
   R.autoMods=auto;mods.push(...auto);
   R.lod=lod;R.evs=evs;R.mods=mods;
   // ===== Clasificación global (tabla 7) =====
@@ -1011,7 +1075,7 @@ function render(){
     `<div class="sum"><div class="k">KFRE 5 años</div><div class="v">${R.k4?pct((R.k8||R.k4).y5):'—'}</div><div class="s">${R.k4?(R.k8?'8 variables':'4 variables')+' · 2 años '+pct((R.k8||R.k4).y2):'Requiere FGe y CAC'}</div></div>`+(R.k4?(()=>{const kk=R.k8||R.k4,KK=kdigoKfre(kk,R.egfr,R.acr);const sm=KK.summary.charAt(0).toUpperCase()+KK.summary.slice(1);
       return `<div class="sum wide"><div class="widehead"><div class="k">Interpretación KFRE para atención primaria · KDIGO 2024</div><button type="button" data-copy="sumKfre">Copiar</button></div><div class="v">${sm}</div><div class="s" id="sumKfre">${kfrePCshort(S,R,kk,KK)}</div></div>`;})():'')
   ].join('');
-  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
+  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderOb(S,R);renderAos(S,R);renderHig(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
 }
 const EQN={ckd21:'CKD-EPI 2021',ckd09:'CKD-EPI 2009',ekfc:'EKFC',crcys:'CKD-EPI cr-cis 2021',cys:'CKD-EPI cis 2012'};
 
@@ -1074,6 +1138,131 @@ function renderGlobal(S,R){
   $('r_global').innerHTML=h;
 }
 
+// ===== Obesidad, apnea obstructiva del sueño e hígado graso =====
+function obCalc(S,R){const O={},X=S.sex,A=S.age,b=R.bmi;const waist=v('waist'),hip=v('hip');
+  O.whtr=ok(waist)&&ok(S.ht)?waist/S.ht:NaN;O.whr=ok(waist)&&ok(hip)?waist/hip:NaN;
+  if(ok(b)&&ok(A)){const sx=X==='f'?1:0;O.cunbae=-44.988+0.503*A+10.689*sx+3.172*b-0.026*b*b+0.181*b*sx-0.02*b*A-0.005*b*b*sx+0.00021*b*b*A;}
+  O.fat=v('fatPct');const fc=X==='f'?35:25;O.fatCut=fc;
+  const wc=X==='f'?88:102,hc=X==='f'?0.85:0.90;const an=[];
+  if(ok(waist)&&waist>wc)an.push('perímetro abdominal >'+wc+' cm');if(O.whr>hc)an.push('índice cintura/cadera >'+f(hc,2));if(O.whtr>0.5)an.push('índice cintura/talla >0,5');O.anth=an;
+  O.excess=null;
+  if(ok(O.fat))O.excess=O.fat>=fc?'grasa corporal medida '+f(O.fat,1)+' % (≥'+fc+' %)':false;
+  else if(b>40)O.excess='IMC >40 (exceso de adiposidad asumido)';
+  else if(b>=30&&an.length)O.excess='IMC ≥30 con '+an.join(', ');
+  else if(an.length>=2)O.excess='dos criterios antropométricos ('+an.join(', ')+')';
+  else if(b>=30)O.excess=null; else if(ok(b))O.excess=false;
+  O.pending=ok(b)&&b>=30&&O.excess==null;
+  const dyslip=(S.tg>=150||c('tgTx'))||(ok(S.hdl)&&S.hdl<(X==='m'?40:50))||c('hdlTx');
+  const au=[];if(R.hta)au.push('HTA');if(S.dm||R.prediab)au.push(S.dm?'Diabetes tipo '+S.dm:'Prediabetes');if(dyslip)au.push('Dislipemia aterogénica (TG altos o cHDL bajo)');
+  if(R.aos&&R.aos.dx)au.push('Apnea obstructiva del sueño');if(R.hig&&R.hig.risk>=1)au.push('Hígado graso con riesgo de fibrosis');if(R.ckd||R.acr>=30)au.push('Albuminuria o FGe reducido');if(c('a_ic'))au.push('Insuficiencia cardiaca');
+  O.auto=au;O.man=OBC.filter(([id])=>c(id)).map(x=>x[1]);
+  O.status=!O.excess?null:O.man.length?'clinica':au.length?'probable':'preclinica';
+  O.comorb=R.hta||S.dm||R.prediab||dyslip||c('dislip')||(R.aos&&R.aos.dx)||c('a_ci')||c('a_ictus')||c('a_eap');
+  const wm=v('wtMax'),w1=v('wt1y');O.dMax=ok(wm)&&ok(S.wt)&&wm>0?(S.wt-wm)/wm*100:NaN;O.d1y=ok(w1)&&ok(S.wt)&&w1>0?(S.wt-w1)/w1*100:NaN;
+  return O;}
+function aosCalc(S,R){const Q={},neck=v('neck');
+  const it=[['S','Ronquido',c('sb_s')],['T','Cansancio',c('sb_t')],['O','Apneas observadas',c('sb_o')],['P','HTA',!!R.hta],['B','IMC >35',R.bmi>35],['A','Edad >50',S.age>50],['N','Cuello >40 cm',neck>40],['G','Varón',S.sex==='m']];
+  Q.items=it;Q.sb=it.filter(x=>x[2]).length;const stop=it.slice(0,4).filter(x=>x[2]).length;
+  Q.sbRisk=Q.sb>=5||(stop>=2&&(S.sex==='m'||R.bmi>35||neck>40))?2:Q.sb>=3?1:0;Q.sbAny=c('sb_s')||c('sb_t')||c('sb_o');
+  const ep=EPW.map((_,i)=>s('ep'+i));Q.epN=ep.filter(x=>x!=='').length;Q.ep=ep.reduce((a,x)=>a+(x===''?0:+x),0);Q.epDone=Q.epN===8;
+  Q.sympt=(Q.epDone&&Q.ep>10)||c('sb_t')||c('sl_ins');
+  const iah=v('iah');Q.iah=iah;Q.dx=null;
+  if(ok(iah)){Q.dx=iah>=15||(iah>=5&&Q.sympt);Q.sev=iah<5?'Sin apnea relevante':iah<15?'Leve':iah<30?'Moderada':'Grave';}
+  Q.cpap=s('cpap')==='1';Q.cpapH=v('cpapH');return Q;}
+function higCalc(S,R){const H={},A=S.age,X=S.sex;const ast=v('ast'),alt=v('alt'),ggt=v('ggt'),plt=v('plt'),alb=v('alb'),glu=v('glu'),waist=v('waist');
+  const cr=[[R.bmi>=25||(ok(waist)&&waist>=(X==='m'?94:80)),'IMC ≥25 o perímetro abdominal elevado'],[glu>=100||S.a1c>=5.7||S.dm,'Glucemia ≥100, HbA1c ≥5,7 % o DM2'],
+    [S.sbp>=130||S.dbp>=85||c('htaTx'),'PA ≥130/85 o tratamiento'],[S.tg>=150||c('tgTx'),'TG ≥150 mg/dL o tratamiento'],[(ok(S.hdl)&&S.hdl<(X==='m'?40:50))||c('hdlTx'),'cHDL <40 (V) / <50 (M) o tratamiento']];
+  H.crit=cr.filter(x=>x[0]).map(x=>x[1]);
+  const us=s('hg_us'),cap=v('cap');H.steat=(us!==''&&+us>=1)||cap>=275?true:(us==='0'&&!(cap>=275))?false:null;
+  const gw=((v('beer')||0)+(v('wine')||0)+2*(v('spirit')||0))*10;H.alcD=gw/7;const lo=X==='f'?20:30,hi=X==='f'?50:60;
+  if(ok(R.bmi)&&ok(alt)&&ok(ast)&&ast>0)H.hsi=8*alt/ast+R.bmi+(S.dm?2:0)+(X==='f'?2:0);
+  if(ok(S.tg)&&ok(R.bmi)&&ok(ggt)&&ok(waist)&&S.tg>0&&ggt>0){const y=0.953*LN(S.tg)+0.139*R.bmi+0.718*LN(ggt)+0.053*waist-15.745;H.fli=100*EXP(y)/(1+EXP(y));}
+  if(H.steat==null&&(H.fli>=60||H.hsi>36))H.steatProb=true;
+  if(H.steat){H.type=!H.crit.length?'Esteatosis sin criterios cardiometabólicos (buscar otra causa)':H.alcD>hi?'Enfermedad hepática alcohólica con disfunción metabólica':H.alcD>=lo?'MetALD (MASLD con consumo de alcohol aumentado)':'MASLD';}
+  H.masld=!!H.steat&&H.crit.length>0&&H.alcD<=hi;
+  if(ok(A)&&ok(ast)&&ok(alt)&&ok(plt)&&alt>0&&plt>0){H.fib4=A*ast/(plt*Math.sqrt(alt));H.cutLow=A>=65?2.0:1.3;H.fibCat=H.fib4<H.cutLow?0:H.fib4<=2.67?1:2;}
+  if(ok(A)&&ok(R.bmi)&&ok(ast)&&ok(alt)&&ok(plt)&&ok(alb)&&alt>0)H.nfs=-1.675+0.037*A+0.094*R.bmi+1.13*((S.dm||glu>=100)?1:0)+0.99*ast/alt-0.013*plt-0.66*alb;
+  H.lsm=v('lsm');H.elf=v('elf');H.lsmCat=ok(H.lsm)?(H.lsm<8?0:H.lsm<12?1:2):null;
+  H.risk=null;H.src='';
+  if(c('hg_cirr')){H.risk=2;H.src='cirrosis o hipertensión portal conocida';}
+  else if(H.lsmCat!=null){H.risk=H.lsmCat;H.src='elastografía';}
+  else if(H.fibCat!=null){H.risk=H.fibCat;H.src='FIB-4';if(H.fibCat===1&&ok(H.elf)){if(H.elf<7.7){H.risk=0;H.src='FIB-4 + ELF';}else if(H.elf>=9.8){H.risk=2;H.src='FIB-4 + ELF';}}}
+  H.needLsm=H.lsmCat==null&&H.fibCat===1&&!(ok(H.elf)&&(H.elf<7.7||H.elf>=9.8));
+  return H;}
+const BIFSIT=n=>{const x=(typeof BIFD!=='undefined'&&BIFD[n])||[];return x.length?x[0].sit:'—';};
+function renderOb(S,R){const O=R.ob,X=S.sex,b=R.bmi;let h='';
+  $('obIn').innerHTML=kv([['Peso · talla',ok(S.wt)&&ok(S.ht)?f(S.wt,1)+' kg · '+f(S.ht)+' cm':'—'],['IMC',ok(b)?f(b,1)+' kg/m²':'—'],['Perímetro abdominal',ok(v('waist'))?f(v('waist'))+' cm':'—'],['Perímetro de cadera',ok(v('hip'))?f(v('hip'))+' cm':'—']]);
+  $('obAuto').innerHTML=O.auto.length?'Posibles criterios ya presentes en otras pestañas (confirma que se deben a la obesidad): <strong>'+O.auto.join(', ')+'</strong>.':'';
+  if(!ok(b)){$('r_ob').innerHTML=card('Obesidad','','<div class="note">Introduce peso y talla en la banda superior.</div>');return;}
+  const cls=R.bmiCls||'';
+  h+=card('Índice de masa corporal','SEEDO · OMS',`<div class="big">${f(b,1)} <small>kg/m²</small></div><div>${chip(b>=35?'c2':b>=30?'c1':b>=25?'cw':'c0',cls)}</div>`);
+  const rows=[ok(O.whtr)?['Índice cintura/talla',f(O.whtr,2)+(O.whtr>0.5?' · elevado (>0,5)':' · normal')]:null,ok(O.whr)?['Índice cintura/cadera',f(O.whr,2)+(O.whr>(X==='f'?0.85:0.90)?' · elevado':' · normal')]:null,
+    ok(O.cunbae)?['Grasa corporal estimada (CUN-BAE)',f(O.cunbae,1)+' %'+(O.cunbae>=O.fatCut?' · exceso de adiposidad':'')]:null,ok(O.fat)?['Grasa corporal medida',f(O.fat,1)+' % (umbral '+O.fatCut+' %)']:null];
+  h+=card('Distribución y composición corporal','',kv(rows)+'<div class="note">Puntos de corte: perímetro abdominal >102 cm (V) o >88 cm (M), cintura/cadera >0,90 (V) o >0,85 (M), cintura/talla >0,5; grasa corporal ≥25 % (V) o ≥35 % (M).</div>');
+  // Diagnóstico
+  let dx;
+  if(O.excess===false)dx=`<div>${chip('c0','Sin exceso de adiposidad confirmado')}</div><div class="note">${b>=25?'Sobrepeso por IMC sin criterio antropométrico ni de composición corporal que confirme exceso de adiposidad.':'IMC sin obesidad.'}</div>`;
+  else if(O.pending)dx=`<div>${chip('cw','IMC de obesidad: falta confirmar el exceso de adiposidad')}</div><div class="note">La Comisión pide, además del IMC, al menos un criterio antropométrico (perímetro abdominal, cintura/cadera o cintura/talla) o la medida directa de la grasa, salvo con IMC >40.</div>`;
+  else{const st={clinica:['c2','Obesidad clínica'],probable:['c1','Obesidad con posibles criterios de obesidad clínica'],preclinica:['cw','Obesidad preclínica']}[O.status];
+    dx=`<div>${chip(st[0],st[1])}</div>`+kv([['Exceso de adiposidad',O.excess],O.man.length?['Disfunción atribuida a la obesidad',O.man.join(', ')]:null,O.auto.length&&!O.man.length?['Criterios a confirmar',O.auto.join(', ')]:null])+
+      `<div class="note">${O.status==='clinica'?'Enfermedad crónica activa: tratamiento con intención terapéutica (dirigido a mejorar o revertir la disfunción orgánica), no solo preventivo.':O.status==='probable'?'Si estas alteraciones se atribuyen al exceso de adiposidad, se trata de obesidad clínica.':'Riesgo aumentado sin disfunción orgánica: medidas de reducción de riesgo y seguimiento; tratamiento farmacológico según el riesgo individual.'}</div>`;}
+  h+=card('Diagnóstico de obesidad','Lancet Diabetes Endocrinol 2025',dx);
+  // Historia ponderal y objetivos
+  const hr=[ok(O.dMax)?['Respecto al peso máximo',(O.dMax>0?'+':'')+f(O.dMax,1)+' %']:null,ok(O.d1y)?['Cambio en el último año',(O.d1y>0?'+':'')+f(O.d1y,1)+' %'+(O.d1y<=-5?' · pérdida >5 %: descartar causa no intencionada si no es buscada':'')]:null];
+  if(b>=25&&ok(S.wt))hr.push(['Pérdida 5 %',f(S.wt*0.95,1)+' kg (−'+f(S.wt*0.05,1)+')'],['Pérdida 10 %',f(S.wt*0.90,1)+' kg (−'+f(S.wt*0.10,1)+')'],['Pérdida 15 %',f(S.wt*0.85,1)+' kg (−'+f(S.wt*0.15,1)+')']);
+  if(hr.length)h+=card('Historia ponderal y objetivos de peso','',kv(hr)+(b>=25?'<div class="note">Una pérdida del 5-10 % mejora PA, glucemia y lípidos; ≥10 % mejora la apnea del sueño y la esteatohepatitis; ≥15 % puede inducir remisión de la DM2.</div>':''));
+  // Tratamiento
+  if(b>=25){const drug=b>=30||(b>=27&&O.comorb);const sx=[];
+    const cvd=c('a_ci')||c('a_ictus')||c('a_eap')||c('e_cor')||c('e_stroke')||c('e_pad');
+    sx.push(['Cambios del estilo de vida','Siempre: dieta mediterránea hipocalórica (déficit 500-600 kcal/día), actividad física ≥150-300 min/semana y apoyo conductual.']);
+    sx.push(['Tratamiento farmacológico',drug?'Indicado según ficha técnica (IMC ≥30, o ≥27 con comorbilidad relacionada con el peso).':'No indicado por IMC.']);
+    const surg=b>=40||(b>=35&&(S.dm||R.hta||(R.aos&&R.aos.dx)||O.comorb));const surg2=b>=35||(b>=30&&(S.dm||R.prediab));
+    sx.push(['Cirugía bariátrica o metabólica',surg?'Cumple el criterio de IMC de la SEA (tabla 30): valorar tras fracaso del tratamiento médico.':surg2?'No cumple la tabla 30 de la SEA; sí los criterios ASMBS/IFSO 2022 (IMC ≥35, o ≥30 con enfermedad metabólica).':'No indicada por IMC.']);
+    let dt='';if(drug)dt=`<div class="scroll"><table><thead><tr><th>Fármaco</th><th>Pérdida media</th><th>BIFIMED (${typeof BIF_META!=='undefined'?BIF_META.fecha:''})</th></tr></thead><tbody>${[['Tirzepatida hasta 15 mg/semana','≈20 %','Tirzepatida'],['Semaglutida 2,4 mg/semana','≈15 %','Semaglutida 2,4 mg'],['Liraglutida 3 mg/día','≈8 %','Liraglutida 3 mg'],['Naltrexona/bupropión','≈5-6 %','Naltrexona/bupropión'],['Orlistat 120 mg/8 h','≈3 %','Orlistat']].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${BIFSIT(r[2])}</td></tr>`).join('')}</tbody></table></div><div class="note">Ninguno está financiado por el SNS para la obesidad. ${cvd&&b>=27?'Con enfermedad cardiovascular establecida e IMC ≥27, semaglutida 2,4 mg redujo un 20 % los eventos cardiovasculares mayores (SELECT). ':''}${S.dm?'En DM2, priorizar arGLP-1 o tirzepatida financiados para la diabetes.':''}</div>`;
+    h+=card('Tratamiento','SEA 2026 · tablas 29 y 30',kv(sx)+dt);}
+  $('r_ob').innerHTML=h;}
+function renderAos(S,R){const Q=R.aos;let h='';
+  $('aosIn').innerHTML=kv([['HTA',R.hta?'Sí':'No'],['IMC',ok(R.bmi)?f(R.bmi,1)+' kg/m²':'—'],['Edad · sexo',ok(S.age)?f(S.age)+' años · '+(S.sex==='m'?'varón':'mujer'):'—'],['Perímetro del cuello',ok(v('neck'))?f(v('neck'))+' cm':'—'],['FA · IC',(c('a_fa')?'FA':'sin FA')+' · '+(c('a_ic')?'IC':'sin IC')]]);
+  h+=card('STOP-Bang','Chung 2008 · 2016',`<div class="big">${Q.sb} <small>/ 8</small></div><div>${chip(['c0','cw','c2'][Q.sbRisk],'Riesgo '+['bajo','intermedio','alto'][Q.sbRisk]+' de AOS moderada-grave')}</div><div class="note">${Q.items.map(x=>x[0]+(x[2]?' ✓':' ·')).join('  ')}</div>`+(Q.sbAny?'':'<div class="note">Completa las tres preguntas (ronquido, cansancio y apneas observadas).</div>'));
+  if(Q.epN)h+=card('Escala de Epworth','',`<div class="big">${Q.ep} <small>/ 24</small></div>`+(Q.epDone?`<div>${chip(Q.ep>15?'c2':Q.ep>10?'c1':'c0',Q.ep>15?'Somnolencia grave':Q.ep>10?'Somnolencia excesiva (>10)':'Sin somnolencia excesiva')}</div>`:`<div class="note">Faltan ${8-Q.epN} preguntas.</div>`));
+  if(ok(Q.iah)){const rows=[['IAH',f(Q.iah,1)+' /h · '+Q.sev],ok(v('odi'))?['ODI 3 %',f(v('odi'),1)+' /h']:null,ok(v('ct90'))?['CT90',f(v('ct90'),1)+' %'+(v('ct90')>=20?' · hipoxemia nocturna relevante':'')]:null,ok(v('satmin'))?['SatO₂ mínima',f(v('satmin'))+' %']:null];
+    let msg=Q.dx?'Apnea obstructiva del sueño confirmada.':Q.iah>=5?'IAH 5-14,9 sin síntomas: no cumple la definición de AOS; seguimiento.':'Sin apnea del sueño relevante.';
+    h+=card('Diagnóstico y gravedad','DIC 2022 · SEPAR',`<div>${chip(Q.dx?(Q.iah>=30?'c2':Q.iah>=15?'c1':'cw'):'c0',Q.dx?'AOS '+Q.sev.toLowerCase():'Sin AOS')}</div>`+kv(rows)+`<div class="note">${msg} Definición: IAH ≥15/h predominantemente obstructivo, o IAH 5-14,9/h con somnolencia, sueño no reparador, cansancio o mala calidad de vida no explicados por otra causa.</div>`+(c('sl_cent')?'<div class="warn">Predominio central: valorar IC, opiáceos o ictus; manejo en unidad de sueño.</div>':''));}
+  else if(Q.sbRisk>=1||(Q.epDone&&Q.ep>10))h+=card('Siguiente paso','DIC 2022',`<div class="note">Sospecha clínica de AOS: solicitar poligrafía respiratoria${R.hta||c('a_fa')||c('a_ic')||c('a_ictus')?' (prioritaria por la comorbilidad cardiovascular)':''}.</div>`);
+  // Tratamiento
+  const rec=[];
+  if(Q.dx||Q.sbRisk>=1){rec.push('Medidas generales: pérdida de peso, evitar alcohol y sedantes por la noche, higiene del sueño y tratamiento postural si la apnea es posicional.');
+    if(Q.dx&&Q.iah>=15&&!Q.cpap)rec.push('IAH ≥15/h: valorar CPAP, sobre todo con somnolencia, mala calidad de vida o comorbilidad cardiovascular (HTA resistente, FA, ictus, cardiopatía isquémica).');
+    if(Q.dx&&Q.iah<15&&!Q.cpap)rec.push('AOS leve: medidas generales; CPAP o dispositivo de avance mandibular si los síntomas persisten.');
+    if(Q.cpap)rec.push(ok(Q.cpapH)?(Q.cpapH>=4?`Cumplimiento adecuado de la CPAP (${f(Q.cpapH,1)} h/noche).`:`Cumplimiento insuficiente de la CPAP (${f(Q.cpapH,1)} h/noche; objetivo ≥4 h): revisar mascarilla, presión y efectos adversos.`):'Registrar las horas de uso de CPAP (objetivo ≥4 h/noche).');
+    if(R.bmi>=30)rec.push('Con obesidad, la pérdida de peso reduce el IAH; tirzepatida lo redujo de forma significativa en AOS moderada-grave con obesidad (SURMOUNT-OSA).');
+    if(R.hta)rec.push('La AOS es causa frecuente de HTA resistente y de patrón no dipper en la MAPA.');
+    if(c('sl_drv')||(Q.dx&&Q.iah>=15&&Q.sympt))rec.push('Conducción: con AOS moderada-grave y somnolencia, no conducir hasta controlarla con tratamiento (Reglamento General de Conductores).');}
+  if(rec.length)h+=card('Recomendación','DIC 2022 · SEPAR',`<ul class="reasons">${rec.map(x=>`<li>${x}</li>`).join('')}</ul>`);
+  $('r_aos').innerHTML=h;}
+function renderHig(S,R){const H=R.hig;let h='';
+  $('higIn').innerHTML=kv([['AST · ALT · GGT',[v('ast'),v('alt'),v('ggt')].map(x=>ok(x)?f(x):'—').join(' · ')+' U/L'],['Plaquetas',ok(v('plt'))?f(v('plt'))+' ×10³/µL':'—'],['Albúmina',ok(v('alb'))?f(v('alb'),1)+' g/dL':'—'],['Alcohol',f(H.alcD,1)+' g/día'],['IMC · diabetes',(ok(R.bmi)?f(R.bmi,1):'—')+' · '+(S.dm?'DM'+S.dm:'no')]]);
+  // Diagnóstico
+  let dx=kv([['Esteatosis',H.steat===true?'Presente ('+[s('hg_us')>='1'?'ecografía':'',v('cap')>=275?'CAP '+f(v('cap')):''].filter(Boolean).join(', ')+')':H.steat===false?'No':H.steatProb?'Probable por índices (FLI o HSI)':'No evaluada'],['Criterios cardiometabólicos',H.crit.length?H.crit.length+'/5 · '+H.crit.join('; '):'Ninguno'],['Consumo de alcohol',f(H.alcD,1)+' g/día']]);
+  h+=card('Enfermedad hepática esteatósica','Nomenclatura 2023 · EASL 2024',(H.type?`<div>${chip(H.masld?'c1':'cw',H.type)}</div>`:'')+dx+`<div class="note">MASLD: esteatosis con ≥1 criterio cardiometabólico y consumo de alcohol &lt;${S.sex==='f'?20:30} g/día. MetALD: ${S.sex==='f'?'20-50':'30-60'} g/día.${c('hg_other')?'':' Confirmar que se han descartado otras causas.'}</div>`);
+  const ix=[ok(H.fli)?['Fatty Liver Index',f(H.fli)+(H.fli>=60?' · esteatosis probable (≥60)':H.fli<30?' · la descarta (<30)':' · indeterminado')]:null,ok(H.hsi)?['Hepatic Steatosis Index',f(H.hsi,1)+(H.hsi>36?' · esteatosis probable (>36)':H.hsi<30?' · la descarta (<30)':' · indeterminado')]:null];
+  if(ix.filter(Boolean).length)h+=card('Índices de esteatosis','FLI · HSI',kv(ix));
+  // Fibrosis
+  const fr=[ok(H.fib4)?['FIB-4',f(H.fib4,2)+' · '+['bajo','indeterminado','alto'][H.fibCat]+` (<${f(H.cutLow,1)} · >2,67)`]:null,ok(H.nfs)?['NAFLD fibrosis score',f(H.nfs,2)+(H.nfs<-1.455?' · bajo':H.nfs>0.676?' · alto':' · indeterminado')]:null,
+    ok(H.lsm)?['Elastografía (LSM)',f(H.lsm,1)+' kPa · '+['<8: riesgo bajo','8-12: intermedio','≥12: fibrosis avanzada probable'][H.lsmCat]+(H.lsm>=15?'; ≥15 sugiere enfermedad hepática crónica avanzada':'')]:null,ok(H.elf)?['Test ELF',f(H.elf,2)+(H.elf<7.7?' · bajo':H.elf>=9.8?' · alto':' · intermedio')]:null];
+  if(H.risk!=null||fr.filter(Boolean).length){
+    const nx=H.risk===2?'Riesgo alto de fibrosis avanzada: derivar a hepatología.':H.needLsm?'FIB-4 indeterminado: solicitar elastografía (o test ELF) como segundo escalón.':H.risk===1?'Riesgo intermedio: seguimiento estrecho con nueva elastografía en 1 año o valoración por hepatología según la evolución.':H.risk===0?'Riesgo bajo de fibrosis avanzada: repetir FIB-4 en 1-3 años (antes si DM2 u obesidad).':'Faltan datos para el FIB-4 (edad, AST, ALT, plaquetas).';
+    h+=card('Riesgo de fibrosis','EASL-EASD-EASO 2024',(H.risk!=null?`<div>${chip(['c0','cw','c2'][H.risk],'Riesgo '+['bajo','intermedio','alto'][H.risk]+' · '+H.src)}</div>`:'')+kv(fr)+`<div class="note">${nx}${ok(S.age)&&S.age<35?' El FIB-4 es poco fiable antes de los 35 años.':''}${S.dm||R.bmi>=30?' En DM2 u obesidad el FIB-4 infraestima el riesgo: umbral bajo para pedir elastografía.':''}</div>`);}
+  // Tratamiento
+  if(H.steat||H.masld){const rec=['Pérdida de peso: ≥5 % reduce la esteatosis, 7-10 % mejora la esteatohepatitis y ≥10 % puede hacer regresar la fibrosis.','Dieta mediterránea, evitar bebidas azucaradas y ultraprocesados; ejercicio aeróbico y de fuerza.',
+      H.alcD>0?'Reducir el consumo de alcohol; abstinencia si hay fibrosis significativa.':'Mantener la abstinencia o el consumo mínimo de alcohol.',
+      S.dm?'DM2: preferir arGLP-1, tirzepatida o iSGLT2 por su beneficio hepático y cardiovascular.':R.bmi>=30?'Obesidad: valorar arGLP-1 o tirzepatida (ver pestaña Obesidad).':null,
+      'Las estatinas son seguras en el hígado graso y deben usarse según el riesgo vascular.',
+      H.risk>=1?'Con esteatohepatitis y fibrosis moderada-avanzada (F2-F3), el especialista puede valorar resmetirom o semaglutida.':null].filter(Boolean);
+    h+=card('Recomendación','EASL-EASD-EASO 2024',`<ul class="reasons">${rec.map(x=>`<li>${x}</li>`).join('')}</ul><div class="note">El hígado graso aumenta el riesgo cardiovascular, que es la primera causa de muerte en estos pacientes: tratar todos los FRV.</div>`);}
+  if(!h)h=card('Hígado graso','','<div class="note">Introduce transaminasas, plaquetas o una prueba de imagen.</div>');
+  $('r_hig').innerHTML=h;}
+
 // ===== Resumen del riesgo =====
 function renderResumen(S,R){const A=S.age;let h='';
   const lad=`<div class="ladder">${CATN.map((n,i)=>`<div class="c${i} ${R.cat===i?'on':''}">${n}</div>`).join('')}</div>`;
@@ -1107,6 +1296,13 @@ function renderResumen(S,R){const A=S.age;let h='';
   // Riñón
   if(ok(R.egfr)){const kk=R.k8||R.k4;const KK=kk?kdigoKfre(kk,R.egfr,R.acr):null;
     h+=card('Función renal','KDIGO 2024',kv([['FGe',f(R.egfr)+' mL/min/1,73 m² ('+EQN[R.eqUsed]+')'],['Categoría KDIGO',R.G+(R.Acat?' '+R.Acat:'')+(ok(R.acr)?' · CAC '+f(R.acr)+' mg/g':'')],R.ckd?['ERC para el riesgo vascular',R.ckd]:null,kk?['KFRE '+(R.k8?'8':'4')+' variables',pct(kk.y2)+' a 2 años · '+pct(kk.y5)+' a 5 años']:null])+(KK?`<div class="note">${KK.summary.charAt(0).toUpperCase()+KK.summary.slice(1)}.</div>`:''));}
+  { const O=R.ob,Q=R.aos,H=R.hig;const cm=[];
+    if(O&&O.excess)cm.push(['Obesidad',{clinica:'Obesidad clínica',probable:'Obesidad (posible obesidad clínica)',preclinica:'Obesidad preclínica'}[O.status]+' · IMC '+f(R.bmi,1)]);
+    else if(O&&O.pending)cm.push(['Obesidad','IMC '+f(R.bmi,1)+' · falta confirmar el exceso de adiposidad']);
+    if(Q&&ok(Q.iah))cm.push(['Apnea del sueño',Q.dx?'AOS '+Q.sev.toLowerCase()+' (IAH '+f(Q.iah,1)+')'+(Q.cpap?' · con CPAP':''):'No confirmada (IAH '+f(Q.iah,1)+')']);
+    else if(Q&&Q.sbAny)cm.push(['Apnea del sueño','STOP-Bang '+Q.sb+'/8 · riesgo '+['bajo','intermedio','alto'][Q.sbRisk]]);
+    if(H&&(H.type||H.risk!=null))cm.push(['Hígado graso',(H.type||'Esteatosis no evaluada')+(H.risk!=null?' · fibrosis: riesgo '+['bajo','intermedio','alto'][H.risk]+' ('+H.src+')':'')]);
+    if(cm.length)h+=card('Comorbilidades metabólicas','Obesidad · AOS · MASLD',kv(cm)); }
   // FA y fragilidad
   if((c('a_fa')||c('c_hcm'))&&R.cha)h+=card('Fibrilación auricular','CHA₂DS₂-VA',kv([['Puntuación',R.cha.pts+' / 9']])+`<div class="note">${R.cha.rec}</div>`);
   if(R.fr&&R.fr.state!=null)h+=card('Fragilidad','',kv([['Situación',['Robusto','Prefrágil','Frágil'][R.fr.state]],(R.fr.flags.length||R.fr.pre.length)?['Escalas',[...R.fr.flags,...R.fr.pre].join(', ')]:null]));
@@ -1120,6 +1316,10 @@ function renderResumen(S,R){const A=S.age;let h='';
   if(R.bmi>=30)pr.push(`Reducir peso un 7-10 % (IMC ${f(R.bmi,1)} kg/m²).`);
   if(R.k4){const kk=R.k8||R.k4;if(kk.y5>=0.03||kk.y2>0.1)pr.push(`KFRE ${pct(kk.y2)} a 2 años y ${pct(kk.y5)} a 5 años: ${kdigoKfre(kk,R.egfr,R.acr).summary} (KDIGO 2024).`);}
   if(R.ckd&&ok(R.acr)&&R.acr>=30)pr.push('ERC con albuminuria: IECA o ARA-II a dosis máxima tolerada e iSGLT2; finerenona si hay DM2 y persiste la albuminuria.');
+  if(R.aos&&R.aos.dx&&R.aos.iah>=15&&!R.aos.cpap)pr.push('Apnea del sueño con IAH ≥15/h sin CPAP: valorar el tratamiento.');
+  if(R.aos&&!ok(R.aos.iah)&&R.aos.sbRisk===2)pr.push('STOP-Bang de riesgo alto: solicitar poligrafía respiratoria.');
+  if(R.hig&&R.hig.risk===2)pr.push('Riesgo alto de fibrosis hepática avanzada: derivar a hepatología.');
+  else if(R.hig&&R.hig.needLsm)pr.push('FIB-4 indeterminado: solicitar elastografía hepática.');
   if(R.cha&&c('a_fa')&&R.cha.pts>=2)pr.push('Fibrilación auricular con CHA₂DS₂-VA ≥2: anticoagulación oral.');
   if(R.cat===0&&!pr.length)pr.push('Mantener hábitos saludables y revaluar el riesgo periódicamente.');
   h+=card('Prioridades de actuación','',pr.length?`<ul class="reasons">${pr.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<div class="note">Sin prioridades específicas con los datos actuales.</div>');
@@ -1599,6 +1799,11 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
     if(S.smk===2)off.push('tabaquismo activo');
     if(off.length||on.length)P.push((off.length?'Fuera de objetivo: '+bJoin(off)+'.':'')+(on.length?(off.length?' En objetivo: ':'En objetivo: ')+bJoin(on)+'.':''));
     if(ok(R.egfr)){const kk=R.k8||R.k4;P.push(`Función renal: FGe ${f(R.egfr)} mL/min/1,73 m²${R.G?' ('+R.G+(R.Acat?' '+R.Acat:'')+')':''}`+(kk?`; KFRE ${pct(kk.y5)} a 5 años, ${R.kdigoK?R.kdigoK.summary:''}.`:'.'));}
+    {const cm=[];const O=R.ob,Q=R.aos,H=R.hig;
+      if(O&&O.excess)cm.push({clinica:'obesidad clínica',probable:'obesidad (posible obesidad clínica)',preclinica:'obesidad preclínica'}[O.status]);
+      if(Q&&Q.dx)cm.push('apnea obstructiva del sueño '+Q.sev.toLowerCase()+(Q.cpap?' con CPAP':''));
+      if(H&&H.type)cm.push(bLc(H.type)+(H.risk!=null?' con riesgo '+['bajo','intermedio','alto'][H.risk]+' de fibrosis':''));
+      if(cm.length)P.push('Comorbilidades metabólicas: '+bJoin(cm)+'.');}
     const pr=bRec('rsum','Prioridades');if(pr&&!/^Sin prioridades/.test(pr))P.push('Prioridades: '+pr);
     break;}
   case 'global':{
@@ -1649,6 +1854,29 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
     if(R.smc&&R.smc.length)P.push(R.sm?`Síndrome metabólico (${R.smc.length}/5 criterios: ${bJoin(R.smc.map(bLc))}).`:`No cumple criterios de síndrome metabólico (${R.smc.length}/5).`);
     if(!P.length)P.push('Sin datos de PA, glucemia ni peso.');
     break;}
+  case 'ob':{const O=R.ob;if(!O||!ok(R.bmi)){P.push('Sin peso ni talla.');break;}
+    const an=[ok(O.whtr)?'índice cintura/talla '+f(O.whtr,2):'',ok(O.whr)?'cintura/cadera '+f(O.whr,2):'',ok(O.cunbae)?'grasa corporal estimada (CUN-BAE) '+f(O.cunbae,1)+' %':'',ok(O.fat)?'grasa medida '+f(O.fat,1)+' %':''].filter(Boolean);
+    P.push(`IMC ${f(R.bmi,1)} kg/m² (${bLc(R.bmiCls||'')})`+(an.length?'; '+bJoin(an):'')+'.');
+    if(O.excess){const st={clinica:'obesidad clínica',probable:'obesidad con posibles criterios de obesidad clínica',preclinica:'obesidad preclínica'}[O.status];
+      P.push(`Según la Lancet Commission 2025, ${st}: exceso de adiposidad por ${O.excess}`+(O.man.length?`; disfunción atribuida a la obesidad: ${bJoin(O.man.map(bLc))}`:O.auto.length?`; a confirmar si se deben a la obesidad: ${bJoin(O.auto.map(bLc))}`:'')+'.');}
+    else if(O.pending)P.push('IMC de obesidad sin criterio antropométrico ni medida de grasa que confirme el exceso de adiposidad.');
+    const hp=[ok(O.dMax)?f(O.dMax,1)+' % respecto al peso máximo':'',ok(O.d1y)?f(O.d1y,1)+' % en el último año':''].filter(Boolean);if(hp.length)P.push('Evolución ponderal: '+bJoin(hp)+'.');
+    if(R.bmi>=25&&ok(S.wt))P.push(`Objetivo: pérdida del 5-10 % (${f(S.wt*0.05,1)}-${f(S.wt*0.10,1)} kg), mayor si hay complicaciones.`+((R.bmi>=30||(R.bmi>=27&&O.comorb))?' Cumple el criterio de IMC para tratamiento farmacológico (no financiado por el SNS para la obesidad).':''));
+    break;}
+  case 'aos':{const Q=R.aos;if(!Q){break;}
+    const a=[Q.sbAny?`STOP-Bang ${Q.sb}/8 (riesgo ${['bajo','intermedio','alto'][Q.sbRisk]})`:'',Q.epDone?`Epworth ${Q.ep}/24${Q.ep>10?' (somnolencia excesiva)':''}`:''].filter(Boolean);
+    if(a.length)P.push(bCap(bJoin(a))+'.');
+    if(ok(Q.iah))P.push(`${s('sl_type')==='PSG'?'Polisomnografía':'Estudio de sueño'}: IAH ${f(Q.iah,1)}/h`+(ok(v('ct90'))?`, CT90 ${f(v('ct90'),1)} %`:'')+(ok(v('satmin'))?`, SatO₂ mínima ${f(v('satmin'))} %`:'')+'. '+(Q.dx?'Apnea obstructiva del sueño '+Q.sev.toLowerCase()+'.':'No cumple criterios de apnea obstructiva del sueño.')+(Q.cpap?(ok(Q.cpapH)?` En tratamiento con CPAP, ${f(Q.cpapH,1)} h/noche (${Q.cpapH>=4?'cumplimiento adecuado':'cumplimiento insuficiente'}).`:' En tratamiento con CPAP.'):''));
+    else if(Q.sbRisk>=1||(Q.epDone&&Q.ep>10))P.push('Sospecha clínica de apnea del sueño: solicitar poligrafía respiratoria.');
+    const rc=bRec('r_aos','Recomendación');if(rc)P.push(rc);
+    if(!P.length)P.push('Sin datos de apnea del sueño.');break;}
+  case 'hig':{const H=R.hig;if(!H)break;
+    if(H.type)P.push(`${H.type} (esteatosis con ${H.crit.length}/5 criterios cardiometabólicos; alcohol ${f(H.alcD,1)} g/día).`);
+    else if(H.steatProb)P.push('Esteatosis probable por índices (FLI o HSI), sin prueba de imagen.');
+    const ix=[ok(H.fli)?'FLI '+f(H.fli):'',ok(H.hsi)?'HSI '+f(H.hsi,1):'',ok(H.fib4)?'FIB-4 '+f(H.fib4,2):'',ok(H.nfs)?'NFS '+f(H.nfs,2):'',ok(H.lsm)?'elastografía '+f(H.lsm,1)+' kPa':'',ok(H.elf)?'ELF '+f(H.elf,2):''].filter(Boolean);
+    if(ix.length)P.push(bCap(bJoin(ix))+(H.risk!=null?`: riesgo ${['bajo','intermedio','alto'][H.risk]} de fibrosis avanzada (${H.src}).`:'.'));
+    const nx=bRec('r_hig','Riesgo de fibrosis');if(nx)P.push(nx);
+    if(!P.length)P.push('Sin datos de hígado graso.');break;}
   case 'life':{
     let a=S.smk===2?'Fumador activo':S.smk===1?'Exfumador':S.smk===0?'Nunca fumador':'';
     if(S.smk===2){const x=[ok(R.packs)?f(R.packs,1)+' paquetes-año':'',R.fag!=null?'Fagerström '+R.fag+'/10':'',R.hsi!=null?'HSI '+R.hsi+'/6 (dependencia '+(R.hsi<=2?'baja':R.hsi<=4?'moderada':'alta')+')':''].filter(Boolean);
