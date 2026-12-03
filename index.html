@@ -114,6 +114,18 @@ tr.hit td{background:var(--ok-soft)} tr.cur td{background:var(--accent-soft)}
 .pchead .lbl{margin:0;color:var(--accent)}
 .use{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink);background:var(--accent-soft);border-radius:6px;padding:7px 10px}
 .use strong{color:var(--accent)}
+#f_alg,#f_audit{grid-template-columns:minmax(0,1fr)}
+#f_smkB{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .chip button{border:none;background:none;padding:0 0 0 4px;font-size:14px;line-height:1;color:inherit;cursor:pointer}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.addrow3{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1.2fr) auto;gap:8px;align-items:end}
+@media (max-width:700px){.addrow3{grid-template-columns:minmax(0,1fr)}}
+.allergy{font-weight:700}
+.allergy.no{color:var(--ok)} .allergy.yes{color:var(--crit)}
+textarea.out{width:100%;font-family:var(--mono);font-size:12.5px;line-height:1.55;background:var(--sunken);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;resize:vertical;white-space:pre-wrap}
+.preview{white-space:pre-wrap;font-size:13px;line-height:1.55;margin:0}
+td .x{padding:2px 8px;font-size:12px}
 .foot a,.res a{color:var(--accent);word-break:break-all}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:6px;font-weight:600;font-size:13px}
 textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;background:var(--sunken);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
@@ -136,6 +148,38 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <div class="summary" id="summary"></div>
 
   <nav class="tabs" role="tablist" id="tabs"></nav>
+
+  <!-- 0 Antecedentes -->
+  <div class="panel" data-tab="ant" hidden>
+    <div class="col">
+      <section class="card box"><h2>Alergias medicamentosas</h2><div class="grid" id="f_alg"></div><div id="algOut"></div></section>
+      <section class="card box"><h2>Comorbilidades frecuentes <span class="ref">↻ se usa en el cálculo del riesgo</span></h2><div class="grid" id="f_dmA"></div><div class="checks" id="f_comf"></div></section>
+      <section class="card box"><h2>Otras comorbilidades</h2>
+        <div class="addrow"><div class="fld"><label class="lbl" for="a_more">Seleccionar de la lista</label><select id="a_more"></select></div><button type="button" id="bAddCom">Añadir</button></div>
+        <div class="chips" id="comList"></div>
+        <div class="grid" id="f_comTxt"></div>
+        <p class="note">Las que modifican el riesgo (SAHOS, hígado graso, enfermedades inflamatorias, VIH, cáncer, EPOC, trastorno mental grave, menopausia precoz, HTA del embarazo, aneurisma de aorta) marcan su casilla en la pestaña Riesgo global.</p></section>
+      <section class="card box"><h2>Tabaquismo</h2><div class="grid" id="f_smkA"></div><div class="grid" id="f_tab"></div><div class="grid" id="f_smkB"></div></section>
+      <section class="card box"><h2>Consumo de alcohol <span class="ref">1 UBE = 10 g</span></h2><div class="grid" id="f_alcA"></div><div class="grid" id="f_alc"></div><h3>AUDIT-C</h3><div class="grid" id="f_audit"></div></section>
+    </div>
+    <div class="col"><section class="card box"><h2>Resumen de antecedentes</h2><p class="preview" id="antPrev"></p><p class="note">El texto completo, con el tratamiento, está al final de la pestaña Tratamiento.</p></section></div>
+  </div>
+
+  <!-- 0b Tratamiento -->
+  <div class="panel one" data-tab="tto" hidden>
+    <section class="card box"><h2>Añadir tratamiento <span class="ref">incluye combinaciones a dosis fijas</span></h2>
+      <div class="addrow3">
+        <div class="fld"><label class="lbl" for="t_grp">Grupo terapéutico</label><select id="t_grp"></select></div>
+        <div class="fld"><label class="lbl" for="t_drug">Fármaco o combinación</label><select id="t_drug"></select></div>
+        <div class="fld"><label class="lbl" for="t_dose">Dosis y pauta</label><input type="text" id="t_dose" placeholder="p. ej. 20/12,5 mg 1-0-0"></div>
+        <button type="button" class="primary" id="bAddTto">Añadir</button>
+      </div></section>
+    <section class="card box"><h2>Tratamiento actual</h2><div class="scroll"><table><thead><tr><th>Grupo</th><th>Fármaco</th><th>Dosis y pauta</th><th></th></tr></thead><tbody id="ttoList"></tbody></table></div><div id="ttoInfo" class="note"></div><div class="grid" id="f_tto"></div></section>
+    <section class="card box"><h2>Intensidad hipolipemiante <span class="ref">Tabla 11</span></h2><div class="grid" id="f_reg"></div><p class="note">Elige la pauta equivalente para que la calculadora estime el cLDL basal sin tratamiento.</p></section>
+    <section class="card box"><h2>Antecedentes y tratamiento en texto</h2>
+      <div class="opts"><span class="note">Se actualiza con cada cambio. Copia y pega en la historia clínica.</span><div class="btns" style="margin-left:auto"><button type="button" class="primary" id="bCopyAnt">Copiar texto</button></div></div>
+      <textarea class="out" id="antTxt" readonly spellcheck="false" aria-label="Antecedentes y tratamiento en texto"></textarea></section>
+  </div>
 
   <!-- 1 Riesgo global -->
   <div class="panel" data-tab="global">
@@ -182,8 +226,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <!-- 5 Tabaco y estilo de vida -->
   <div class="panel" data-tab="life" hidden>
     <div class="col">
-      <section class="card box"><h2>Tabaquismo <span class="ref">Anexos 7 y 8</span></h2><div class="grid" id="f_tab"></div><div class="grid" id="f_fag"></div></section>
-      <section class="card box"><h2>Consumo de alcohol</h2><div class="grid" id="f_alc"></div></section>
+      <section class="card box"><h2>Test de Fagerström <span class="ref">Anexos 7 y 8</span></h2><p class="note">El consumo de tabaco y de alcohol se registra en la pestaña Antecedentes.</p><div class="grid" id="f_fag"></div></section>
       <section class="card box"><h2>MEDAS · adherencia a la dieta mediterránea <span class="ref">Anexo 3</span></h2><div class="checks" id="f_medas"></div></section>
       <section class="card box"><h2>IPAQ · actividad física <span class="ref">Anexo 4</span></h2><div class="grid" id="f_ipaq"></div></section>
     </div>
@@ -321,6 +364,7 @@ function a1cToMmol(p){return (p-2.15)*10.929;}
 const $=id=>document.getElementById(id);
 function fld(f){
   if(f.t==='c') return `<label class="cb"><input type="checkbox" id="${f.id}"><span>${f.l}</span>${f.p!=null?`<span class="pts">${f.p>0?'+':''}${f.p}</span>`:''}</label>`;
+  if(f.t==='t') return `<div class="fld" style="grid-column:1/-1"><label class="lbl" for="${f.id}">${f.l}</label><input type="text" id="${f.id}" ${f.ph?`placeholder="${f.ph}"`:''}></div>`;
   if(f.t==='s') return `<div class="fld"><label class="lbl" for="${f.id}">${f.l}</label><select id="${f.id}">${f.o.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
   const uSel=f.uo?`<select id="${f.uid}" aria-label="Unidad de ${f.l}">${f.uo.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`:(f.u?`<span class="unit">${f.u}</span>`:'');
   return `<div class="fld"><label class="lbl" for="${f.id}">${f.l}</label><div class="row"><input type="number" inputmode="decimal" step="${f.st||'any'}" id="${f.id}" ${f.ph?`placeholder="${f.ph}"`:''}>${uSel}</div></div>`;
@@ -343,9 +387,9 @@ put('f_classic',[
   {id:'sbp',l:'PAS consulta',u:'mmHg'},{id:'dbp',l:'PAD consulta',u:'mmHg'},
   {id:'tc',l:'Colesterol total',u:'mg/dL'},{id:'hdl',l:'cHDL',u:'mg/dL'},{id:'tg',l:'Triglicéridos',u:'mg/dL'},
   {id:'ldl',l:'cLDL directo',u:'mg/dL',ph:'calculado'},
-  {id:'lpa',l:'Lp(a)',uid:'lpaU',uo:[['mg','mg/dL'],['nmol','nmol/L']]},
-  {t:'s',id:'regimen',l:'Hipolipemiante actual',o:REGIMENS.map((r,i)=>[i,r[0]])}
+  {id:'lpa',l:'Lp(a)',uid:'lpaU',uo:[['mg','mg/dL'],['nmol','nmol/L']]}
 ]);
+put('f_reg',[{t:'s',id:'regimen',l:'Pauta hipolipemiante equivalente',o:REGIMENS.map((r,i)=>[i,r[0]])}]);
 put('f_classic_cb',[
   {t:'c',id:'htaTx',l:'HTA diagnosticada o en tratamiento'},
   {t:'c',id:'dislip',l:'Dislipemia diagnosticada o en tratamiento'},
@@ -432,7 +476,7 @@ put('f_ob',[{id:'waist',l:'Perímetro abdominal',u:'cm'}]);
 put('f_ob_cb',[
   {t:'c',id:'tgTx',l:'Tratamiento para reducir TG'},{t:'c',id:'hdlTx',l:'Tratamiento para elevar cHDL'}
 ]);
-put('f_tab',[{id:'cpd',l:'Cigarrillos/día',u:''},{id:'yrs',l:'Años fumando',u:''}]);
+put('f_tab',[{id:'cpd',l:'Cigarrillos/día (actual o previo)',u:''},{id:'yrs',l:'Años fumando',u:''}]);
 put('f_fag',[
   {t:'s',id:'fa1',l:'Primer cigarrillo tras despertar',o:[['','—'],['0','>60 min'],['1','31-60 min'],['2','6-30 min'],['3','≤5 min']]},
   {t:'s',id:'fa2',l:'Difícil no fumar donde está prohibido',o:YN},
@@ -442,7 +486,7 @@ put('f_fag',[
   {t:'s',id:'fa6',l:'Fuma estando enfermo en cama',o:YN},
   {t:'s',id:'fa7',l:'Tipo de tabaco',o:[['','—'],['0','Bajo en nicotina'],['1','Medio (1,0-1,2 mg)'],['2','Alto (>1,2 mg)']]}
 ]);
-put('f_alc',[{id:'beer',l:'Cerveza (6°)',u:'mL/sem'},{id:'wine',l:'Vino (12°)',u:'mL/sem'},{id:'spirit',l:'Licor (40°)',u:'mL/sem'}]);
+put('f_alc',[{id:'beer',l:'Cerveza: cañas o botellines',u:'/sem'},{id:'wine',l:'Vino o cava: copas',u:'/sem'},{id:'spirit',l:'Destilados: combinados o copas',u:'/sem'}]);
 const MEDAS=['Aceite de oliva como grasa principal para cocinar','≥4 cucharadas de aceite de oliva al día','≥2 raciones de verdura u hortalizas al día (≥1 cruda)','≥3 piezas de fruta al día','<1 ración de carne roja, hamburguesa o embutido al día','<1 ración de mantequilla, margarina o nata al día','<1 bebida carbonatada o azucarada al día','≥7 vasos de vino a la semana','≥3 raciones de legumbres a la semana','≥3 raciones de pescado o marisco a la semana','<2 veces repostería comercial a la semana','≥3 raciones de frutos secos a la semana','Preferencia por pollo, pavo o conejo frente a carne roja','≥2 veces a la semana sofrito con aceite de oliva'];
 put('f_medas',MEDAS.map((t,i)=>({t:'c',id:'md'+i,l:t})));
 put('f_ipaq',[
@@ -526,10 +570,131 @@ function frailCalc(S,R){const F={};
   F.flags=fl;F.pre=pf;F.state=fl.length?2:pf.length?1:(F.cfs||F.sppb!=null||F.frailAny||F.friedAny?0:null);
   return F;}
 
+
+// ===== Antecedentes y tratamiento =====
+put('f_alg',[{t:'s',id:'a_alg',l:'Alergias medicamentosas',o:[['no','No alergias medicamentosas conocidas'],['si','Sí, alergias conocidas']]},{t:'t',id:'a_algTxt',l:'Fármacos o grupos a los que es alérgico',ph:'p. ej. penicilina, AINE, contrastes yodados'}]);
+put('f_dmA',[{t:'s',id:'a_dm',l:'Diabetes mellitus ↻',o:[['0','Sin diabetes'],['2','Diabetes tipo 2'],['1','Diabetes tipo 1']]}]);
+const COMF=[['a_hta','Hipertensión arterial',1],['a_dl','Dislipemia',1],['a_ob','Obesidad'],['a_erc','Enfermedad renal crónica'],['a_ci','Cardiopatía isquémica',1],['a_ic','Insuficiencia cardiaca',1],['a_fa','Fibrilación auricular'],['a_ictus','Ictus o AIT',1],['a_eap','Enfermedad arterial periférica',1],['a_hf','Hipercolesterolemia familiar',1]];
+put('f_comf',COMF.map(x=>({t:'c',id:x[0],l:x[1],p:x[2]?'↻':null})));
+put('f_comTxt',[{t:'t',id:'a_comTxt',l:'Otros antecedentes (texto libre)',ph:'p. ej. colecistectomía en 2015'}]);
+const COM_GROUPS={'Cardiovascular':['Valvulopatía','Miocardiopatía','Aneurisma de aorta abdominal','Enfermedad venosa tromboembólica','Estenosis de arteria renal','Hiperaldosteronismo primario'],
+ 'Respiratorio y sueño':['EPOC','Asma','SAHOS'],
+ 'Metabólico y endocrino':['Hígado graso metabólico (MASLD)','Hiperuricemia o gota','Hipotiroidismo','Hipertiroidismo','Síndrome de ovario poliquístico','Diabetes gestacional previa','Osteoporosis'],
+ 'Inflamatorio, infeccioso y oncológico':['Artritis reumatoide','Lupus eritematoso sistémico','Psoriasis','Enfermedad inflamatoria intestinal','Infección por VIH','Cáncer activo','Cáncer previo'],
+ 'Renal y hepático':['Trasplante renal','Hepatopatía crónica'],
+ 'Salud mental y neurológico':['Depresión','Ansiedad','Trastorno mental grave','Deterioro cognitivo o demencia'],
+ 'Mujer':['Enfermedad hipertensiva del embarazo (antecedente)','Menopausia precoz'],
+ 'Otros':['Anemia','Consumo de otras drogas']};
+$('a_more').innerHTML='<option value="">— Elige una comorbilidad —</option>'+Object.entries(COM_GROUPS).map(([g,l])=>`<optgroup label="${g}">${l.map(x=>`<option>${x}</option>`).join('')}</optgroup>`).join('');
+const COM_MAP={'SAHOS':'m_sahos','Hígado graso metabólico (MASLD)':'m_nafld','EPOC':'m_infl','Artritis reumatoide':'m_infl','Lupus eritematoso sistémico':'m_infl','Psoriasis':'m_infl','Enfermedad inflamatoria intestinal':'m_infl','Infección por VIH':'m_infl','Cáncer activo':'m_infl','Aneurisma de aorta abdominal':'e_aaa','Enfermedad hipertensiva del embarazo (antecedente)':'m_preg','Menopausia precoz':'m_meno','Trastorno mental grave':'m_psy'};
+let COM=[],TTO=[];
+put('f_smkA',[{t:'s',id:'a_smk',l:'Situación ↻',o:[['0','Nunca fumador'],['1','Exfumador (≥6 meses)'],['2','Fumador actual']]},
+  {t:'s',id:'a_smkT',l:'Producto',o:[['','—'],['cigarrillos','cigarrillos'],['tabaco de liar','tabaco de liar'],['puros o pipa','puros o pipa'],['cigarrillo electrónico','cigarrillo electrónico'],['tabaco calentado','tabaco calentado'],['varios productos','varios productos']]}]);
+put('f_smkB',[{id:'a_quit',l:'Exfumador: años sin fumar',u:'años'},
+  {t:'s',id:'a_stage',l:'Fumador: disposición a dejarlo',o:[['','—'],['pre','No se plantea dejarlo (precontemplación)'],['con','Piensa dejarlo en 6 meses (contemplación)'],['prep','Quiere dejarlo en el próximo mes (preparación)'],['acc','Ha empezado a dejarlo (acción)']]},
+  {t:'s',id:'a_quitTry',l:'Intentos previos de abandono',o:[['','—'],['0','Ninguno'],['1','Uno'],['2','Dos o más']]}]);
+put('f_alcA',[{t:'s',id:'a_alc',l:'Patrón de consumo',o:[['','—'],['abst','Abstemio'],['ex','Exbebedor'],['occ','Consumo ocasional (menos de 1 vez/semana)'],['hab','Consumo habitual']]}]);
+put('f_audit',[
+  {t:'s',id:'au1',l:'¿Con qué frecuencia toma alguna bebida alcohólica?',o:[['','—'],['0','Nunca'],['1','Una vez al mes o menos'],['2','2-4 veces al mes'],['3','2-3 veces a la semana'],['4','4 o más veces a la semana']]},
+  {t:'s',id:'au2',l:'¿Cuántas consumiciones toma en un día de consumo normal?',o:[['','—'],['0','1 o 2'],['1','3 o 4'],['2','5 o 6'],['3','7 a 9'],['4','10 o más']]},
+  {t:'s',id:'au3',l:'¿Con qué frecuencia toma 6 o más consumiciones en una ocasión?',o:[['','—'],['0','Nunca'],['1','Menos de una vez al mes'],['2','Mensualmente'],['3','Semanalmente'],['4','A diario o casi a diario']]}]);
+const CAT={
+ 'IECA':['Enalapril','Ramipril','Lisinopril','Perindopril','Captopril','Fosinopril'],
+ 'ARA-II':['Losartán','Valsartán','Candesartán','Irbesartán','Olmesartán','Telmisartán'],
+ 'ARNI':['Sacubitrilo/valsartán'],
+ 'Calcioantagonistas':['Amlodipino','Lercanidipino','Nifedipino','Manidipino','Diltiazem','Verapamilo'],
+ 'Diuréticos':['Hidroclorotiazida','Clortalidona','Indapamida','Furosemida','Torasemida'],
+ 'Antagonistas mineralocorticoides':['Espironolactona','Eplerenona','Finerenona'],
+ 'Betabloqueantes':['Bisoprolol','Carvedilol','Nebivolol','Atenolol','Metoprolol'],
+ 'Otros antihipertensivos':['Doxazosina','Moxonidina','Hidralazina','Aliskireno'],
+ 'Combinaciones antihipertensivas':['Enalapril/hidroclorotiazida','Ramipril/hidroclorotiazida','Lisinopril/hidroclorotiazida','Losartán/hidroclorotiazida','Valsartán/hidroclorotiazida','Candesartán/hidroclorotiazida','Irbesartán/hidroclorotiazida','Olmesartán/hidroclorotiazida','Telmisartán/hidroclorotiazida','Perindopril/indapamida','Perindopril/amlodipino','Ramipril/amlodipino','Enalapril/lercanidipino','Valsartán/amlodipino','Olmesartán/amlodipino','Telmisartán/amlodipino','Candesartán/amlodipino','Bisoprolol/amlodipino','Bisoprolol/perindopril','Nebivolol/hidroclorotiazida','Perindopril/indapamida/amlodipino','Olmesartán/amlodipino/hidroclorotiazida','Valsartán/amlodipino/hidroclorotiazida'],
+ 'Estatinas':['Atorvastatina','Rosuvastatina','Simvastatina','Pravastatina','Pitavastatina','Fluvastatina'],
+ 'Otros hipolipemiantes':['Ezetimiba','Ácido bempedoico','Fenofibrato','Icosapento de etilo','Ácidos grasos omega-3'],
+ 'Hipolipemiantes inyectables':['Alirocumab','Evolocumab','Inclisirán'],
+ 'Combinaciones hipolipemiantes':['Atorvastatina/ezetimiba','Rosuvastatina/ezetimiba','Simvastatina/ezetimiba','Pitavastatina/ezetimiba','Ácido bempedoico/ezetimiba','Pravastatina/fenofibrato'],
+ 'Combinaciones cardiovasculares mixtas':['Atorvastatina/amlodipino','Atorvastatina/perindopril/amlodipino','Rosuvastatina/ácido acetilsalicílico','Atorvastatina/ramipril/ácido acetilsalicílico (polipíldora)'],
+ 'Metformina y antidiabéticos orales':['Metformina','Sitagliptina','Linagliptina','Vildagliptina','Saxagliptina','Alogliptina','Pioglitazona','Gliclazida','Glimepirida','Repaglinida'],
+ 'iSGLT2':['Empagliflozina','Dapagliflozina','Canagliflozina','Ertugliflozina'],
+ 'arGLP-1 y agonistas duales':['Semaglutida subcutánea','Semaglutida oral','Dulaglutida','Liraglutida','Tirzepatida'],
+ 'Insulinas':['Insulina glargina','Insulina degludec','Insulina detemir','Insulina NPH','Insulina rápida o ultrarrápida','Insulina premezclada'],
+ 'Combinaciones antidiabéticas':['Metformina/empagliflozina','Metformina/dapagliflozina','Metformina/sitagliptina','Metformina/vildagliptina','Metformina/linagliptina','Metformina/alogliptina','Metformina/pioglitazona','Empagliflozina/linagliptina','Dapagliflozina/saxagliptina','Dapagliflozina/sitagliptina','Insulina degludec/liraglutida','Insulina glargina/lixisenatida'],
+ 'Antiagregantes':['Ácido acetilsalicílico','Clopidogrel','Prasugrel','Ticagrelor','Ácido acetilsalicílico/clopidogrel'],
+ 'Anticoagulantes':['Acenocumarol','Warfarina','Apixabán','Rivaroxabán','Edoxabán','Dabigatrán','Heparina de bajo peso molecular'],
+ 'Antianginosos y antiarrítmicos':['Nitroglicerina','Mononitrato de isosorbida','Ranolazina','Ivabradina','Digoxina','Amiodarona','Dronedarona','Flecainida'],
+ 'Antiobesidad':['Semaglutida 2,4 mg','Tirzepatida','Liraglutida 3 mg','Orlistat','Naltrexona/bupropión'],
+ 'Deshabituación tabáquica':['Vareniclina','Citisina','Bupropión','Parches de nicotina','Nicotina oral (chicles o comprimidos)'],
+ 'Otros':['Alopurinol','Febuxostat','Colchicina','Levotiroxina','Inhibidor de la bomba de protones','Otro fármaco (indícalo en la dosis)']};
+const AH1=['IECA','ARA-II','ARNI','Calcioantagonistas','Diuréticos','Antagonistas mineralocorticoides','Betabloqueantes','Otros antihipertensivos'];
+function ahCount(){let n=0;TTO.forEach(t=>{if(AH1.includes(t.g))n++;else if(t.g==='Combinaciones antihipertensivas')n+=t.n.split('/').length;else if(t.g==='Combinaciones cardiovasculares mixtas')n+=t.n.split('/').filter(x=>!/statina|acetilsalic/i.test(x)).length;});return n;}
+$('t_grp').innerHTML=Object.keys(CAT).map(g=>`<option>${g}</option>`).join('');
+function popDrugs(){$('t_drug').innerHTML=CAT[$('t_grp').value].map(x=>`<option>${x}</option>`).join('');}
+popDrugs();
+put('f_tto',[{t:'t',id:'t_other',l:'Otros tratamientos no cardiovasculares (texto libre)',ph:'p. ej. omeprazol 20 mg 1-0-0, paracetamol a demanda'}]);
+const SYNC=[['a_hta','htaTx'],['a_dl','dislip'],['a_hf','fh'],['a_ci','e_cor'],['a_ictus','e_stroke'],['a_eap','e_pad'],['a_ic','c_ic'],['a_dm','dm'],['a_smk','smk']];
+function syncPair(src,dst){const a=$(src),b=$(dst);if(!a||!b)return;if(a.type==='checkbox')b.checked=a.checked;else b.value=a.value;}
+function syncFrom(id){SYNC.forEach(([x,y])=>{if(id===x)syncPair(x,y);else if(id===y)syncPair(y,x);});}
+function comSync(name,on){const t=COM_MAP[name];if(!t)return;if(on)$(t).checked=true;else if(!COM.some(c2=>COM_MAP[c2]===t))$(t).checked=false;}
+function renderCom(){$('comList').innerHTML=COM.map((x,i)=>`<span class="chip cn">${x}<button type="button" data-rmcom="${i}" aria-label="Quitar ${x}">×</button></span>`).join('');}
+function renderTto(){$('ttoList').innerHTML=TTO.length?TTO.map((t,i)=>`<tr><td>${t.g}</td><td>${t.n}</td><td>${t.d||'—'}</td><td><button type="button" class="x" data-rmtto="${i}">Quitar</button></td></tr>`).join(''):'<tr><td colspan="4" class="note">Sin tratamientos añadidos.</td></tr>';
+  const n=ahCount();$('ttoInfo').textContent=n?`Antihipertensivos: ${n} principio${n>1?'s':''} activo${n>1?'s':''} (se usa para valorar HTA resistente si no se indica otro número en la pestaña PA).`:'';}
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.id==='bAddCom'){const v2=$('a_more').value;if(v2&&!COM.includes(v2)){COM.push(v2);comSync(v2,true);renderCom();render();}$('a_more').value='';}
+  if(t.dataset&&t.dataset.rmcom!=null){const x=COM.splice(+t.dataset.rmcom,1)[0];comSync(x,false);renderCom();render();}
+  if(t.id==='bAddTto'){TTO.push({g:$('t_grp').value,n:$('t_drug').value,d:$('t_dose').value.trim()});$('t_dose').value='';renderTto();render();}
+  if(t.dataset&&t.dataset.rmtto!=null){TTO.splice(+t.dataset.rmtto,1);renderTto();render();}
+  if(t.id==='bCopyAnt'){const tx=$('antTxt').value;const fb=()=>{$('antTxt').focus();$('antTxt').select();toast('Texto seleccionado: cópialo con Ctrl/Cmd + C');};try{navigator.clipboard.writeText(tx).then(()=>toast('Texto copiado'),fb);}catch(_){fb();}}
+});
+document.addEventListener('change',e=>{const id=e.target.id;if(id==='t_grp')popDrugs();syncFrom(id);},true);
+function auditC(){const q=['au1','au2','au3'].map(s);if(q.some(x=>x===''))return null;const t=q.reduce((a,b)=>a+ +b,0);const cut=s('sex')==='f'?4:5;return {t,pos:t>=cut,cut};}
+function antSections(){const S=window.__S||{},R=window.__R||{};const lcf=x=>x.charAt(0).toLowerCase()+x.slice(1);
+  const o={};
+  const at=$('a_algTxt').value.trim();
+  o.alg=s('a_alg')==='si'&&at?`Reporta alergia a ${at}.`:s('a_alg')==='si'?'Reporta alergias medicamentosas (sin especificar).':'No alergias medicamentosas conocidas.';
+  const cm=[];const dm=s('a_dm');
+  COMF.forEach(([id,l])=>{if(id==='a_hta'&&c(id))cm.push('hipertensión arterial');else if(c(id))cm.push(lcf(l));});
+  if(dm!=='0'){let t='diabetes mellitus tipo '+dm;if(ok(R.dmYears))t+=` (${f(R.dmYears)} años de evolución)`;cm.splice(c('a_hta')?1:0,0,t);}
+  COM.forEach(x=>cm.push(/^(EPOC|SAHOS|VIH)/.test(x)?x:lcf(x)));
+  const ct=$('a_comTxt').value.trim();
+  o.com=cm.length||ct?(cm.length?cm.join(', ').replace(/^./,m=>m.toUpperCase()):'')+(ct?(cm.length?'. ':'')+ct.replace(/\.$/,''):'')+'.':'Sin antecedentes personales de interés registrados.';
+  // Tabaco
+  const sm=s('a_smk'),typ=s('a_smkT'),cpd=v('cpd'),yrs=v('yrs'),q=v('a_quit');const ipa=ok(cpd)&&ok(yrs)?cpd*yrs/20:NaN;
+  const cons=(ok(cpd)?`${f(cpd)} cigarrillos/día`:'')+(ok(yrs)?(ok(cpd)?' durante ':'')+`${f(yrs)} años`:'')+(ok(ipa)?` (índice paquetes-año ${f(ipa,1)})`:'');
+  const ST={pre:'no se plantea dejarlo (precontemplación)',con:'se plantea dejarlo en los próximos 6 meses (contemplación)',prep:'quiere dejarlo en el próximo mes (preparación)',acc:'ha iniciado el abandono (acción)'};
+  const tries={'0':'sin intentos previos de abandono','1':'un intento previo de abandono','2':'dos o más intentos previos de abandono'}[s('a_quitTry')];
+  if(sm==='0')o.smk='Nunca fumador.';
+  else if(sm==='1')o.smk='Exfumador'+(typ?' de '+typ:'')+(ok(q)?` desde hace ${f(q)} año${q===1?'':'s'}`:'')+(cons?`; consumo previo de ${cons}`:'')+'.';
+  else o.smk='Fumador activo'+(typ?' de '+typ:'')+(cons?`: ${cons}`:'')+(R.fag!=null?`; Fagerström ${R.fag}/10`:'')+(s('a_stage')?`; ${ST[s('a_stage')]}`:'')+(tries?`; ${tries}`:'')+'.';
+  // Alcohol
+  const pat={abst:'Abstemio',ex:'Exbebedor',occ:'Consumo ocasional de alcohol (menos de una vez por semana)',hab:'Consumo habitual de alcohol'}[s('a_alc')];
+  const parts=[];if(pat)parts.push(pat);
+  if(R.alc&&R.alc.ube>0){const be=v('beer')||0,wi=v('wine')||0,sp=v('spirit')||0;const det=[be?`${f(be)} cerveza${be===1?'':'s'}`:'',wi?`${f(wi)} copa${wi===1?'':'s'} de vino`:'',sp?`${f(sp)} combinado${sp===1?'':'s'}`:''].filter(Boolean).join(', ');
+    parts.push(`${f(R.alc.ube)} UBE/semana (${det}), equivalente a ${f(R.alc.g/7,1)} g/día`+(R.alc.g/7>R.alc.lim?`, por encima del límite de ${R.alc.lim} g/día`:''));}
+  const au=auditC();if(au)parts.push(`AUDIT-C ${au.t}/12, ${au.pos?'positivo':'negativo'} para consumo de riesgo (punto de corte ≥${au.cut})`);
+  o.alc=parts.length?parts.join('; ')+'.':'No registrado.';
+  // Tratamiento
+  const groups={};TTO.forEach(t=>{(groups[t.g]=groups[t.g]||[]).push(t.n+(t.d?' '+t.d:''));});
+  o.tto=Object.entries(groups).map(([g,l])=>({g,l}));
+  o.reg=+s('regimen')>0?REGIMENS[+s('regimen')][0]:'';
+  o.other=$('t_other').value.trim();
+  return o;}
+function antText(par){const o=antSections();
+  if(par){const tt=o.tto.length?o.tto.map(x=>x.g+': '+x.l.join('; ')).join('. ')+'.':'Sin tratamiento cardiovascular registrado.';
+    return `Alergias: ${o.alg} Antecedentes personales: ${o.com} Tabaco: ${o.smk} Alcohol: ${o.alc} Tratamiento actual: ${tt}${o.reg?' Intensidad hipolipemiante equivalente (tabla 11): '+o.reg.toLowerCase()+'.':''}${o.other?' Otros tratamientos: '+o.other.replace(/\.$/,'')+'.':''}`;}
+  const L=['ALERGIAS','  '+o.alg,'','ANTECEDENTES PERSONALES','  '+o.com,'','HÁBITOS TÓXICOS','  Tabaco: '+o.smk,'  Alcohol: '+o.alc,'','TRATAMIENTO ACTUAL'];
+  if(o.tto.length)o.tto.forEach(x=>{L.push('  '+x.g+':');x.l.forEach(d=>L.push('    - '+d));});else L.push('  Sin tratamiento cardiovascular registrado.');
+  if(o.reg)L.push('  Intensidad hipolipemiante equivalente (tabla 11): '+o.reg.toLowerCase()+'.');
+  if(o.other)L.push('  Otros tratamientos: '+o.other);
+  return L.join('\n');}
+function renderAnt(){const o=antSections();
+  $('algOut').innerHTML=`<span class="allergy ${s('a_alg')==='si'?'yes':'no'}">${o.alg}</span>`;
+  $('a_algTxt').closest('.fld').hidden=s('a_alg')!=='si';
+  $('antPrev').textContent=antText(false).split('\nTRATAMIENTO ACTUAL')[0];
+  const ta=$('antTxt');ta.value=antText(false);ta.rows=ta.value.split('\n').length+4;}
+
 // ===== Pestañas =====
-const TABS=[['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['rep','Datos y resultados']];
+const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['rep','Datos y resultados']];
 $('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" id="t-${t[0]}" aria-selected="false" data-t="${t[0]}">${t[1]}</button>`).join('');
-function showTab(name){if(!TABS.some(t=>t[0]===name))name='global';
+function showTab(name){if(!TABS.some(t=>t[0]===name))name='ant';
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.tab!==name);
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===name));}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showTab(b.dataset.t);try{history.replaceState(null,'','#'+b.dataset.t)}catch(_){location.hash=b.dataset.t}});
@@ -694,7 +859,7 @@ function render(){
     `<div class="sum"><div class="k">KFRE 5 años</div><div class="v">${R.k4?pct((R.k8||R.k4).y5):'—'}</div><div class="s">${R.k4?(R.k8?'8 variables':'4 variables')+' · 2 años '+pct((R.k8||R.k4).y2):'Requiere FGe y CAC'}</div></div>`+(R.k4?(()=>{const kk=R.k8||R.k4,KK=kdigoKfre(kk,R.egfr,R.acr);const sm=KK.summary.charAt(0).toUpperCase()+KK.summary.slice(1);
       return `<div class="sum wide"><div class="widehead"><div class="k">Interpretación KFRE para atención primaria · KDIGO 2024</div><button type="button" data-copy="sumKfre">Copiar</button></div><div class="v">${sm}</div><div class="s" id="sumKfre">${kfrePCshort(S,R,kk,KK)}</div></div>`;})():'')
   ].join('');
-  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderFull();
+  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderAnt();renderFull();
 }
 const EQN={ckd21:'CKD-EPI 2021',ckd09:'CKD-EPI 2009',ekfc:'EKFC',crcys:'CKD-EPI cr-cis 2021',cys:'CKD-EPI cis 2012'};
 
@@ -904,7 +1069,7 @@ function renderMet(S,R){
       const off=S.sbp>=140||S.dbp>=90;
       const ph=off&&amb?'HTA establecida':off&&!amb?'HTA de bata blanca':!off&&amb?'HTA enmascarada':'Normotensión';R.mapaPh=ph;R.mapaNoct=ok(mNs)?(mNs>=120||mNd>=70):null;R.dip=ok(mDs)&&ok(mNs)?(1-mNs/mDs)*100:NaN;
       mapa=kv([['Fenotipo MAPA',ph],ok(mNs)?['HTA nocturna',(mNs>=120||mNd>=70)?'Sí (≥120/70)':'No']:null,ok(mDs)&&ok(mNs)?['Descenso nocturno PAS',f((1-mNs/mDs)*100)+' %']:null]);
-      const nd=v('nDrugs');if(nd>=3&&off){mapa+=`<div class="warn">${amb?(nd>=5?'HTA refractaria (≥5 fármacos, confirmada por MAPA): derivar a unidad especializada.':'HTA resistente verdadera: descartar HTA secundaria; si FGe ≥45 y K normal, añadir espironolactona 25 mg tras determinar aldosterona y renina.'):'HTA pseudorresistente por efecto de bata blanca.'}</div>`;}
+      const nd=ok(v('nDrugs'))?v('nDrugs'):ahCount();if(nd>=3&&off){mapa+=`<div class="warn">${amb?(nd>=5?'HTA refractaria (≥5 fármacos, confirmada por MAPA): derivar a unidad especializada.':'HTA resistente verdadera: descartar HTA secundaria; si FGe ≥45 y K normal, añadir espironolactona 25 mg tras determinar aldosterona y renina.'):'HTA pseudorresistente por efecto de bata blanca.'}</div>`;}
     }
     const tgt=R.fr.state===2?'Paciente frágil: individualizar el objetivo y vigilar la hipotensión ortostática; no bajar de 120/70':S.age>=80?'Individualizar en mayores frágiles; no bajar de 120/70':'PAS <130 (no <120) y PAD 70-79 mmHg si se tolera';
     h+=card('Presión arterial','Tablas 14 y 15',`<div class="big">${f(S.sbp)}/${f(S.dbp)} <small>mmHg</small></div><div>${chip(b.k>=5?'c2':b.k>=3?'c1':b.k===2?'cw':'c0',b.n)}</div>`+kv(rows)+mapa+`<div class="note">Objetivo: ${tgt}. Fármaco desde el inicio en grados 2-3, y en grado 1 con riesgo alto o LOD. ${b.k>=5?'Con PAS ≥180 o PAD ≥110 es imprescindible la fundoscopia.':''}</div>`);}
@@ -945,8 +1110,8 @@ function renderLife(S,R){
   h+=card('Tabaquismo','Anexos 7 y 8',kv(rows)+(S.smk===2?'<div class="note">Aconsejar el abandono en cada visita. Vareniclina, citisina o bupropión, con o sin sustitutos de nicotina; parches si fuma ≥10 cigarrillos/día. Combinar con tratamiento conductual.</div>':''));
   // Alcohol
   const be=v('beer')||0,wi=v('wine')||0,sp=v('spirit')||0;
-  if(be||wi||sp){const g=(be*6+wi*12+sp*40)*0.8/100;const lim=S.sex==='f'?15:30;R.alc={g,lim};
-    h+=card('Alcohol','(mL × graduación × 0,8) / 100',`<div class="big">${f(g)} <small>g/semana</small></div>`+kv([['Media diaria',f(g/7,1)+' g/día'],['Límite recomendado',lim+' g/día']])+(g/7>lim?'<div class="warn">Supera el límite recomendado.</div>':''));}
+  if(be||wi||sp){const ube=be+wi+2*sp;const g=ube*10;const lim=S.sex==='f'?15:30;R.alc={g,lim,ube};
+    h+=card('Alcohol','1 UBE = 10 g',`<div class="big">${f(g)} <small>g/semana</small></div>`+kv([['Unidades de bebida estándar',f(ube)+' UBE/semana'],['Media diaria',f(g/7,1)+' g/día'],['Límite recomendado',lim+' g/día']])+(g/7>lim?'<div class="warn">Supera el límite recomendado.</div>':''));}
   // MEDAS
   const md=MEDAS.reduce((a,_,i)=>a+(c('md'+i)?1:0),0);R.medas=md;
   if(md)h+=card('MEDAS','Anexo 3',`<div class="big">${md} <small>/ 14</small></div><div>${chip(md>=9?'c0':'cw',md>=9?'Buena adherencia':'Baja adherencia')}</div>`);
@@ -1065,8 +1230,9 @@ function fullText(){const opts={tab:c('o_tab')};const L=[];const now=new Date();
   L.push('RESUMEN');
   document.querySelectorAll('#summary .sum').forEach(su=>{const k=norm(su.querySelector('.k').textContent),vv=norm(su.querySelector('.v').textContent),ss=norm(su.querySelector('.s').textContent);if(vv&&vv!=='—')L.push('  '+k+': '+vv+(ss?' ('+ss+')':''));});
   const tabName=t=>t==='pac'?'Paciente':(TABS.find(x=>x[0]===t)||[0,t])[1];
+  L.push('',line,antText(false));
   if(c('o_in')){L.push('',line,'DATOS INTRODUCIDOS');let lastTab=null,lastSec=null;
-    REG.forEach(({f,sec,tab})=>{const val=inputVal(f);if(val==null)return;
+    REG.forEach(({f,sec,tab})=>{if(tab==='ant'||tab==='tto')return;const val=inputVal(f);if(val==null)return;
       if(tab!==lastTab){L.push('','['+tabName(tab).toUpperCase()+']');lastTab=tab;lastSec=null;}
       if(sec!==lastSec&&sec&&tab!=='pac'){L.push('  '+sec);lastSec=sec;}
       L.push((tab==='pac'?'  ':'    ')+norm(f.l)+': '+val);});}
@@ -1083,11 +1249,12 @@ function narrative(){const S=window.__S,R=window.__R,F=R.fr;const now=new Date()
   const has=x=>x!=null&&x!==''&&!(typeof x==='number'&&!isFinite(x));
   const lc=t=>/^(Lp\(a\)|Apo|SCORE)/.test(t)?t:(t.length>1&&t.charAt(1)===t.charAt(1).toLowerCase()&&t.charAt(1)!==t.charAt(1).toUpperCase())?t.charAt(0).toLowerCase()+t.slice(1):t;const lcl=arr=>arr.map(lc).join(', ');
   // 1. Datos introducidos
+  out.push('ANTECEDENTES Y TRATAMIENTO');out.push(antText(true));out.push('');
   if(c('o_in')){const groups=[];let cur=null;
-    REG.forEach(({f,sec,tab})=>{const val=inputVal(f);if(val==null)return;const key=tab+'|'+sec;
+    REG.forEach(({f,sec,tab})=>{if(tab==='ant'||tab==='tto')return;const val=inputVal(f);if(val==null)return;const key=tab+'|'+sec;
       if(!cur||cur.key!==key){cur={key,name:sec||'Paciente',items:[]};groups.push(cur);}
       cur.items.push(f.t==='c'?norm(f.l):norm(f.l)+': '+lc(val));});
-    out.push('1. DATOS INTRODUCIDOS');
+    out.push('1. DATOS INTRODUCIDOS PARA LOS CÁLCULOS');
     out.push(groups.length?groups.map(g=>g.name+' — '+g.items.join('; ')+'.').join(' '):'No se han introducido datos.');out.push('');}
   if(c('o_res')){
   // 2. Valores calculados
@@ -1204,9 +1371,11 @@ $('bRep').addEventListener('click',()=>{const t=report();
 // ===== Ejemplo =====
 const EXAMPLE={age:58,sex:'m',wt:88,ht:172,region:'low',smk:'2',sbp:148,dbp:88,tc:232,hdl:42,tg:180,lpa:85,lpaU:'mg',regimen:'0',htaTx:true,dm:'0',
   cr:1.45,crU:'mg',cys:1.3,acr:120,acrU:'mgg',eqSel:'auto',kfreReg:'non',ca:9.4,phos:3.8,alb:4.1,hco3:24,
-  glu:108,waist:104,cpd:20,yrs:35,fa1:'2',fa4:'1',beer:1000,wine:700,sbpSt:140,dbpSt:86,csc:180,m_sed:true};
+  glu:108,waist:104,cpd:20,yrs:35,fa1:'2',fa4:'1',beer:5,wine:7,a_smkT:'cigarrillos',a_stage:'con',a_quitTry:'1',a_alc:'hab',au1:'3',au2:'0',au3:'1',
+  __tto:[{g:'Combinaciones antihipertensivas',n:'Enalapril/hidroclorotiazida',d:'20/12,5 mg 1-0-0'}],sbpSt:140,dbpSt:86,csc:180,m_sed:true};
 function fill(o){document.querySelectorAll('input,select').forEach(e=>{if(!e.id||e.id==='rep'||e.id.startsWith('o_'))return;
-  if(e.type==='checkbox')e.checked=!!o[e.id];else if(e.tagName==='SELECT'){e.value=o[e.id]!=null?String(o[e.id]):e.options[0].value;}else e.value=o[e.id]!=null?o[e.id]:'';});render();}
+  if(e.type==='checkbox')e.checked=!!o[e.id];else if(e.tagName==='SELECT'){if(e.id==='t_drug')return;e.value=o[e.id]!=null?String(o[e.id]):e.options[0].value;}else e.value=o[e.id]!=null?o[e.id]:'';});
+  popDrugs();COM=(o.__com||[]).slice();TTO=(o.__tto||[]).map(x=>({...x}));SYNC.forEach(([x,y])=>syncPair(y,x));renderCom();renderTto();render();}
 $('bEx').addEventListener('click',()=>{fill(EXAMPLE);toast('Ejemplo cargado')});
 $('bClr').addEventListener('click',()=>{fill({sex:'m',region:'low',smk:'0',regimen:'0',dm:'0',lpaU:'mg',crU:'mg',acrU:'mgg',eqSel:'auto',kfreReg:'non'});toast('Datos vaciados')});
 document.addEventListener('input',e=>{if(e.target.id!=='rep'&&e.target.id!=='full')render();});
