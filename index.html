@@ -1488,6 +1488,11 @@ const BIB=[
   ['Ray KK, Wright RS, Kallend D, et al. Two phase 3 trials of inclisiran in patients with elevated LDL cholesterol (ORION-10 y ORION-11). N Engl J Med. 2020;382:1507-19.','Inclisirán cada 6 meses: descenso de cLDL ≈50 % sobre estatina a dosis máxima tolerada.','10.1056/NEJMoa1912387'],
   ['Bhatt DL, Steg PG, Miller M, et al. Cardiovascular risk reduction with icosapent ethyl for hypertriglyceridemia (REDUCE-IT). N Engl J Med. 2019;380:11-22.','Icosapento de etilo 4 g/día con estatina y TG 135-499 mg/dL: reducción del 25 % de eventos.','10.1056/NEJMoa1812792'],
   ['Stroes ES, Thompson PD, Corsini A, et al. Statin-associated muscle symptoms: impact on statin therapy. European Atherosclerosis Society Consensus Panel Statement. Eur Heart J. 2015;36:1012-22.','Definición y manejo de la intolerancia muscular a estatinas: reexposición, dosis alternativas y fármacos no estatínicos.','10.1093/eurheartj/ehv043'],
+  ["O'Donoghue ML, Fazio S, Giugliano RP, et al. Lipoprotein(a), PCSK9 inhibition, and cardiovascular risk: insights from the FOURIER trial. Circulation. 2019;139:1483-92.",'Evolocumab redujo la Lp(a) una mediana del 26,9 % en FOURIER; el beneficio fue mayor con Lp(a) basal alta.','10.1161/CIRCULATIONAHA.118.037184'],
+  ['Bittner VA, Szarek M, Aylward PE, et al. Effect of alirocumab on lipoprotein(a) and cardiovascular risk after acute coronary syndrome. J Am Coll Cardiol. 2020;75:133-44.','Alirocumab redujo la Lp(a) una mediana de 5 mg/dL en ODYSSEY OUTCOMES; ese descenso predijo menos eventos con independencia del cLDL.','10.1016/j.jacc.2019.10.057'],
+  ['Schwartz GG, Szarek M, Bittner VA, et al. Relation of lipoprotein(a) levels to incident type 2 diabetes and modification by alirocumab treatment. Diabetes Care. 2021;44:1219-27.','En ODYSSEY OUTCOMES, alirocumab redujo la Lp(a) una mediana del 23,2 %, con mayor descenso absoluto cuanto más alta la basal.','10.2337/dc20-2842'],
+  ['Xie S, Galimberti F, Olmastroni E, et al. Effect of lipid-lowering therapies on lipoprotein(a) levels: a comprehensive meta-analysis of randomized controlled trials. Atherosclerosis. 2025;408:120420.','Metanálisis de 147 ensayos: anti-PCSK9 −29 % e inclisirán −22 % de Lp(a); estatinas, ezetimiba, ácido bempedoico, omega-3 y fibratos sin efecto.','10.1016/j.atherosclerosis.2025.120420'],
+  ['Tsimikas S, Gordts PLSM, Nora C, Yeang C, Witztum JL. Statin therapy increases lipoprotein(a) levels. Eur Heart J. 2020;41:2275-84.','Metanálisis de datos individuales: las estatinas elevan la Lp(a) (aumento medio del 8,5-19,6 % frente a placebo).','10.1093/eurheartj/ehz310'],
   ['Wanner C, Tonelli M; KDIGO Lipid Guideline Development Work Group. KDIGO Clinical Practice Guideline for Lipid Management in CKD: summary of recommendation statements and clinical approach to the patient. Kidney Int. 2014;85:1303-9.','Estatina o estatina/ezetimiba en ERC no dialítica ≥50 años con dosis probadas en ensayos; no iniciar en diálisis; no persigue objetivos de cLDL.','10.1038/ki.2014.31']]],
  ['Función renal y KFRE',[
   ['Levey AS, Stevens LA, Schmid CH, et al. A new equation to estimate glomerular filtration rate. Ann Intern Med. 2009;150:604-12.','Ecuación CKD-EPI 2009 con creatinina. Es la fórmula por defecto de la calculadora y la utilizada en el desarrollo y la validación del KFRE.','10.7326/0003-4819-150-9-200905050-00006'],
@@ -2181,6 +2186,9 @@ const STATP={Atorvastatina:{10:37,20:43,40:49,80:55},Rosuvastatina:{5:38,10:43,2
 const STATI={Atorvastatina:{10:'moderada',20:'moderada',40:'alta',80:'alta'},Rosuvastatina:{5:'moderada',10:'moderada',20:'alta',40:'alta'},Simvastatina:{10:'baja',20:'moderada',40:'moderada',80:'moderada (no recomendada)'},Pravastatina:{10:'baja',20:'baja',40:'moderada',80:'moderada'},Fluvastatina:{20:'baja',40:'baja',80:'moderada'},Pitavastatina:{1:'moderada',2:'moderada',4:'moderada'},Lovastatina:{10:'baja',20:'baja',40:'moderada',80:'moderada'}};
 // No estatinas: [descenso en monoterapia, descenso añadido a estatina] (tabla 11 SEA 2026; añadido = factor multiplicativo sobre el cLDL residual)
 const NSP={eze:['Ezetimiba 10 mg',25,25],bemp:['Ácido bempedoico 180 mg',23,18],incl:['Inclisirán 284 mg',50,50],ali75:['Alirocumab 75 mg/2 sem',53,53],ali150:['Alirocumab 150 mg/2 sem o 300 mg/mes',62,62],evo:['Evolocumab 140 mg/2 sem o 420 mg/mes',65,65]};
+// Descenso de Lp(a) (mediana): evolocumab 27 % (FOURIER), alirocumab 23 % (ODYSSEY OUTCOMES), inclisirán 22 % (metanálisis Xie 2025). Estatinas, ezetimiba, bempedoico, fibratos y omega-3: sin efecto
+const LPAR={incl:22,ali75:23,ali150:23,evo:27};
+const lpaFac=c=>c&&c.inj?1-LPAR[c.inj]/100:1;
 const INJN={incl:'inclisirán',ali75:'alirocumab 75 mg',ali150:'alirocumab 150 mg',evo:'evolocumab 140 mg'};
 function statRed(n,d){const t=STATP[n];if(!t)return NaN;if(t[d]!=null)return t[d];const ks=Object.keys(t).map(Number).sort((a,b)=>a-b);if(!ok(d))return NaN;
   // dosis intermedia: interpolación log-lineal (cada duplicación ≈ +6 %)
@@ -2214,14 +2222,14 @@ function lipTxCur(){const c={st:null,eze:false,bemp:false,inj:null,fib:false,ico
 function lipPlan(S,R){const cur=R.lipTx;const P={cur,opts:[],rec:null,msgs:[],notes:[]};
   if(R.cat==null||!ok(R.ldl)||!ok(R.goal))return P;
   const intol=s('l_intol'),hd=c('l_hd'),eg=R.egfr;const ldl=R.ldl,base=R.ldlBase,goal=R.goal;
-  P.addNeed=Math.max(0,1-goal/ldl);P.atGoal=ldl<=goal;
+  P.addNeed=Math.max(0,1-goal/ldl);P.atGoal=ldl<=goal;P.lpaCurRed=Math.round((1-lpaFac(cur))*100);
   // Estatinas disponibles para escalar según función renal (fichas técnicas: rosuvastatina contraindicada con ClCr <30; 40 mg contraindicada con ClCr <60)
   let SO=[['Rosuvastatina',20],['Atorvastatina',40],['Rosuvastatina',40],['Atorvastatina',80]];
   if(ok(eg)&&eg<60)SO=SO.filter(x=>!(x[0]==='Rosuvastatina'&&x[1]===40));
   if((ok(eg)&&eg<30)||hd)SO=SO.filter(x=>x[0]!=='Rosuvastatina');
   SO=SO.map(([n,d])=>({n,d,p:STATP[n][d],i:STATI[n][d]})).sort((a,b)=>a.p-b.p);
   const exp=c2=>base*lipRem(c2),hit=c2=>exp(c2)<=goal+0.5;
-  const mk=(lab,c2,step)=>{const e=exp(c2);return {lab,c:c2,step,red:Math.round((1-lipRem(c2))*100),e,ok:e<=goal+0.5,txt:lipLab(c2)};};
+  const lpa=R.lpaMg,mk=(lab,c2,step)=>{const e=exp(c2);const lr=Math.round((1-lpaFac(c2))*100);return {lab,c:c2,step,red:Math.round((1-lipRem(c2))*100),e,ok:e<=goal+0.5,txt:lipLab(c2),lpaRed:lr,lpaE:ok(lpa)?lpa*lpaFac(c2)/lpaFac(cur):NaN};};
   const C0={st:cur.st,eze:cur.eze,bemp:cur.bemp,inj:cur.inj};
   let c1={...C0},s1=null;
   if(intol!=='c'&&intol!=='p'&&!hd){const better=SO.filter(o=>!cur.st||o.p>cur.st.p);
@@ -2231,7 +2239,9 @@ function lipPlan(S,R){const cur=R.lipTx;const P={cur,opts:[],rec:null,msgs:[],no
   if(!c2.bemp)tail.push(mk('Combinación oral + ácido bempedoico',{...c2,bemp:true},3));
   if(!c2.inj){['incl','ali150','evo'].forEach(k=>tail.push(mk('Combinación oral + '+INJN[k],{...c2,inj:k},4)));
     if(!c2.bemp)tail.push(mk('Combinación oral + ácido bempedoico + evolocumab',{...c2,bemp:true,inj:'evo'},5));}
-  else if(c2.inj!=='evo'&&c2.inj!=='ali150')tail.push(mk('Cambiar a anticuerpo anti-PCSK9 (evolocumab)',{...c2,inj:'evo'},4));
+  else{if(c2.inj==='ali75')tail.push(mk('Subir alirocumab a 150 mg/2 semanas',{...c2,inj:'ali150'},4));
+    if(c2.inj!=='evo')tail.push(mk(c2.inj==='incl'?'Cambiar inclisirán por anticuerpo anti-PCSK9 (evolocumab)':'Cambiar a evolocumab 140 mg',{...c2,inj:'evo'},4));
+    if(!c2.bemp)tail.push(mk('Combinación oral + ácido bempedoico + evolocumab',{...c2,bemp:true,inj:'evo'},5));}
   P.opts.push(...tail);
   P.rec=P.opts.find(o=>o.ok)||null;P.max=P.opts.length?P.opts.reduce((a,b)=>b.red>a.red?b:a):null;
   return P;}
@@ -2253,6 +2263,11 @@ const LIPREF=[
  ['Bhatt DL, Steg PG, Miller M, et al. Cardiovascular risk reduction with icosapent ethyl for hypertriglyceridemia (REDUCE-IT). N Engl J Med. 2019;380:11-22.','10.1056/NEJMoa1812792'],
  ['Stroes ES, Thompson PD, Corsini A, et al. Statin-associated muscle symptoms: impact on statin therapy. European Atherosclerosis Society Consensus Panel Statement. Eur Heart J. 2015;36:1012-22.','10.1093/eurheartj/ehv043'],
  ['Wanner C, Tonelli M; KDIGO Lipid Guideline Work Group. KDIGO Clinical Practice Guideline for Lipid Management in CKD: summary of recommendation statements and clinical approach to the patient. Kidney Int. 2014;85:1303-9.','10.1038/ki.2014.31'],
+ ["O'Donoghue ML, Fazio S, Giugliano RP, et al. Lipoprotein(a), PCSK9 inhibition, and cardiovascular risk: insights from the FOURIER trial. Circulation. 2019;139:1483-92.",'10.1161/CIRCULATIONAHA.118.037184'],
+ ['Bittner VA, Szarek M, Aylward PE, et al. Effect of alirocumab on lipoprotein(a) and cardiovascular risk after acute coronary syndrome. J Am Coll Cardiol. 2020;75:133-44.','10.1016/j.jacc.2019.10.057'],
+ ['Schwartz GG, Szarek M, Bittner VA, et al. Relation of lipoprotein(a) levels to incident type 2 diabetes and modification by alirocumab treatment. Diabetes Care. 2021;44:1219-27.','10.2337/dc20-2842'],
+ ['Xie S, Galimberti F, Olmastroni E, et al. Effect of lipid-lowering therapies on lipoprotein(a) levels: a comprehensive meta-analysis of randomized controlled trials. Atherosclerosis. 2025;408:120420.','10.1016/j.atherosclerosis.2025.120420'],
+ ['Tsimikas S, Gordts PLSM, Nora C, Yeang C, Witztum JL. Statin therapy increases lipoprotein(a) levels. Eur Heart J. 2020;41:2275-84.','10.1093/eurheartj/ehz310'],
  ['Kowa Pharmaceuticals. LIVALO (pitavastatina). Ficha técnica (FDA), apartado 14: ensayos frente a atorvastatina y simvastatina.','','https://www.accessdata.fda.gov/drugsatfda_docs/label/2019/022363s015lbl.pdf']];
 const lipRefHTML=()=>`<details class="expl"><summary>Bibliografía de esta sección</summary><ol class="reasons">${LIPREF.map(r=>`<li>${r[0]} <a href="${r[2]||'https://doi.org/'+r[1]}" target="_blank" rel="noopener">${r[1]?'doi:'+r[1]:'enlace'}</a></li>`).join('')}</ol></details>`;
 function renderLipTx(S,R){const P=R.lipPlan,cur=R.lipTx,O=lipObj(R);let h='';
@@ -2266,7 +2281,7 @@ function renderLipTx(S,R){const P=R.lipPlan,cur=R.lipTx,O=lipObj(R);let h='';
    ['c-no-HDL',ok(R.nonhdl)?f(R.nonhdl)+' mg/dL':'—','<'+O.nh+' mg/dL',st(R.nonhdl,O.nh)],
    ['Apo B',ok(apob)?f(apob)+' mg/dL':'—','<'+O.apob+' mg/dL'+O.apobN,st(apob,O.apob)],
    ['Triglicéridos',ok(tg)?f(tg)+' mg/dL':'—','<150 mg/dL (deseable)',st(tg,150)],
-   ['Lp(a)',ok(R.lpaMg)?f(R.lpaMg)+' mg/dL':'—','<50 mg/dL',ok(R.lpaMg)?chip(R.lpaMg<50?'c0':'c1',R.lpaMg<50?'No elevada':'Elevada'):chip('cn','—')],
+   ['Lp(a)'+(P.lpaCurRed?` (con ${INJN[cur.inj]}, ≈ −${P.lpaCurRed} %)`:''),ok(R.lpaMg)?f(R.lpaMg)+' mg/dL':'—','<50 mg/dL',ok(R.lpaMg)?chip(R.lpaMg<50?'c0':'c1',R.lpaMg<50?'No elevada':'Elevada'):chip('cn','—')],
    ['cLDL basal estimado sin tratamiento',ok(R.ldlBase)?f(R.ldlBase)+' mg/dL':'—','',cur.none?'':'calculado con la potencia de la pauta actual']];
   const tbl=`<div class="scroll"><table><thead><tr><th>Parámetro</th><th>Valor actual</th><th>Objetivo</th><th>Situación</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${typeof r[3]==='string'&&!/^<span/.test(r[3])?`<span class="note">${r[3]}</span>`:r[3]}</td></tr>`).join('')}</tbody></table></div>`;
   // Recomendaciones
@@ -2274,7 +2289,7 @@ function renderLipTx(S,R){const P=R.lipPlan,cur=R.lipTx,O=lipObj(R);let h='';
   if(!ok(R.ldl)){rec.push('Falta el cLDL (o colesterol total, cHDL y TG para calcularlo) en Datos clínicos.');}
   else if(P.atGoal){rec.push(`cLDL en objetivo con la pauta actual: mantenerla, reforzar adherencia y cambios del estilo de vida, y control lipídico cada 6-12 meses.`);}
   else{rec.push(`cLDL fuera de objetivo: hace falta un descenso adicional del ${f(P.addNeed*100)} % desde el valor actual (de ${f(R.ldl)} a ≤${f(R.goal)} mg/dL).`);
-    if(P.rec)rec.push(`Pauta mínima que alcanza la meta: <strong>${P.rec.txt}</strong> (descenso total ≈${P.rec.red} % desde el basal; cLDL esperado ≈${f(P.rec.e)} mg/dL).`);
+    if(P.rec)rec.push(`Pauta mínima que alcanza la meta: <strong>${P.rec.txt}</strong> (descenso total ≈${P.rec.red} % desde el basal; cLDL esperado ≈${f(P.rec.e)} mg/dL${P.rec.lpaRed>P.lpaCurRed?`; Lp(a) ≈ −${P.rec.lpaRed} %${ok(P.rec.lpaE)?`, esperada ≈${f(P.rec.lpaE)} mg/dL`:''}`:'; sin efecto sobre la Lp(a)'}).`);
     else if(P.max)rec.push(`Ninguna combinación estimada alcanza la meta. Usar la máxima tolerada (${P.max.txt}, cLDL esperado ≈${f(P.max.e)} mg/dL), descartar hipercolesterolemia familiar y valorar derivación a una Unidad de Lípidos.`);
     if(R.cat>=2&&!cur.eze&&P.addNeed>0.25&&!intol&&!hd)rec.push('En riesgo muy alto o extremo con un descenso necesario >25 % es razonable iniciar la combinación de estatina de alta intensidad y ezetimiba a la vez, sin esperar a comprobar la estatina sola (SEA 2026; ESC/EAS 2019-2025).');
     if(cur.st&&cur.st.p<50&&!intol&&!hd)rec.push('Duplicar la dosis de una estatina solo añade ≈6 % de descenso de cLDL; añadir ezetimiba añade ≈25 % (≈20-25 % adicional), por lo que suele ser más eficaz combinar que subir dosis.');
@@ -2284,7 +2299,7 @@ function renderLipTx(S,R){const P=R.lipPlan,cur=R.lipTx,O=lipObj(R);let h='';
   if(ok(tg)){if(tg>=500)rec.push(`Triglicéridos ≥500 mg/dL: prioridad prevenir la pancreatitis; dieta muy baja en grasa y alcohol cero, tratar causas secundarias y añadir fenofibrato${cur.fib?' (ya en tratamiento)':''}; los ácidos grasos omega-3 a 2-4 g/día son una alternativa.`);
     else if(tg>=150&&R.cat>=1&&ok(R.ldl)&&R.ldl>40&&R.ldl<=100&&cur.st)rec.push('Triglicéridos 150-499 mg/dL con estatina y cLDL 40-100 mg/dL: en prevención secundaria o diabetes con otro factor de riesgo, icosapento de etilo 2 g/12 h reduce eventos (REDUCE-IT, clase IIa ESC 2025).');
     else if(tg>=200&&S.dm)rec.push('Triglicéridos ≥200 mg/dL con diabetes: valorar fenofibrato asociado a la estatina si persiste la hipertrigliceridemia (evitar gemfibrozilo con estatinas).');}
-  if(R.lpaMg>=50)rec.push(`Lp(a) ${f(R.lpaMg)} mg/dL: es un modificador del riesgo; justifica un descenso de cLDL más intenso. Los anti-PCSK9 bajan la Lp(a) ≈20-30 %; las estatinas no la reducen.`);
+  if(R.lpaMg>=50)rec.push(`Lp(a) ${f(R.lpaMg)} mg/dL: es un modificador del riesgo y justifica un descenso de cLDL más intenso. Solo los fármacos que actúan sobre PCSK9 la reducen (mediana: evolocumab −27 %, alirocumab −23 %, inclisirán −22 %); estatinas, ezetimiba, ácido bempedoico, fibratos y omega-3 no la modifican. El descenso absoluto es mayor cuanto más alta es la Lp(a) basal.`);
   // Consideraciones de seguridad y nefrológicas
   const nt=[];
   if(hd)nt.push('Diálisis: KDIGO no recomienda iniciar estatinas ni estatina/ezetimiba en diálisis (beneficio no demostrado); si ya las tomaba al iniciarla, mantenerlas.');
@@ -2295,10 +2310,10 @@ function renderLipTx(S,R){const P=R.lipPlan,cur=R.lipTx,O=lipObj(R);let h='';
   if(cur.st&&cur.st.n==='Simvastatina'&&cur.st.d>=80)nt.push('Simvastatina 80 mg no se recomienda por riesgo de miopatía; cambiar a atorvastatina o rosuvastatina.');
   cur.warn.forEach(w=>nt.push(w));
   // Opciones
-  const optT=P.opts.length?`<div class="scroll"><table><thead><tr><th>Escalón</th><th>Pauta resultante</th><th style="text-align:right">Descenso desde el basal</th><th style="text-align:right">cLDL esperado</th><th>¿Meta?</th></tr></thead><tbody>
-    <tr class="cur"><td>Actual</td><td>${cur.lab}</td><td class="n">${cur.red} %</td><td class="n">${f(R.ldl)}</td><td>${chip(P.atGoal?'c0':'c1',P.atGoal?'Sí':'No')}</td></tr>
-    ${P.opts.map(o=>`<tr class="${o===P.rec?'hit':''}"><td>${o.lab}${o===P.rec?' · <strong>propuesta</strong>':''}</td><td>${o.txt}</td><td class="n">${o.red} %</td><td class="n">${f(o.e)}</td><td>${chip(o.ok?'c0':'c1',o.ok?'Sí':'No')}</td></tr>`).join('')}</tbody></table></div>
-    <div class="note">cLDL esperado = cLDL basal estimado × (1 − descenso de la pauta). Los descensos de cada fármaco se combinan de forma multiplicativa sobre el cLDL residual (Masana 2016). Es una estimación media: la respuesta individual varía ±15-20 % y depende de la adherencia.</div>`:'';
+  const optT=P.opts.length?`<div class="scroll"><table><thead><tr><th>Escalón</th><th>Pauta resultante</th><th style="text-align:right">Descenso desde el basal</th><th style="text-align:right">cLDL esperado</th><th>¿Meta?</th><th style="text-align:right">Descenso de Lp(a)</th>${ok(R.lpaMg)?'<th style="text-align:right">Lp(a) esperada</th>':''}</tr></thead><tbody>
+    <tr class="cur"><td>Actual</td><td>${cur.lab}</td><td class="n">${cur.red} %</td><td class="n">${f(R.ldl)}</td><td>${chip(P.atGoal?'c0':'c1',P.atGoal?'Sí':'No')}</td><td class="n">${P.lpaCurRed?'−'+P.lpaCurRed+' %':'0 %'}</td>${ok(R.lpaMg)?`<td class="n">${f(R.lpaMg)}</td>`:''}</tr>
+    ${P.opts.map(o=>`<tr class="${o===P.rec?'hit':''}"><td>${o.lab}${o===P.rec?' · <strong>propuesta</strong>':''}</td><td>${o.txt}</td><td class="n">${o.red} %</td><td class="n">${f(o.e)}</td><td>${chip(o.ok?'c0':'c1',o.ok?'Sí':'No')}</td><td class="n">${o.lpaRed?'−'+o.lpaRed+' %':'0 %'}</td>${ok(R.lpaMg)?`<td class="n">${ok(o.lpaE)?f(o.lpaE):'—'}</td>`:''}</tr>`).join('')}</tbody></table></div>
+    <div class="note">cLDL esperado = cLDL basal estimado × (1 − descenso de la pauta). Los descensos de cada fármaco se combinan de forma multiplicativa sobre el cLDL residual (Masana 2016). Es una estimación media: la respuesta individual varía ±15-20 % y depende de la adherencia. Lp(a): descenso mediano del fármaco anti-PCSK9 de la pauta (los demás fármacos no la modifican), aplicado a la Lp(a) actual; la respuesta es muy variable y en valores absolutos es mayor cuanto más alta es la basal.</div>`:'';
   h+=card('Tratamiento hipolipemiante: situación y recomendaciones','SEA 2026 · ESC/EAS',tbl+
     `<h3 class="sub">Recomendaciones</h3><ul class="reasons">${rec.map(x=>`<li>${x}</li>`).join('')}</ul>`+
     (P.opts.length&&!P.atGoal?`<h3 class="sub">Escalones de tratamiento desde la pauta actual</h3>`+optT:'')+
@@ -2313,18 +2328,18 @@ function renderLipTx(S,R){const P=R.lipPlan,cur=R.lipTx,O=lipObj(R);let h='';
     sr+=`<tr class="${isCn?'cur':isRn?'hit':''}"><td>${n}</td>${ds.map(d=>{const a=cur.st&&cur.st.n===n&&cur.st.d===d,r=P.rec&&P.rec.c.st&&P.rec.c.st.n===n&&P.rec.c.st.d===d&&!a;
       return `<td>${d} mg: ${chip(IC[STATI[n][d].split(' ')[0]]||'cn',(n==='Pitavastatina'&&d===1?'≈':'')+STATP[n][d]+' %')}${a?' <strong>actual</strong>':r?' <strong>propuesta</strong>':''}</td>`;}).join('')}${'<td></td>'.repeat(4-ds.length)}</tr>`;});
   const stT=`<div class="scroll"><table><thead><tr><th>Estatina</th><th colspan="4">Dosis diaria y descenso medio de cLDL</th></tr></thead><tbody>${sr}</tbody></table></div>
-    <div class="note">Color por intensidad (ACC/AHA 2018): ${chip('c0','alta ≥50 %')} ${chip('cw','moderada 30-49 %')} ${chip('cn','baja <30 %')}. Atorvastatina 40 mg (49 %) y rosuvastatina 20 mg (48 %) se clasifican como alta intensidad. Todas las estatinas bajan los TG un 10-30 % según la dosis y no reducen la Lp(a). Simvastatina 80 mg no se recomienda por riesgo de miopatía.</div>`;
+    <div class="note">Color por intensidad (ACC/AHA 2018): ${chip('c0','alta ≥50 %')} ${chip('cw','moderada 30-49 %')} ${chip('cn','baja <30 %')}. Atorvastatina 40 mg (49 %) y rosuvastatina 20 mg (48 %) se clasifican como alta intensidad. Todas las estatinas bajan los TG un 10-30 % según la dosis. <strong>Lp(a): las estatinas no la reducen</strong> (0 % en el metanálisis de 147 ensayos de Xie 2025; en el de Tsimikas 2020 la elevaron un 8-20 %). Simvastatina 80 mg no se recomienda por riesgo de miopatía.</div>`;
   let pr='';
-  const ns=[['eze','eze','Inhibe la absorción intestinal de colesterol. TG −5 a −10 %. IMPROVE-IT: menos eventos.'],['bemp','bemp','Inhibe la ACL hepática (profármaco sin acción muscular). TG neutro. CLEAR Outcomes: menos eventos en intolerantes.'],
-    ['incl','inj','ARNsi anti-PCSK9 subcutáneo: día 0, mes 3 y cada 6 meses. Lp(a) ≈ −15-25 %.'],['ali75','inj','Anticuerpo anti-PCSK9 subcutáneo. Lp(a) ≈ −20-25 %.'],['ali150','inj','Anticuerpo anti-PCSK9 subcutáneo. ODYSSEY OUTCOMES: menos eventos. Lp(a) ≈ −25 %.'],['evo','inj','Anticuerpo anti-PCSK9 subcutáneo. FOURIER: menos eventos. Lp(a) ≈ −25-30 %.']];
-  ns.forEach(([k,f2,tx])=>{const isC=f2==='inj'?cur.inj===k:cur[f2],isR=!isC&&P.rec&&(f2==='inj'?P.rec.c.inj===k:P.rec.c[f2]);
-    pr+=`<tr class="${cls(isC,isR)}"><td>${NSP[k][0]}${tag(isC,isR)}</td><td>${f2==='inj'?'inyectable':'oral'}</td><td class="n">${NSP[k][1]} %</td><td class="n">${NSP[k][2]} %</td><td>${tx}</td></tr>`;});
-  pr+=`<tr class="${cur.bemp&&cur.eze&&!cur.st?'cur':''}"><td>Ácido bempedoico/ezetimiba 180/10 mg</td><td>oral</td><td class="n">≈38-42 %</td><td class="n">≈38 %</td><td>Combinación fija en un comprimido.</td></tr>`;
-  pr+=`<tr class="${cur.fib?'cur':''}"><td>Fenofibrato 145-250 mg</td><td>oral</td><td class="n" style="font-family:inherit">variable (0 a −20 %)</td><td>—</td><td>TG −30 a −50 %, cHDL +10-20 %. Indicado sobre todo para TG altos. Evitar gemfibrozilo con estatinas. Ajustar o evitar con FGe bajo.</td></tr>`;
-  pr+=`<tr class="${cur.icos?'cur':''}"><td>Icosapento de etilo 2 g/12 h</td><td>oral</td><td class="n">≈0 %</td><td class="n">≈0 %</td><td>TG ≈ −20 %. REDUCE-IT: −25 % de eventos con TG 135-499 mg/dL y estatina.</td></tr>`;
-  pr+=`<tr class="${cur.ome?'cur':''}"><td>Ácidos grasos omega-3 2-4 g/día</td><td>oral</td><td class="n" style="font-family:inherit">≈0 % (puede subir con TG muy altos)</td><td>—</td><td>TG −20 a −30 %. Sin beneficio demostrado en eventos con las mezclas EPA+DHA.</td></tr>`;
-  h+=card('Potencia hipolipemiante de los tratamientos','Law 2003 · SEA tabla 11',`<h3 class="sub">Estatinas</h3>`+stT+`<h3 class="sub">Otros hipolipemiantes</h3><div class="scroll"><table><thead><tr><th>Fármaco y dosis</th><th>Vía</th><th style="text-align:right">Descenso de cLDL en monoterapia</th><th style="text-align:right">Descenso añadido a estatina</th><th>Otros efectos y evidencia</th></tr></thead><tbody>${pr}</tbody></table></div>
-    <div class="note">Estatinas: descenso medio de cLDL frente a placebo en el metanálisis de Law (164 ensayos); pitavastatina según su ficha técnica (1 mg, estimación). Fármacos no estatínicos: tabla 11 de los Estándares SEA 2026; el descenso añadido se aplica sobre el cLDL que queda con la estatina. Filas resaltadas: pauta actual (azul) y lo que añade la propuesta (verde).</div>`+lipRefHTML());
+  const ns=[['eze','eze','0 %','Inhibe la absorción intestinal de colesterol. TG −5 a −10 %. IMPROVE-IT: menos eventos.'],['bemp','bemp','0 %','Inhibe la ACL hepática (profármaco sin acción muscular). TG neutro. CLEAR Outcomes: menos eventos en intolerantes.'],
+    ['incl','inj','−22 %','ARNsi anti-PCSK9 subcutáneo: día 0, mes 3 y cada 6 meses.'],['ali75','inj','−23 %','Anticuerpo anti-PCSK9 subcutáneo.'],['ali150','inj','−23 %','Anticuerpo anti-PCSK9 subcutáneo. ODYSSEY OUTCOMES: menos eventos y menor mortalidad.'],['evo','inj','−27 %','Anticuerpo anti-PCSK9 subcutáneo. FOURIER: menos eventos.']];
+  ns.forEach(([k,f2,lp,tx])=>{const isC=f2==='inj'?cur.inj===k:cur[f2],isR=!isC&&P.rec&&(f2==='inj'?P.rec.c.inj===k:P.rec.c[f2]);
+    pr+=`<tr class="${cls(isC,isR)}"><td>${NSP[k][0]}${tag(isC,isR)}</td><td>${f2==='inj'?'inyectable':'oral'}</td><td class="n">${NSP[k][1]} %</td><td class="n">${NSP[k][2]} %</td><td class="n">${lp}</td><td>${tx}</td></tr>`;});
+  pr+=`<tr class="${cur.bemp&&cur.eze&&!cur.st?'cur':''}"><td>Ácido bempedoico/ezetimiba 180/10 mg</td><td>oral</td><td class="n">≈38-42 %</td><td class="n">≈38 %</td><td class="n">0 %</td><td>Combinación fija en un comprimido.</td></tr>`;
+  pr+=`<tr class="${cur.fib?'cur':''}"><td>Fenofibrato 145-250 mg</td><td>oral</td><td class="n" style="font-family:inherit">variable (0 a −20 %)</td><td>—</td><td class="n">0 %</td><td>TG −30 a −50 %, cHDL +10-20 %. Indicado sobre todo para TG altos. Evitar gemfibrozilo con estatinas. Ajustar o evitar con FGe bajo.</td></tr>`;
+  pr+=`<tr class="${cur.icos?'cur':''}"><td>Icosapento de etilo 2 g/12 h</td><td>oral</td><td class="n">≈0 %</td><td class="n">≈0 %</td><td class="n">0 %</td><td>TG ≈ −20 %. REDUCE-IT: −25 % de eventos con TG 135-499 mg/dL y estatina.</td></tr>`;
+  pr+=`<tr class="${cur.ome?'cur':''}"><td>Ácidos grasos omega-3 2-4 g/día</td><td>oral</td><td class="n" style="font-family:inherit">≈0 % (puede subir con TG muy altos)</td><td>—</td><td class="n">0 %</td><td>TG −20 a −30 %. Sin beneficio demostrado en eventos con las mezclas EPA+DHA.</td></tr>`;
+  h+=card('Potencia hipolipemiante de los tratamientos','Law 2003 · SEA tabla 11',`<h3 class="sub">Estatinas</h3>`+stT+`<h3 class="sub">Otros hipolipemiantes</h3><div class="scroll"><table><thead><tr><th>Fármaco y dosis</th><th>Vía</th><th style="text-align:right">Descenso de cLDL en monoterapia</th><th style="text-align:right">Descenso añadido a estatina</th><th style="text-align:right">Descenso de Lp(a)</th><th>Otros efectos y evidencia</th></tr></thead><tbody>${pr}</tbody></table></div>
+    <div class="note">Estatinas: descenso medio de cLDL frente a placebo en el metanálisis de Law (164 ensayos); pitavastatina según su ficha técnica (1 mg, estimación). Fármacos no estatínicos: tabla 11 de los Estándares SEA 2026; el descenso añadido se aplica sobre el cLDL que queda con la estatina. Lp(a): mediana de descenso en FOURIER (evolocumab), ODYSSEY OUTCOMES (alirocumab) y el metanálisis de Xie 2025 (inclisirán; resto de fármacos sin efecto). Filas resaltadas: pauta actual (azul) y lo que añade la propuesta (verde).</div>`+lipRefHTML());
   return h;}
 
 function renderLip(S,R){
@@ -2759,7 +2774,7 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
       if(L.length)P.push('Índices aterogénicos: '+L.map(x=>sh(x)+' '+x.v).join('; ')+'. '+(hi.length===L.length?(L.length>1?'Todos por encima del punto de corte':'Por encima del punto de corte'):hi.length?'Elevados: '+bJoin(hi.map(sh)):'Todos dentro de valores normales')+(hi.length&&da?'; perfil compatible con dislipemia aterogénica (partículas LDL pequeñas y densas)':'')+'.');}
     if(ok(R.ldl)&&ok(R.goal)){const LP=R.lipPlan,cu=R.lipTx;let t=`Tratamiento hipolipemiante actual: ${cu.none?'ninguno':bLc(cu.lab)+' (descenso estimado '+cu.red+' %)'}. `;
       if(LP&&LP.atGoal)t+=`cLDL en objetivo (meta ${f(R.goal)} mg/dL): mantener la pauta.`;
-      else if(LP){t+=`cLDL fuera de objetivo (meta ${f(R.goal)} mg/dL): hace falta un descenso adicional del ${f(LP.addNeed*100)} %`;t+=LP.rec?`; la pauta mínima que alcanza la meta es ${bLc(LP.rec.txt)} (cLDL esperado ≈${f(LP.rec.e)} mg/dL).`:LP.max?`; ninguna combinación estimada la alcanza: máxima tolerada (${bLc(LP.max.txt)}) y valorar Unidad de Lípidos.`:'.';}
+      else if(LP){t+=`cLDL fuera de objetivo (meta ${f(R.goal)} mg/dL): hace falta un descenso adicional del ${f(LP.addNeed*100)} %`;t+=LP.rec?`; la pauta mínima que alcanza la meta es ${bLc(LP.rec.txt)} (cLDL esperado ≈${f(LP.rec.e)} mg/dL${LP.rec.lpaRed>LP.lpaCurRed&&ok(LP.rec.lpaE)?`; Lp(a) esperada ≈${f(LP.rec.lpaE)} mg/dL por el efecto del fármaco anti-PCSK9, ≈ −${LP.rec.lpaRed} %`:''}).`:LP.max?`; ninguna combinación estimada la alcanza: máxima tolerada (${bLc(LP.max.txt)}) y valorar Unidad de Lípidos.`:'.';}
       P.push(t);}
     if(R.ldlSrc==='Friedewald'&&S.tg>=175)P.push('Con estos TG, Friedewald puede infraestimar el cLDL; preferible cLDL directo.');
     break;}
