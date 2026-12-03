@@ -262,6 +262,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
       <section class="card box"><h2>Metabolismo glucídico <span class="ref">Tabla 16</span></h2><p class="note" id="dmNote"></p><div class="grid" id="d_glu"></div></section>
       <section class="card box"><h2>Función renal</h2><div class="grid" id="d_ren"></div><h3>Bioquímica adicional (KFRE de 8 variables; la albúmina también para el NFS)</h3><div class="grid" id="d_kfre"></div></section>
       <section class="card box"><h2>Perfil hepático y hemograma <span class="ref">FIB-4 · NFS · FLI</span></h2><div class="grid" id="d_hep"></div></section>
+      <section class="card box"><h2>Inflamación <span class="ref">PCR, hemograma y reactantes</span></h2><div class="grid" id="d_infl"></div><p class="note">Recuentos absolutos (no porcentajes). Las plaquetas se introducen en Perfil hepático y hemograma.</p></section>
       <section class="card box"><h2>Iones y otros parámetros en sangre <span class="ref">para los cálculos en orina</span></h2><div class="grid" id="d_ion"></div></section>
     </div>
     <div class="col">
@@ -303,6 +304,15 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
       <section class="card box"><h2>Indicación de iPCSK9 según la SEA <span class="ref">Tabla 13</span></h2><div data-scl="pcsk"></div><div class="grid" id="f_pcsk"></div></section>
     </div>
     <div class="col" id="r_lip"></div>
+  </div>
+
+  <!-- Inflamación -->
+  <div class="panel" data-tab="infl" hidden>
+    <div class="col">
+      <section class="card box"><h2>Datos usados</h2><div id="inflIn"></div><p class="note">Los marcadores analíticos se introducen en <a href="#datos">Datos clínicos</a> o llegan desde <a href="#lab">Importar analítica</a>. Las enfermedades inflamatorias registradas en Antecedentes se recogen solas.</p></section>
+      <section class="card box"><h2>Otras enfermedades inflamatorias</h2><div class="checks" id="f_infl_cb"></div></section>
+    </div>
+    <div class="col" id="r_infl"></div>
   </div>
 
   <!-- 4 PA, glucemia, peso -->
@@ -577,6 +587,9 @@ function fld(f){
 const SCL={
  auditc:['Detectar el consumo de riesgo de alcohol con las tres primeras preguntas del AUDIT.','Cribado en todo adulto que consume alcohol, en la primera visita y periódicamente.','Puntuación 0-12. Positivo para consumo de riesgo con ≥5 en varones y ≥4 en mujeres: hacer el AUDIT completo e intervención breve.'],
  dlcn:['Estimar la probabilidad clínica de hipercolesterolemia familiar heterocigota.','cLDL basal ≥190 mg/dL, enfermedad coronaria prematura personal o familiar, o xantomas.','>8 puntos: HF definida; 6-8: probable; 3-5: posible; <3: improbable. Con ≥6, estudio genético y cribado en cascada de familiares.'],
+ pcrinf:['Medir la inflamación sistémica de bajo grado con la PCR ultrasensible y situar al paciente en su riesgo vascular.','En prevención primaria y secundaria, junto al perfil lipídico, sin infección ni proceso agudo en las 2-3 semanas previas.','<1 mg/L riesgo bajo; 1-3 intermedio; >3 alto; ≥2 mg/L con estatina = riesgo inflamatorio residual; >10 mg/L sugiere proceso agudo y obliga a repetir.'],
+ rir:['Separar el riesgo residual que se debe al colesterol del que se debe a la inflamación.','Pacientes con categoría de riesgo, meta de cLDL y PCR-us conocidas, sobre todo si ya reciben estatina.','Cuatro cuadrantes según cLDL en meta o no y PCR-us <2 o ≥2 mg/L; orienta si priorizar más descenso de cLDL, medidas antiinflamatorias o ambas.'],
+ nlr:['Estimar la inflamación sistémica a partir del hemograma (cocientes entre neutrófilos, linfocitos, monocitos y plaquetas).','Cuando hay hemograma con fórmula en recuentos absolutos y no hay infección, corticoides ni hemopatía.','La NLR >3 se asocia a más eventos vasculares; los demás índices tienen cortes orientativos, no validados en prevención vascular.'],
  liptx:['Comparar el tratamiento hipolipemiante actual con el objetivo de cLDL según el riesgo y proponer la pauta mínima que lo alcanza.','Cualquier paciente con categoría de riesgo y cLDL conocidos, tome o no hipolipemiantes; la pauta se lee de la lista de Tratamiento actual (fármaco y dosis).','La potencia de cada fármaco se combina de forma multiplicativa sobre el cLDL residual; el cLDL esperado es una media poblacional (variabilidad ±15-20 %). Escalones: optimizar la estatina, añadir ezetimiba, después ácido bempedoico o anti-PCSK9/inclisirán.'],
  pcsk:['Comprobar si el cLDL supera el umbral de la SEA para indicar un iPCSK9 según la situación clínica (tabla 13).','Paciente con tratamiento hipolipemiante a la dosis máxima tolerada (o intolerancia a estatinas) que no alcanza su objetivo.','Indicado si el cLDL supera el umbral de su situación. La financiación tiene criterios propios (BIFIMED: cLDL >100 mg/dL en los grupos financiados).'],
  fag:['Medir el grado de dependencia física de la nicotina.','Todo fumador activo, al plantear el abandono y elegir el tratamiento.','0-10 puntos: 0-3 dependencia baja, 4-6 moderada, ≥7 alta. El índice HSI (cigarrillos/día y primer cigarrillo) va de 0 a 6: 0-2 baja, 3-4 moderada, 5-6 alta. Mayor dependencia, más necesidad de tratamiento farmacológico.'],
@@ -628,7 +641,7 @@ const SCL={
 const sclHTML=k=>{const x=SCL[k];return x?`<div class="scl"><p><strong>Objetivo:</strong> ${x[0]}</p><p><strong>Cuándo usarla:</strong> ${x[1]}</p><p><strong>Interpretación:</strong> ${x[2]}</p></div>`:'';};
 const sclD=k=>SCL[k]?`<details class="expl scld"><summary>Objetivo, cuándo usarla e interpretación</summary>${sclHTML(k)}</details>`:'';
 document.querySelectorAll('[data-scl]').forEach(el=>{el.outerHTML=sclD(el.dataset.scl);});
-const CARDSCL={'Tratamiento hipolipemiante: situación y recomendaciones':'liptx','Riesgo a 10 años de eventos CV fatales y no fatales':'score2','Edad vascular':'vage','Riesgo de fallo renal (KFRE)':'kfre','Distribución y composición corporal':'comp','Índices de esteatosis':'steat','Riesgo de fibrosis':'fib','Índice de masa corporal':'imc','Filtrado glomerular estimado':'fge','Pronóstico KDIGO y riesgo vascular':'kdigo','Calcio score coronario':'csc','Presión arterial':'pa','Síndrome metabólico':'sm','Índice tobillo/brazo':'itb','Enfermedad arterial periférica':'eap','Enfermedad carotídea':'carot','Aorta abdominal y torácica':'aorta','ABCD²':'abcd2','RoPE':'rope','Intervalos y QTc':'qtc','Hipertrofia y crecimiento de cavidades':'hvi','Ritmo, conducción y eje':'cond','Excreciones fraccionales':'fe','Reabsorción tubular de fosfato':'tmp','Equilibrio ácido-base y osmolalidad urinaria':'uag','Proteinuria y albuminuria':'prot','Orina de 24 horas':'o24'};
+const CARDSCL={'Proteína C reactiva y riesgo vascular':'pcrinf','Riesgo residual: colesterol frente a inflamación':'rir','Índices inflamatorios del hemograma':'nlr','Tratamiento hipolipemiante: situación y recomendaciones':'liptx','Riesgo a 10 años de eventos CV fatales y no fatales':'score2','Edad vascular':'vage','Riesgo de fallo renal (KFRE)':'kfre','Distribución y composición corporal':'comp','Índices de esteatosis':'steat','Riesgo de fibrosis':'fib','Índice de masa corporal':'imc','Filtrado glomerular estimado':'fge','Pronóstico KDIGO y riesgo vascular':'kdigo','Calcio score coronario':'csc','Presión arterial':'pa','Síndrome metabólico':'sm','Índice tobillo/brazo':'itb','Enfermedad arterial periférica':'eap','Enfermedad carotídea':'carot','Aorta abdominal y torácica':'aorta','ABCD²':'abcd2','RoPE':'rope','Intervalos y QTc':'qtc','Hipertrofia y crecimiento de cavidades':'hvi','Ritmo, conducción y eje':'cond','Excreciones fraccionales':'fe','Reabsorción tubular de fosfato':'tmp','Equilibrio ácido-base y osmolalidad urinaria':'uag','Proteinuria y albuminuria':'prot','Orina de 24 horas':'o24'};
 const REG=[];
 function put(id,arr,tab){const el=$(id);el.innerHTML=arr.map(fld).join('');
   const sec=el.closest('section');let title='Paciente';
@@ -780,6 +793,12 @@ put('f_ecg2',[
 ],'ecg');
 put('f_ecg3',[{t:'s',id:'ecg_morf',l:'Morfología del QRS ancho',o:[['','—'],['brd','Bloqueo de rama derecha'],['bri','Bloqueo de rama izquierda'],['inesp','Trastorno inespecífico de la conducción']]}],'ecg');
 put('f_ecg_cb',[{t:'c',id:'ecg_q',l:'Ondas Q patológicas'},{t:'c',id:'ecg_ste',l:'Elevación del ST'},{t:'c',id:'ecg_std',l:'Descenso del ST'},{t:'c',id:'ecg_tneg',l:'Ondas T negativas'},{t:'c',id:'ecg_strain',l:'Patrón de sobrecarga (ST-T en V5-V6)'},{t:'c',id:'ecg_lowv',l:'Bajo voltaje (<5 mm en miembros o <10 mm en precordiales)'},{t:'c',id:'ecg_delta',l:'Onda delta (preexcitación)'},{t:'c',id:'ecg_brug',l:'Patrón de Brugada tipo 1'}],'ecg');
+put('d_infl',[
+  {id:'i_hscrp',l:'PCR ultrasensible',u:'mg/L'},{id:'i_crp',l:'PCR convencional',u:'mg/L'},{id:'i_fib',l:'Fibrinógeno',u:'mg/dL'},
+  {id:'i_vsg',l:'VSG',u:'mm/h'},{id:'i_il6',l:'Interleucina 6',u:'pg/mL'},{id:'i_ferr',l:'Ferritina',u:'ng/mL'},
+  {id:'h_leu',l:'Leucocitos',u:'×10³/µL'},{id:'h_neu',l:'Neutrófilos',u:'×10³/µL'},{id:'h_lin',l:'Linfocitos',u:'×10³/µL'},{id:'h_mono',l:'Monocitos',u:'×10³/µL'}
+],'infl');
+put('f_infl_cb',[{t:'c',id:'i_spa',l:'Espondiloartritis o artritis psoriásica'},{t:'c',id:'i_gota',l:'Gota'},{t:'c',id:'i_otra',l:'Otra enfermedad inflamatoria crónica'}]);
 put('d_ion',[
   {id:'s_na',l:'Sodio',u:'mEq/L'},{id:'s_k',l:'Potasio',u:'mEq/L'},{id:'s_cl',l:'Cloro',u:'mEq/L'},
   {id:'s_urea',l:'Urea',u:'mg/dL'},{id:'s_uric',l:'Ácido úrico',u:'mg/dL'},{id:'s_mg',l:'Magnesio',u:'mg/dL'},{id:'s_osm',l:'Osmolalidad plasmática',u:'mOsm/kg'}
@@ -1093,7 +1112,7 @@ function renderAnt(){const o=antSections();
   const ta=$('antTxt');ta.value=antText(false);ta.rows=ta.value.split('\n').length+4;}
 
 // ===== Pestañas =====
-const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['lab','Importar analítica'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['uri','Cálculos en orina'],['lip','Lípidos'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['vasc','Arteriopatía periférica y aorta'],['cv','Patología cerebrovascular'],['ecg','ECG'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados'],['bib','Bibliografía']];
+const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['lab','Importar analítica'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['uri','Cálculos en orina'],['lip','Lípidos'],['infl','Inflamación y riesgo residual'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['vasc','Arteriopatía periférica y aorta'],['cv','Patología cerebrovascular'],['ecg','ECG'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados'],['bib','Bibliografía']];
 const TGRP={ant:'Paciente',resumen:'Evaluación',presc:'Plan y documentos'};
 $('tabs').innerHTML=TABS.map((t,i)=>(TGRP[t[0]]?`<div class="grp">${TGRP[t[0]]}</div>`:'')+`<button type="button" role="tab" id="t-${t[0]}" aria-selected="false" data-t="${t[0]}"><span class="n">${i+1}</span><span>${t[1]}</span></button>`).join('');
 function showTab(name){if(!TABS.some(t=>t[0]===name))name='ant';
@@ -1255,7 +1274,7 @@ function compute(){
     const t=[100,70,55,40][cat];R.ldlT=t;R.nhT=t+30;
     if(ok(R.ldlBase)){R.goal=cat>=1?Math.min(t,R.ldlBase*0.5):t;R.need=Math.max(0,1-R.goal/R.ldlBase);}
   }
-  R.lipPlan=lipPlan(S,R);
+  R.lipPlan=lipPlan(S,R);R.infl=inflCalc(S,R);
   return {S,R};
 }
 
@@ -1274,7 +1293,7 @@ function render(){
     `<div class="sum"><div class="k">KFRE 5 años</div><div class="v">${R.k4?pct((R.k8||R.k4).y5):'—'}</div><div class="s">${R.k4?(R.k8?'8 variables':'4 variables')+' · 2 años '+pct((R.k8||R.k4).y2):'Requiere FGe y CAC'}</div></div>`+(R.k4?(()=>{const kk=R.k8||R.k4,KK=kdigoKfre(kk,R.egfr,R.acr);const sm=KK.summary.charAt(0).toUpperCase()+KK.summary.slice(1);
       return `<div class="sum wide"><div class="widehead"><div class="k">Interpretación KFRE para atención primaria · KDIGO 2024</div><button type="button" data-copy="sumKfre">Copiar</button></div><div class="v">${sm}</div><div class="s" id="sumKfre">${kfrePCshort(S,R,kk,KK)}</div></div>`;})():'')
   ].join('');
-  renderGlobal(S,R);renderRenal(S,R);renderUri(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderOb(S,R);renderAos(S,R);renderHig(S,R);renderVasc(S,R);renderCv(S,R);renderEcg(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
+  renderGlobal(S,R);renderRenal(S,R);renderUri(S,R);renderLip(S,R);renderInfl(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderOb(S,R);renderAos(S,R);renderHig(S,R);renderVasc(S,R);renderCv(S,R);renderEcg(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
 }
 const EQN={ckd21:'CKD-EPI 2021',ckd09:'CKD-EPI 2009',ekfc:'EKFC',crcys:'CKD-EPI cr-cis 2021',cys:'CKD-EPI cis 2012'};
 
@@ -1494,6 +1513,22 @@ const BIB=[
   ['Xie S, Galimberti F, Olmastroni E, et al. Effect of lipid-lowering therapies on lipoprotein(a) levels: a comprehensive meta-analysis of randomized controlled trials. Atherosclerosis. 2025;408:120420.','Metanálisis de 147 ensayos: anti-PCSK9 −29 % e inclisirán −22 % de Lp(a); estatinas, ezetimiba, ácido bempedoico, omega-3 y fibratos sin efecto.','10.1016/j.atherosclerosis.2025.120420'],
   ['Tsimikas S, Gordts PLSM, Nora C, Yeang C, Witztum JL. Statin therapy increases lipoprotein(a) levels. Eur Heart J. 2020;41:2275-84.','Metanálisis de datos individuales: las estatinas elevan la Lp(a) (aumento medio del 8,5-19,6 % frente a placebo).','10.1093/eurheartj/ehz310'],
   ['Wanner C, Tonelli M; KDIGO Lipid Guideline Development Work Group. KDIGO Clinical Practice Guideline for Lipid Management in CKD: summary of recommendation statements and clinical approach to the patient. Kidney Int. 2014;85:1303-9.','Estatina o estatina/ezetimiba en ERC no dialítica ≥50 años con dosis probadas en ensayos; no iniciar en diálisis; no persigue objetivos de cLDL.','10.1038/ki.2014.31']]],
+ ['Inflamación y riesgo vascular',[
+  ['Mensah GA, et al. Inflammation and cardiovascular disease: 2025 ACC Scientific Statement. J Am Coll Cardiol. 2025.','Propone medir la PCR ultrasensible de forma sistemática en prevención primaria y secundaria y aplicar medidas antiinflamatorias en la enfermedad aterosclerótica.','10.1016/j.jacc.2025.08.047'],
+  ['Pearson TA, Mensah GA, Alexander RW, et al. Markers of inflammation and cardiovascular disease: application to clinical and public health practice. Circulation. 2003;107:499-511.','Declaración AHA/CDC: categorías de riesgo de la PCR-us (<1, 1-3, >3 mg/L) y repetir si es >10 mg/L.','10.1161/01.cir.0000052939.59093.45'],
+  ['Emerging Risk Factors Collaboration. C-reactive protein concentration and risk of coronary heart disease, stroke, and mortality. Lancet. 2010;375:132-40.','160.309 personas: cada triplicación de la PCR se asocia a un 37 % más de cardiopatía isquémica y un 27 % más de ictus isquémico tras ajustar por factores clásicos.','10.1016/S0140-6736(09)61717-7'],
+  ['Ridker PM, Bhatt DL, Pradhan AD, et al. Inflammation and cholesterol as predictors of cardiovascular events among patients receiving statin therapy. Lancet. 2023;401:1293-301.','En 31.245 pacientes con estatina, el cuartil más alto de PCR-us predijo MACE (HR 1,31), muerte cardiovascular (2,68) y total (2,42) con más fuerza que el cLDL.','10.1016/S0140-6736(23)00215-5'],
+  ['Ridker PM, Danielson E, Fonseca FA, et al. Rosuvastatin to prevent vascular events in men and women with elevated C-reactive protein (JUPITER). N Engl J Med. 2008;359:2195-207.','Rosuvastatina redujo eventos en prevención primaria con cLDL normal y PCR-us ≥2 mg/L, y bajó la PCR-us un 37 %.','10.1056/NEJMoa0807646'],
+  ['Ridker PM, Everett BM, Thuren T, et al. Antiinflammatory therapy with canakinumab for atherosclerotic disease (CANTOS). N Engl J Med. 2017;377:1119-31.','Prueba de concepto: inhibir la IL-1β redujo eventos sin cambiar los lípidos, a costa de más infecciones mortales.','10.1056/NEJMoa1707914'],
+  ['Tardif JC, Kouz S, Waters DD, et al. Efficacy and safety of low-dose colchicine after myocardial infarction (COLCOT). N Engl J Med. 2019;381:2497-505.','Colchicina 0,5 mg/día iniciada en los 30 días tras un infarto: menos eventos (HR 0,77).','10.1056/NEJMoa1912388'],
+  ['Nidorf SM, Fiolet ATL, Mosterd A, et al. Colchicine in patients with chronic coronary disease (LoDoCo2). N Engl J Med. 2020;383:1838-47.','Colchicina 0,5 mg/día en enfermedad coronaria crónica: menos muerte cardiovascular, infarto, ictus isquémico o revascularización (HR 0,69).','10.1056/NEJMoa2021372'],
+  ["Jolly SS, d'Entremont MA, Lee SF, et al. Colchicine in acute myocardial infarction (CLEAR SYNERGY). N Engl J Med. 2025;392:633-42.",'Colchicina iniciada tras angioplastia en el infarto agudo: sin reducción de eventos a 3 años (HR 0,99) y más diarrea.','10.1056/NEJMoa2405922'],
+  ['Kelly P, Lemmens R, Weimar C, et al. Long-term colchicine for the prevention of vascular recurrent events in non-cardioembolic stroke (CONVINCE). Lancet. 2024;404:125-33.','Colchicina tras ictus no cardioembólico o AIT de alto riesgo: sin diferencia significativa en el objetivo principal (HR 0,84; IC 95 % 0,68-1,05), aunque bajó la PCR.','10.1016/S0140-6736(24)00968-1'],
+  ['Vrints C, Andreotti F, Koskinas KC, et al. 2024 ESC Guidelines for the management of chronic coronary syndromes. Eur Heart J. 2024;45:3415-537.','Recomendación de colchicina a dosis baja en el síndrome coronario crónico.','10.1093/eurheartj/ehae177'],
+  ['Adamstein NH, MacFadyen JG, Rose LM, et al. The neutrophil-lymphocyte ratio and incident atherosclerotic events: analyses from five contemporary randomized trials. Eur Heart J. 2021;42:896-903.','En 60.087 participantes de cinco ensayos, la NLR basal predijo eventos y muerte (+9 % a +31 % de MACE por cuartil); los hipolipemiantes no la modificaron.','10.1093/eurheartj/ehaa1034'],
+  ['Hu B, Yang XR, Xu Y, et al. Systemic immune-inflammation index predicts prognosis of patients after curative resection for hepatocellular carcinoma. Clin Cancer Res. 2014;20:6212-22.','Descripción original del índice inmunoinflamatorio sistémico (SII = plaquetas × neutrófilos/linfocitos).','10.1158/1078-0432.CCR-14-0442'],
+  ['Fibrinogen Studies Collaboration. Plasma fibrinogen level and the risk of major cardiovascular diseases and nonvascular mortality. JAMA. 2005;294:1799-809.','154.211 participantes: asociación aproximadamente log-lineal del fibrinógeno con cardiopatía isquémica, ictus y mortalidad.','10.1001/jama.294.14.1799'],
+  ['Agca R, Heslinga SC, Rollefstad S, et al. EULAR recommendations for cardiovascular disease risk management in patients with rheumatoid arthritis and other forms of inflammatory joint disorders: 2015/2016 update. Ann Rheum Dis. 2017;76:17-28.','Mayor riesgo vascular en artritis reumatoide y otras artropatías inflamatorias; propone multiplicar el riesgo estimado por 1,5 en la artritis reumatoide.','10.1136/annrheumdis-2016-209775']]],
  ['Función renal y KFRE',[
   ['Levey AS, Stevens LA, Schmid CH, et al. A new equation to estimate glomerular filtration rate. Ann Intern Med. 2009;150:604-12.','Ecuación CKD-EPI 2009 con creatinina. Es la fórmula por defecto de la calculadora y la utilizada en el desarrollo y la validación del KFRE.','10.7326/0003-4819-150-9-200905050-00006'],
   ['Inker LA, Eneanya ND, Coresh J, et al. New creatinine- and cystatin C-based equations to estimate GFR without race. N Engl J Med. 2021;385:1737-49.','Ecuaciones CKD-EPI 2021 con creatinina y con creatinina-cistatina C, sin coeficiente racial; la combinada es la más exacta.','10.1056/NEJMoa2102953'],
@@ -1819,15 +1854,15 @@ const LBF=[
  ['hto','Hematocrito','Hemograma',/hematocrito/,null,null,'%'],
  ['hb','Hemoglobina','Hemograma',/^hemoglobina\b|^\s*hb\b/,/glicosil|glicada|a1c|corpuscular/,null,'g/dL'],
  ['vcm','VCM','Hemograma',/volumen corpuscular|\bvcm\b/,null,null,'fL'],
- ['leu','Leucocitos','Hemograma',/leucocitos/,/orina/,null,'×10³/µL',(v,u)=>v>=1000?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
- ['neu','Neutrófilos','Hemograma',/neutrofilos/,/%|porcentaje/,null,'×10³/µL',(v,u)=>v>=100?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
- ['lin','Linfocitos','Hemograma',/linfocitos/,/%|porcentaje/,null,'×10³/µL',(v,u)=>v>=100?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
+ ['leu','Leucocitos','Hemograma',/leucocitos/,/orina/,'h_leu','×10³/µL',(v,u)=>v>=1000?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
+ ['neu','Neutrófilos','Hemograma',/neutrofilos/,/%|porcentaje/,'h_neu','×10³/µL',(v,u)=>v>=100?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
+ ['lin','Linfocitos','Hemograma',/linfocitos/,/%|porcentaje/,'h_lin','×10³/µL',(v,u)=>v>=100?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
  ['plt','Plaquetas','Hemograma',/plaquetas/,null,'plt','×10³/µL',(v,u)=>v>=1000?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
  ['hcm','HCM','Hemograma',/^hemoglobina corpuscular|\bhcm\b/,null,null,'pg'],
  ['chcm','CHCM','Hemograma',/concentracion de hemoglobina|\bchcm\b/,null,null,'g/dL'],
  ['ade','ADE (RDW)','Hemograma',/dispersion de hematies|\bade\b|\brdw\b|amplitud de distribucion eritro/,null,null,'%'],
  ['vpm','VPM','Hemograma',/volumen plaquetario|\bvpm\b|\bmpv\b/,null,null,'fL'],
- ['mono','Monocitos','Hemograma',/monocitos/,/%|porcentaje|orina/,null,'×10³/µL',(v,u)=>v>=100?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
+ ['mono','Monocitos','Hemograma',/monocitos/,/%|porcentaje|orina/,'h_mono','×10³/µL',(v,u)=>v>=100?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
  ['eos','Eosinófilos','Hemograma',/eosinofilos/,/%|porcentaje|orina/,null,'×10³/µL',(v,u)=>v>=100?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
  ['baso','Basófilos','Hemograma',/basofilos/,/%|porcentaje|orina/,null,'×10³/µL',(v,u)=>v>=100?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
  ['luc','Células LUC','Hemograma',/\bluc\b/,/%|porcentaje|orina/,null,'×10³/µL',(v,u)=>v>=100?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
@@ -1851,7 +1886,7 @@ const LBF=[
  ['iga','IgA','Proteinograma e inmunoglobulinas',/inmunoglobulina a\b|\biga\b/,/orina|subclase|\biga\d/,null,'mg/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl|mg/i)?{v:v*100,u:'mg/dL'}:{v,u:'mg/dL'}],
  ['igg','IgG','Proteinograma e inmunoglobulinas',/inmunoglobulina g\b|\bigg\b/,/orina|subclase|\bigg\d/,null,'mg/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl|mg/i)?{v:v*100,u:'mg/dL'}:{v,u:'mg/dL'}],
  ['igm','IgM','Proteinograma e inmunoglobulinas',/inmunoglobulina m\b|\bigm\b/,/orina|subclase|\bigm\d/,null,'mg/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl|mg/i)?{v:v*100,u:'mg/dL'}:{v,u:'mg/dL'}],
- ['ferr','Ferritina','Hierro, tiroides y vitaminas',/ferritina/,null,null,'ng/mL'],
+ ['ferr','Ferritina','Hierro, tiroides y vitaminas',/ferritina/,null,'i_ferr','ng/mL'],
  ['ist','IST','Hierro, tiroides y vitaminas',/saturacion.{0,20}transferrina|indice de saturacion|\bist\b/,null,null,'%'],
  ['trf','Transferrina','Hierro, tiroides y vitaminas',/^transferrina\b/,/saturacion|indice/,null,'mg/dL'],
  ['fe','Hierro','Hierro, tiroides y vitaminas',/^hierro\b|hierro serico/,null,null,'µg/dL'],
@@ -1863,7 +1898,11 @@ const LBF=[
  ['pth','PTH','Hierro, tiroides y vitaminas',/\bpth\b|paratohormona|parathormona/,null,null,'pg/mL'],
  ['bnp','NT-proBNP','Marcadores cardiacos e inflamación',/natriuretico|probnp|\bbnp\b/,null,null,'pg/mL'],
  ['tn','Troponina','Marcadores cardiacos e inflamación',/troponina/,null,null,'ng/L'],
- ['pcr','PCR','Marcadores cardiacos e inflamación',/proteina c reactiva|\bpcr\b/,/cociente|\//,null,'mg/L'],
+ ['pcrhs','PCR ultrasensible','Marcadores cardiacos e inflamación',/(proteina c reactiva|\bpcr\b).{0,25}(ultrasens|alta sensib|\bus\b|\bhs\b)|\bhs-?crp|\bpcr-?(us|hs)\b/,/cociente|\//,'i_hscrp','mg/L',(v,u)=>mm(u,/dl/i)?{v:v*10,u:'mg/L'}:{v,u:'mg/L'}],
+ ['pcr','PCR','Marcadores cardiacos e inflamación',/proteina c reactiva|\bpcr\b/,/cociente|\/|ultrasens|alta sensib/,'i_crp','mg/L',(v,u)=>mm(u,/dl/i)?{v:v*10,u:'mg/L'}:{v,u:'mg/L'}],
+ ['vsg','VSG','Marcadores cardiacos e inflamación',/\bvsg\b|velocidad de (sedimentacion|eritrosedimentacion)/,null,'i_vsg','mm/h'],
+ ['il6','Interleucina 6','Marcadores cardiacos e inflamación',/interleu[ck]ina.?6|\bil.?6\b/,null,'i_il6','pg/mL'],
+ ['fib','Fibrinógeno','Coagulación',/fibrinogeno/,/degradacion|dimero/,'i_fib','mg/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/mg/i)||v<15?{v:v*100,u:'mg/dL'}:{v,u:'mg/dL'}],
  ['inr','INR','Coagulación',/\binr\b/,null,null,''],
 ];
 const LBK=Object.fromEntries(LBF.map(x=>[x[0],x]));
@@ -1916,7 +1955,7 @@ function lbText(){const fe=$('lb_fecha').value.trim();const L=['ANALÍTICA'+(fe?
       return;}
     const rs=LABROWS.filter(r=>r.g===g&&r.val!=='');if(!rs.length)return;L.push(`- ${g}: `+rs.map(r=>item(r)).join(', '));});
   return LABROWS.length?L.join('\n'):'';}
-const TGT={cr:'Datos clínicos › Creatinina',cys:'Datos clínicos › Cistatina C',acr:'Datos clínicos › CAC',tc:'Datos clínicos › Colesterol total',hdl:'Datos clínicos › cHDL',ldl:'Datos clínicos › cLDL directo',tg:'Datos clínicos › Triglicéridos',lpa:'Datos clínicos › Lp(a)',apob:'Datos clínicos › Apo B',apoa1:'Datos clínicos › Apo A1',glu:'Datos clínicos › Glucemia',a1c:'Datos clínicos › HbA1c',ast:'Datos clínicos › AST',alt:'Datos clínicos › ALT',ggt:'Datos clínicos › GGT',plt:'Datos clínicos › Plaquetas',alb:'Datos clínicos › Albúmina',ca:'Datos clínicos › Calcio',phos:'Datos clínicos › Fósforo',hco3:'Datos clínicos › Bicarbonato',s_na:'Datos clínicos › Sodio',s_k:'Datos clínicos › Potasio',s_cl:'Datos clínicos › Cloro',s_urea:'Datos clínicos › Urea',s_uric:'Datos clínicos › Ácido úrico',s_mg:'Datos clínicos › Magnesio',s_osm:'Datos clínicos › Osmolalidad',u_cr:'Orina › Creatinina',u_na:'Orina › Sodio',u_k:'Orina › Potasio',u_cl:'Orina › Cloro',u_urea:'Orina › Urea',u_uric:'Orina › Ácido úrico',u_ca:'Orina › Calcio',u_p:'Orina › Fósforo',u_mg:'Orina › Magnesio',u_glu:'Orina › Glucosa',u_alb:'Orina › Albúmina',u_prot:'Orina › Proteínas',u_osm:'Orina › Osmolalidad',u_ph:'Orina › pH'};
+const TGT={i_hscrp:'Datos clínicos › PCR ultrasensible',i_crp:'Datos clínicos › PCR convencional',i_vsg:'Datos clínicos › VSG',i_il6:'Datos clínicos › Interleucina 6',i_fib:'Datos clínicos › Fibrinógeno',i_ferr:'Datos clínicos › Ferritina',h_leu:'Datos clínicos › Leucocitos',h_neu:'Datos clínicos › Neutrófilos',h_lin:'Datos clínicos › Linfocitos',h_mono:'Datos clínicos › Monocitos',cr:'Datos clínicos › Creatinina',cys:'Datos clínicos › Cistatina C',acr:'Datos clínicos › CAC',tc:'Datos clínicos › Colesterol total',hdl:'Datos clínicos › cHDL',ldl:'Datos clínicos › cLDL directo',tg:'Datos clínicos › Triglicéridos',lpa:'Datos clínicos › Lp(a)',apob:'Datos clínicos › Apo B',apoa1:'Datos clínicos › Apo A1',glu:'Datos clínicos › Glucemia',a1c:'Datos clínicos › HbA1c',ast:'Datos clínicos › AST',alt:'Datos clínicos › ALT',ggt:'Datos clínicos › GGT',plt:'Datos clínicos › Plaquetas',alb:'Datos clínicos › Albúmina',ca:'Datos clínicos › Calcio',phos:'Datos clínicos › Fósforo',hco3:'Datos clínicos › Bicarbonato',s_na:'Datos clínicos › Sodio',s_k:'Datos clínicos › Potasio',s_cl:'Datos clínicos › Cloro',s_urea:'Datos clínicos › Urea',s_uric:'Datos clínicos › Ácido úrico',s_mg:'Datos clínicos › Magnesio',s_osm:'Datos clínicos › Osmolalidad',u_cr:'Orina › Creatinina',u_na:'Orina › Sodio',u_k:'Orina › Potasio',u_cl:'Orina › Cloro',u_urea:'Orina › Urea',u_uric:'Orina › Ácido úrico',u_ca:'Orina › Calcio',u_p:'Orina › Fósforo',u_mg:'Orina › Magnesio',u_glu:'Orina › Glucosa',u_alb:'Orina › Albúmina',u_prot:'Orina › Proteínas',u_osm:'Orina › Osmolalidad',u_ph:'Orina › pH'};
 function renderLab(){const tb=$('lb_rows');
   tb.innerHTML=LABROWS.length?LABROWS.map((r,i)=>`<tr class="${r.on||!r.target?'':'off'}"><td>${r.target?`<input type="checkbox" data-lbon="${i}" ${r.on?'checked':''} aria-label="Aplicar ${r.label}">`:''}</td><td>${r.label}</td><td><input type="text" data-lbv="${i}" value="${String(r.val).replace(/"/g,'&quot;')}" aria-label="Valor de ${r.label}"></td><td>${r.unit||''}</td><td>${r.ref?r.ref:''}${r.flag?' '+chip(r.flag==='↑'?'c2':'c1',r.flag):''}</td><td>${r.target?(r.num?TGT[r.target]||r.target:'<span class="note">sin valor numérico: no se aplica</span>'):'<span class="note">solo texto</span>'}</td><td>${r.src==='manual'?chip('cw','Manual'):chip('cn','Informe')}</td><td><button type="button" data-lbdel="${i}" aria-label="Quitar ${r.label}">✕</button></td></tr>`).join(''):'<tr><td colspan="8" class="note">Sin valores. Pega un informe y pulsa «Procesar», o añade valores manualmente.</td></tr>';
   const nT=LABROWS.filter(r=>r.on&&r.target&&r.num).length;
@@ -2057,6 +2096,7 @@ function renderResumen(S,R){const A=S.age;let h='';
     if(R.ecg&&R.ecg.dx&&R.ecg.dx.some(d=>d.lvl>=1))cm.push(['ECG',R.ecg.dx.filter(d=>d.lvl>=1).map(d=>d.t).join(' · ')]);
     if(R.cv&&R.cv.tipo)cm.push(['Cerebrovascular',{ait:'AIT',isq:'Ictus isquémico',hic:'Hemorragia intracerebral',hsa:'Hemorragia subaracnoidea'}[R.cv.tipo]+(R.cv.isch&&R.cv.toast?' · '+{ga:'gran arteria',ce:'cardioembólico',lac:'lacunar',otr:'otra causa',ind:'ESUS'}[R.cv.toast]:'')+(R.cv.mrs!==''?' · Rankin '+R.cv.mrs:'')]);
     {const V=R.vasc;if(V&&(V.pad||V.car>=50||V.aaa||V.ascDil))cm.push(['Arterias y aorta',[V.pad?(V.sympt?'EAP sintomática':'EAP asintomática'):'',V.car>=50?'estenosis carotídea ≥50 %':'',V.aaa?'aneurisma de aorta abdominal '+f(V.aoAbd)+' mm':'',V.ascDil?'aorta ascendente '+f(V.aoAsc)+' mm':'',V.poly?'enfermedad polivascular':''].filter(Boolean).join(' · ')]);}
+    {const I=R.infl;if(I&&(ok(I.crp)||I.dz.length))cm.push(['Inflamación',[ok(I.crp)?I.crpSrc+' '+f(I.crp,1)+' mg/L'+(I.acute?' (probable proceso agudo)':I.rir?' (riesgo inflamatorio residual)':''):'',ok(I.nlr)?'NLR '+f(I.nlr,2):'',I.dz.length?I.dz.join(', '):''].filter(Boolean).join(' · ')]);}
     if(cm.length)h+=card('Comorbilidades metabólicas y vasculares','Obesidad · AOS · MASLD · arterias',kv(cm)); }
   // FA y fragilidad
   if((c('a_fa')||c('c_hcm'))&&R.cha)h+=card('Fibrilación auricular','CHA₂DS₂-VA',kv([['Puntuación',R.cha.pts+' / 9']])+`<div class="note">${R.cha.rec}</div>`);
@@ -2067,6 +2107,7 @@ function renderResumen(S,R){const A=S.age;let h='';
   if(ok(S.sbp)&&!(frail||A>=80)&&(S.sbp>=130||S.dbp>=80))pr.push(`Mejorar el control de la presión arterial (${f(S.sbp)}/${f(S.dbp)} mmHg; objetivo <130/80).`);
   if(S.dm&&ok(S.a1c)&&S.a1c>=(frail?8.5:7))pr.push(`Optimizar el control glucémico (HbA1c ${f(S.a1c,1)} %).`);
   if(S.dm&&(R.cat>=2||c('a_ic')||R.ckd))pr.push('Diabetes con riesgo muy alto, IC o ERC: iSGLT2 o arGLP-1 con beneficio cardiovascular demostrado.');
+  if(R.infl&&R.infl.rir&&R.infl.cor&&!R.infl.colch)pr.push(`Riesgo inflamatorio residual con enfermedad coronaria (PCR ${f(R.infl.crp,1)} mg/L): valorar colchicina 0,5 mg/día (pestaña Inflamación).`);
   if(S.smk===2)pr.push('Abandono del tabaco: consejo en cada visita y tratamiento farmacológico con apoyo conductual.');
   if(R.bmi>=30)pr.push(`Reducir peso un 7-10 % (IMC ${f(R.bmi,1)} kg/m²).`);
   if(R.k4){const kk=R.k8||R.k4;if(kk.y5>=0.03||kk.y2>0.1)pr.push(`KFRE ${pct(kk.y2)} a 2 años y ${pct(kk.y5)} a 5 años: ${kdigoKfre(kk,R.egfr,R.acr).summary} (KDIGO 2024).`);}
@@ -2341,6 +2382,110 @@ function renderLipTx(S,R){const P=R.lipPlan,cur=R.lipTx,O=lipObj(R);let h='';
   h+=card('Potencia hipolipemiante de los tratamientos','Law 2003 · SEA tabla 11',`<h3 class="sub">Estatinas</h3>`+stT+`<h3 class="sub">Otros hipolipemiantes</h3><div class="scroll"><table><thead><tr><th>Fármaco y dosis</th><th>Vía</th><th style="text-align:right">Descenso de cLDL en monoterapia</th><th style="text-align:right">Descenso añadido a estatina</th><th style="text-align:right">Descenso de Lp(a)</th><th>Otros efectos y evidencia</th></tr></thead><tbody>${pr}</tbody></table></div>
     <div class="note">Estatinas: descenso medio de cLDL frente a placebo en el metanálisis de Law (164 ensayos); pitavastatina según su ficha técnica (1 mg, estimación). Fármacos no estatínicos: tabla 11 de los Estándares SEA 2026; el descenso añadido se aplica sobre el cLDL que queda con la estatina. Lp(a): mediana de descenso en FOURIER (evolocumab), ODYSSEY OUTCOMES (alirocumab) y el metanálisis de Xie 2025 (inclisirán; resto de fármacos sin efecto). Filas resaltadas: pauta actual (azul) y lo que añade la propuesta (verde).</div>`+lipRefHTML());
   return h;}
+
+// ===== Inflamación y riesgo vascular residual =====
+const INFLDX=['Artritis reumatoide','Lupus eritematoso sistémico','Psoriasis','Enfermedad inflamatoria intestinal','Infección por VIH','EPOC'];
+function inflCalc(S,R){const I={};const hs=v('i_hscrp'),cv=v('i_crp');
+  I.crp=ok(hs)?hs:cv;I.crpSrc=ok(hs)?'PCR ultrasensible':ok(cv)?'PCR convencional':'';I.conv=!ok(hs)&&ok(cv);
+  const cx=I.crp;
+  if(ok(cx)){I.acute=cx>10;I.cat=cx<1?['c0','Riesgo bajo (<1 mg/L)']:cx<=3?['cw','Riesgo intermedio (1-3 mg/L)']:cx<=10?['c1','Riesgo alto (>3 mg/L)']:['c2','>10 mg/L: probable proceso agudo'];I.rir=cx>=2&&cx<=10;}
+  const neu=v('h_neu'),lin=v('h_lin'),mon=v('h_mono'),plt=v('plt');
+  I.nlr=ok(neu)&&lin>0?neu/lin:NaN;I.plr=ok(plt)&&lin>0?plt/lin:NaN;I.mlr=ok(mon)&&lin>0?mon/lin:NaN;I.sii=ok(plt)&&ok(neu)&&lin>0?plt*neu/lin:NaN;I.siri=ok(neu)&&ok(mon)&&lin>0?neu*mon/lin:NaN;
+  I.fib=v('i_fib');I.vsg=v('i_vsg');I.il6=v('i_il6');I.ferr=v('i_ferr');
+  if(ok(I.vsg)&&ok(S.age))I.vsgMax=S.sex==='f'?(S.age+10)/2:S.age/2;
+  // Enfermedades inflamatorias crónicas
+  I.dz=COM.map(x=>x.n).filter(n=>INFLDX.includes(n));
+  [['i_spa','Espondiloartritis o artritis psoriásica'],['i_gota','Gota'],['i_otra','Otra enfermedad inflamatoria crónica']].forEach(([id,n])=>{if(c(id))I.dz.push(n);});
+  I.ra=I.dz.includes('Artritis reumatoide')||c('i_spa');
+  I.ascvd=!!(c('e_cor')||c('e_stroke')||c('e_pad'));I.cor=!!c('e_cor');
+  I.colch=TTO.some(t=>/colchicina/i.test(t.n));
+  I.statin=!!(R.lipTx&&R.lipTx.st);
+  const ldlOk=ok(R.ldl)&&ok(R.goal)?R.ldl<=R.goal+0.5:null;I.ldlOk=ldlOk;
+  if(ok(cx)&&!I.acute&&ldlOk!=null){I.quad=ldlOk?(cx>=2?'inf':'none'):(cx>=2?'both':'chol');}
+  return I;}
+function renderInfl(S,R){const I=R.infl;let h='';const B=[];R.inflB=B;
+  // PCR
+  if(ok(I.crp)){
+    const rows=[[I.crpSrc,f(I.crp,1)+' mg/L'],['Categoría (AHA/CDC 2003)',I.cat[1]]];
+    let body=`<div class="big">${f(I.crp,1)} <small>mg/L</small></div><div>${chip(I.cat[0],I.cat[1])}</div>`+kv(rows);
+    if(I.acute)body+=`<div class="warn">PCR >10 mg/L: no sirve para estimar el riesgo vascular. Descartar infección u otro proceso agudo y repetir en 2-3 semanas.</div>`;
+    else if(I.rir)body+=`<div class="note"><strong>Riesgo inflamatorio residual</strong> (PCR ≥2 mg/L)${I.statin?' pese al tratamiento con estatina':''}.</div>`;
+    if(I.conv)body+=`<div class="note">Es PCR convencional: por debajo de 3-5 mg/L pierde precisión. Para estratificar el riesgo vascular conviene la PCR ultrasensible.</div>`;
+    h+=card('Proteína C reactiva y riesgo vascular','AHA/CDC · ACC 2025',body);
+    B.push(`${I.crpSrc} ${f(I.crp,1)} mg/L: ${bLc(I.cat[1])}${I.acute?'; probable proceso agudo, repetir en 2-3 semanas':I.rir?'; riesgo inflamatorio residual':''}.`);
+  } else h+=card('Proteína C reactiva y riesgo vascular','AHA/CDC · ACC 2025','<div class="note">Introduce la PCR ultrasensible (o la convencional) en Datos clínicos › Inflamación.</div>');
+  // Riesgo residual: colesterol frente a inflamación
+  if(I.quad){const Q={none:['c0','Sin riesgo residual relevante','cLDL en objetivo y PCR-us <2 mg/L: mantener el tratamiento.'],chol:['c1','Riesgo residual por colesterol','cLDL fuera de objetivo con PCR-us <2 mg/L: prioridad intensificar el descenso de cLDL (pestaña Lípidos).'],inf:['c1','Riesgo residual inflamatorio','cLDL en objetivo pero PCR-us ≥2 mg/L: revisar hábitos y causas de inflamación y valorar tratamiento antiinflamatorio si hay enfermedad coronaria.'],both:['c2','Riesgo residual por colesterol e inflamación','cLDL fuera de objetivo y PCR-us ≥2 mg/L: intensificar el descenso de cLDL y actuar sobre la inflamación.']}[I.quad];
+    const cell=(k,t)=>`<td style="padding:8px;border:1px solid var(--line);${I.quad===k?'background:var(--accent-soft);font-weight:600':''}">${t}</td>`;
+    h+=card('Riesgo residual: colesterol frente a inflamación','Ridker 2023',`<div>${chip(Q[0],Q[1])}</div><div class="scroll"><table><thead><tr><th></th><th>PCR-us &lt;2 mg/L</th><th>PCR-us ≥2 mg/L</th></tr></thead><tbody><tr><th>cLDL en objetivo</th>${cell('none','Sin riesgo residual relevante')}${cell('inf','Riesgo residual inflamatorio')}</tr><tr><th>cLDL fuera de objetivo</th>${cell('chol','Riesgo residual por colesterol')}${cell('both','Ambos riesgos')}</tr></tbody></table></div>`+kv([['cLDL / meta',f(R.ldl)+' / '+f(R.goal)+' mg/dL'],['PCR',f(I.crp,1)+' mg/L']])+`<div class="note">${Q[2]} En pacientes tratados con estatina, la PCR-us predijo eventos y muerte con más fuerza que el cLDL (Ridker 2023, 31.245 pacientes).</div>`);
+    B.push(`${Q[1]}: ${bLc(Q[2])}`);}
+  // Índices del hemograma
+  {const ix=[];const add=(n,val,dec,cut,hi,u)=>{if(ok(val))ix.push({n,val,dec,cut,hi,u:u||''});};
+    add('Neutrófilos/linfocitos (NLR)',I.nlr,2,'>3 (orientativo)',I.nlr>3);
+    add('Plaquetas/linfocitos (PLR)',I.plr,0,'>200 (orientativo)',I.plr>200);
+    add('Monocitos/linfocitos (MLR)',I.mlr,2,'>0,35 (orientativo)',I.mlr>0.35);
+    add('Índice inmunoinflamatorio sistémico (SII)',I.sii,0,'>600 (orientativo)',I.sii>600,' ×10³/µL');
+    add('Índice de respuesta inflamatoria sistémica (SIRI)',I.siri,2,'>1,5 (orientativo)',I.siri>1.5,' ×10³/µL');
+    R.inflIdx=ix;
+    if(ix.length){h+=card('Índices inflamatorios del hemograma','NLR · PLR · MLR · SII · SIRI',`<div class="scroll"><table><thead><tr><th>Índice</th><th>Valor</th><th>Punto de corte</th><th>Situación</th></tr></thead><tbody>${ix.map(x=>`<tr><td>${x.n}</td><td class="n">${f(x.val,x.dec)}${x.u}</td><td>${x.cut}</td><td>${chip(x.hi?'c1':'c0',x.hi?'Elevado':'Normal')}</td></tr>`).join('')}</tbody></table></div>
+      <div class="note">NLR = neutrófilos/linfocitos; PLR = plaquetas/linfocitos; MLR = monocitos/linfocitos; SII = plaquetas × neutrófilos/linfocitos; SIRI = neutrófilos × monocitos/linfocitos (recuentos absolutos). La NLR predijo eventos y muerte en cinco grandes ensayos (+9 % a +31 % de riesgo de MACE por cuartil; Adamstein 2021) y no se modifica con hipolipemiantes. Los demás índices proceden sobre todo de oncología y cuidados agudos y no tienen punto de corte validado en prevención vascular: los cortes son orientativos. Infecciones, corticoides, estrés agudo o hemopatías los alteran.</div>`);
+      const hi=ix.filter(x=>x.hi);B.push(`Índices del hemograma: ${ix.map(x=>(x.n.match(/\((\w+)\)/)||[,x.n])[1]+' '+f(x.val,x.dec)).join('; ')}${hi.length?' (elevados: '+hi.map(x=>(x.n.match(/\((\w+)\)/)||[,x.n])[1]).join(', ')+')':''}.`);}
+    else h+=card('Índices inflamatorios del hemograma','NLR · PLR · MLR · SII · SIRI','<div class="note">Introduce neutrófilos, linfocitos y monocitos (recuentos absolutos) y plaquetas en Datos clínicos.</div>');}
+  // Otros marcadores
+  {const r=[];
+    if(ok(I.fib))r.push(['Fibrinógeno',f(I.fib)+' mg/dL',chip(I.fib>400?'c1':I.fib>350?'cw':'c0',I.fib>400?'Elevado (>400)':I.fib>350?'Alto-normal (350-400)':'Normal')]);
+    if(ok(I.vsg))r.push(['VSG',f(I.vsg)+' mm/h'+(ok(I.vsgMax)?' (máximo para edad y sexo '+f(I.vsgMax)+')':''),chip(ok(I.vsgMax)&&I.vsg>I.vsgMax?'c1':'c0',ok(I.vsgMax)&&I.vsg>I.vsgMax?'Elevada':'Normal')]);
+    if(ok(I.il6))r.push(['Interleucina 6',f(I.il6,1)+' pg/mL',chip(I.il6>=2?'cw':'c0',I.il6>=2?'≥2 pg/mL':'<2 pg/mL')]);
+    if(ok(I.ferr))r.push(['Ferritina',f(I.ferr)+' ng/mL',chip(I.ferr>300?'cw':'c0',I.ferr>300?'Elevada (reactante de fase aguda o sobrecarga)':'Normal')]);
+    if(r.length){h+=card('Otros marcadores de inflamación','Fibrinógeno · VSG · IL-6 · ferritina',`<div class="scroll"><table><thead><tr><th>Marcador</th><th>Valor</th><th>Situación</th></tr></thead><tbody>${r.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</tbody></table></div><div class="note">El fibrinógeno se asocia de forma log-lineal con cardiopatía isquémica e ictus (Fibrinogen Studies Collaboration, 154.211 participantes), pero no es un objetivo terapéutico. VSG: máximo normal ≈ edad/2 en varones y (edad + 10)/2 en mujeres. La IL-6 es la diana de los ensayos en curso (ziltivekimab), sin punto de corte clínico establecido. La ferritina sube con la inflamación y no sirve sola para valorar los depósitos de hierro en ese contexto.</div>`);
+      B.push('Otros marcadores: '+r.map(x=>x[0].toLowerCase().replace('vsg','VSG')+' '+x[1].replace(/ \(.*\)$/,'')).join(', ')+'.');}}
+  // Enfermedades inflamatorias
+  if(I.dz.length){let t=`<div>${I.dz.map(d=>chip('cw',d)).join(' ')}</div><div class="note">Las enfermedades inflamatorias crónicas y el VIH aumentan el riesgo vascular más allá de los factores clásicos; los Estándares SEA las consideran factor modulador (sube un escalón si el riesgo está próximo a la categoría superior).`;
+    if(I.ra&&ok(R.score))t+=` En artritis reumatoide (y probablemente espondiloartritis y artritis psoriásica), EULAR propone multiplicar el riesgo estimado por 1,5: ${R.model} ${pct(R.score)} → ≈${pct(R.score*1.5)}.`;
+    t+=' Controlar la actividad de la enfermedad reduce el riesgo; usar AINE y corticoides a la menor dosis y el menor tiempo posibles.</div>';
+    h+=card('Enfermedades inflamatorias crónicas','EULAR 2017 · SEA',t);B.push(`Enfermedad inflamatoria crónica: ${bJoin(I.dz.map(bLc))}.`);}
+  // Recomendaciones
+  const rec=[],nt=[];const eg=R.egfr;
+  if(!ok(I.crp))rec.push('Solicitar PCR ultrasensible: la declaración del ACC 2025 propone medirla de forma sistemática en prevención primaria y secundaria, junto al perfil lipídico.');
+  if(I.acute)rec.push('Repetir la PCR-us en 2-3 semanas, sin infección ni proceso agudo, antes de interpretarla. Si sigue >10 mg/L, buscar una causa inflamatoria, infecciosa o neoplásica.');
+  if(!I.acute&&(I.rir||(ok(I.nlr)&&I.nlr>3)||(ok(I.fib)&&I.fib>400))){
+    const hab=[];if(S.smk===2)hab.push('abandono del tabaco');if(R.bmi>=30)hab.push('pérdida de peso');hab.push('actividad física regular','dieta mediterránea');if(c('m_sahos'))hab.push('tratamiento del SAHOS');
+    rec.push(`Inflamación de bajo grado: actuar sobre sus causas (${hab.join(', ')}), revisar la salud periodontal y controlar las enfermedades inflamatorias. Estas medidas bajan la PCR-us.`);
+    if(!I.statin)rec.push('Las estatinas bajan la PCR-us además del cLDL (JUPITER: −37 % con rosuvastatina 20 mg). En prevención primaria, una PCR-us ≥2 mg/L es un potenciador del riesgo que inclina a tratar cuando el riesgo está en el límite entre categorías.');}
+  if(I.cor){
+    if(I.colch)rec.push('Ya toma colchicina: comprobar dosis de 0,5 mg/día, tolerancia digestiva e interacciones.');
+    else rec.push(`Enfermedad coronaria establecida${I.rir?' con riesgo inflamatorio residual':''}: valorar colchicina 0,5 mg/día (ESC 2024 de síndromes coronarios crónicos, clase IIa). Redujo eventos en enfermedad coronaria crónica (LoDoCo2: HR 0,69) y tras infarto reciente (COLCOT: HR 0,77), pero no al iniciarla en la fase aguda de un infarto tratado con angioplastia (CLEAR SYNERGY: HR 0,99). LoDoCo2 no seleccionó a los pacientes por PCR, aunque el beneficio esperado es mayor con PCR-us ≥2 mg/L.`);}
+  else if(c('e_stroke')&&I.rir)rec.push('Ictus no cardioembólico con PCR-us elevada: colchicina no alcanzó beneficio significativo en el objetivo principal de CONVINCE (HR 0,84; IC 95 % 0,68-1,05); no hay indicación establecida.');
+  else if(I.rir&&!I.ascvd)rec.push('En prevención primaria no hay indicación de colchicina ni de otros antiinflamatorios con fin cardiovascular: la PCR-us sirve para afinar el riesgo y reforzar el control de los factores clásicos.');
+  if(I.cor&&!I.colch){
+    if(ok(eg)&&eg<15)nt.push(`FGe ${f(eg)}: colchicina contraindicada con aclaramiento de creatinina <15 mL/min.`);
+    else if(ok(eg)&&eg<60)nt.push(`FGe ${f(eg)}: la colchicina se elimina por vía renal; vigilar diarrea, mielotoxicidad y miotoxicidad, y evitar inhibidores de CYP3A4 o de la glicoproteína P.`);
+    const inh=TTO.filter(t=>/claritromicina|eritromicina|ketoconazol|itraconazol|ritonavir|ciclosporina|verapamilo|diltiazem|tacrolimus/i.test(t.n)).map(t=>t.n);
+    if(inh.length)nt.push(`Interacción con colchicina: ${inh.join(', ')} (inhibidores de CYP3A4 o de la glicoproteína P). Los inhibidores potentes la contraindican.`);
+    if(I.statin)nt.push('Colchicina con estatina (o fibrato): riesgo bajo pero real de miopatía; vigilar síntomas musculares.');
+    nt.push('Colchicina: contraindicada en discrasias sanguíneas y hepatopatía grave; la diarrea es el efecto adverso más frecuente (≈10 %).');}
+  R.inflRec=rec;
+  h+=card('Inflamación: recomendaciones','ACC 2025 · ESC 2024',(rec.length?`<ul class="reasons">${rec.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<div class="note">Sin recomendaciones específicas con los datos actuales.</div>')+(nt.length?`<h3 class="sub">Seguridad de la colchicina</h3><ul class="reasons">${nt.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')+inflRefHTML());
+  $('r_infl').innerHTML=h;
+  $('inflIn').innerHTML=kv([['PCR ultrasensible',ok(v('i_hscrp'))?f(v('i_hscrp'),1)+' mg/L':'—'],['PCR convencional',ok(v('i_crp'))?f(v('i_crp'),1)+' mg/L':'—'],['Neutrófilos / linfocitos / monocitos',[v('h_neu'),v('h_lin'),v('h_mono')].map(x=>ok(x)?f(x,2):'—').join(' / ')+' ×10³/µL'],['Plaquetas',ok(v('plt'))?f(v('plt'))+' ×10³/µL':'—'],['cLDL / meta',ok(R.ldl)?f(R.ldl)+(ok(R.goal)?' / '+f(R.goal):'')+' mg/dL':'—'],['Enfermedad vascular',I.ascvd?[c('e_cor')&&'coronaria',c('e_stroke')&&'cerebrovascular',c('e_pad')&&'periférica'].filter(Boolean).join(', '):'No'],['Colchicina en tratamiento',I.colch?'Sí':'No']]);}
+const INFLREF=[
+ ['Mensah GA, et al. Inflammation and cardiovascular disease: 2025 ACC Scientific Statement. J Am Coll Cardiol. 2025.','10.1016/j.jacc.2025.08.047'],
+ ['Pearson TA, Mensah GA, Alexander RW, et al. Markers of inflammation and cardiovascular disease: application to clinical and public health practice (AHA/CDC). Circulation. 2003;107:499-511.','10.1161/01.cir.0000052939.59093.45'],
+ ['Emerging Risk Factors Collaboration. C-reactive protein concentration and risk of coronary heart disease, stroke, and mortality: an individual participant meta-analysis. Lancet. 2010;375:132-40.','10.1016/S0140-6736(09)61717-7'],
+ ['Ridker PM, Bhatt DL, Pradhan AD, et al. Inflammation and cholesterol as predictors of cardiovascular events among patients receiving statin therapy. Lancet. 2023;401:1293-301.','10.1016/S0140-6736(23)00215-5'],
+ ['Ridker PM, Danielson E, Fonseca FA, et al. Rosuvastatin to prevent vascular events in men and women with elevated C-reactive protein (JUPITER). N Engl J Med. 2008;359:2195-207.','10.1056/NEJMoa0807646'],
+ ['Ridker PM, Everett BM, Thuren T, et al. Antiinflammatory therapy with canakinumab for atherosclerotic disease (CANTOS). N Engl J Med. 2017;377:1119-31.','10.1056/NEJMoa1707914'],
+ ['Tardif JC, Kouz S, Waters DD, et al. Efficacy and safety of low-dose colchicine after myocardial infarction (COLCOT). N Engl J Med. 2019;381:2497-505.','10.1056/NEJMoa1912388'],
+ ['Nidorf SM, Fiolet ATL, Mosterd A, et al. Colchicine in patients with chronic coronary disease (LoDoCo2). N Engl J Med. 2020;383:1838-47.','10.1056/NEJMoa2021372'],
+ ['Jolly SS, d\'Entremont MA, Lee SF, et al. Colchicine in acute myocardial infarction (CLEAR SYNERGY). N Engl J Med. 2025;392:633-42.','10.1056/NEJMoa2405922'],
+ ['Kelly P, Lemmens R, Weimar C, et al. Long-term colchicine for the prevention of vascular recurrent events in non-cardioembolic stroke (CONVINCE). Lancet. 2024;404:125-33.','10.1016/S0140-6736(24)00968-1'],
+ ['Vrints C, Andreotti F, Koskinas KC, et al. 2024 ESC Guidelines for the management of chronic coronary syndromes. Eur Heart J. 2024;45:3415-537.','10.1093/eurheartj/ehae177'],
+ ['Adamstein NH, MacFadyen JG, Rose LM, et al. The neutrophil-lymphocyte ratio and incident atherosclerotic events: analyses from five contemporary randomized trials. Eur Heart J. 2021;42:896-903.','10.1093/eurheartj/ehaa1034'],
+ ['Hu B, Yang XR, Xu Y, et al. Systemic immune-inflammation index predicts prognosis of patients after curative resection for hepatocellular carcinoma. Clin Cancer Res. 2014;20:6212-22.','10.1158/1078-0432.CCR-14-0442'],
+ ['Fibrinogen Studies Collaboration. Plasma fibrinogen level and the risk of major cardiovascular diseases and nonvascular mortality: an individual participant meta-analysis. JAMA. 2005;294:1799-809.','10.1001/jama.294.14.1799'],
+ ['Agca R, Heslinga SC, Rollefstad S, et al. EULAR recommendations for cardiovascular disease risk management in patients with rheumatoid arthritis and other forms of inflammatory joint disorders: 2015/2016 update. Ann Rheum Dis. 2017;76:17-28.','10.1136/annrheumdis-2016-209775'],
+ ['Agepha Pharma. LODOCO (colchicina 0,5 mg). Ficha técnica (FDA): contraindicaciones e interacciones.','','https://www.drugs.com/pro/lodoco.html']];
+const inflRefHTML=()=>`<details class="expl"><summary>Bibliografía de esta sección</summary><ol class="reasons">${INFLREF.map(r=>`<li>${r[0]} <a href="${r[2]||'https://doi.org/'+r[1]}" target="_blank" rel="noopener">${r[1]?'doi:'+r[1]:'enlace'}</a></li>`).join('')}</ol></details>`;
 
 function renderLip(S,R){
   $('r_liptx').innerHTML=renderLipTx(S,R);let h='';const tg=S.tg;
@@ -2832,6 +2977,7 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
     if(E.dx.length)P.push('Diagnósticos: '+bJoin(E.dx.map(d=>bLc(d.t)))+'.');else P.push('Sin hallazgos patológicos.');
     if(E.lvh)P.push('Criterios de HVI: '+bJoin(E.lvhBy)+'.');
     const rc=bRec('r_ecg','Recomendación');if(rc)P.push(rc);break;}
+  case 'infl':{const I=R.infl;if(!I)break;if(R.inflB&&R.inflB.length)P.push(...R.inflB);else P.push('Sin marcadores de inflamación introducidos.');if(R.inflRec&&R.inflRec.length)P.push('Recomendaciones: '+R.inflRec.map(x=>x.replace(/<[^>]+>/g,'')).join(' '));break;}
   case 'uri':{if(R.uriB&&R.uriB.length)P.push(...R.uriB);else P.push('Sin datos de orina.');break;}
   case 'life':{
     let a=S.smk===2?'Fumador activo':S.smk===1?'Exfumador':S.smk===0?'Nunca fumador':'';
@@ -3039,7 +3185,7 @@ $('bRep').addEventListener('click',()=>{const t=report();
 const EXAMPLE={age:58,sex:'m',wt:88,ht:172,region:'low',smk:'2',sbp:148,dbp:88,tc:232,hdl:42,tg:180,lpa:85,lpaU:'mg',regimen:'0',htaTx:true,dm:'0',
   cr:1.45,crU:'mg',cys:1.3,acr:120,acrU:'mgg',eqSel:'ckd09',kfreReg:'non',ca:9.4,phos:3.8,alb:4.1,hco3:24,
   glu:108,waist:104,cpd:20,yrs:35,fa1:'2',fa4:'1',beer:5,wine:7,a_smkT:'cigarrillos',a_stage:'con',a_quitTry:'1',a_alc:'hab',au1:'3',au2:'0',au3:'1',
-  __tto:[{g:'Combinaciones antihipertensivas',n:'Enalapril/hidroclorotiazida',p:'20/12,5 mg comprimidos',d:'1-0-0'},{g:'Estatinas',n:'Atorvastatina',p:'20 mg comprimidos',d:'0-0-1'}],sbpSt:140,dbpSt:86,csc:180,m_sed:true};
+  __tto:[{g:'Combinaciones antihipertensivas',n:'Enalapril/hidroclorotiazida',p:'20/12,5 mg comprimidos',d:'1-0-0'},{g:'Estatinas',n:'Atorvastatina',p:'20 mg comprimidos',d:'0-0-1'}],sbpSt:140,dbpSt:86,csc:180,m_sed:true,i_hscrp:3.4,h_neu:5.1,h_lin:1.7,h_mono:0.6,i_fib:410};
 function fill(o){document.querySelectorAll('input,select').forEach(e=>{if(!e.id||e.id==='rep'||e.id.startsWith('o_')||e.id.startsWith('lb_')||/^p_g\d$/.test(e.id)||/^pa_\d$/.test(e.id)||e.id==='p_tipo'||e.id==='p_act')return;
   if(e.type==='checkbox')e.checked=!!o[e.id];else if(e.tagName==='SELECT'){if(e.id==='t_drug')return;e.value=o[e.id]!=null?String(o[e.id]):e.options[0].value;}else e.value=o[e.id]!=null?o[e.id]:'';});
   popDrugs();COM=(o.__com||[]).slice();TTO=(o.__tto||[]).map(x=>({...x}));PRESC=[];popDrugsP();SYNC.forEach(([x,y])=>syncPair(y,x));renderCom();renderTto();render();}
