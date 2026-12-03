@@ -297,13 +297,13 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
 
   <!-- 3 Lípidos -->
   <div class="panel" data-tab="lip" hidden>
-    <div class="col" id="r_liptx" style="grid-column:1/-1"></div>
     <div class="col">
       <section class="card box"><h2>Datos lipídicos</h2><p class="note">El perfil lipídico, la Lp(a) y las apolipoproteínas se introducen en <a href="#datos">Datos clínicos</a>.</p></section>
       <section class="card box"><h2>Dutch Lipid Clinic Network <span class="ref">Anexo 6</span></h2><div data-scl="dlcn"></div><div class="checks" id="f_dlcn"></div><p class="note">El cLDL puntúa con el valor basal sin tratamiento (estimado a partir del tratamiento actual si lo hay).</p></section>
       <section class="card box"><h2>Indicación de iPCSK9 según la SEA <span class="ref">Tabla 13</span></h2><div data-scl="pcsk"></div><div class="grid" id="f_pcsk"></div></section>
     </div>
     <div class="col" id="r_lip"></div>
+    <div class="col" id="r_liptx" style="grid-column:1/-1"></div>
   </div>
 
   <!-- Inflamación -->
@@ -2813,7 +2813,7 @@ function tabText(t){const name=(TABS.find(x=>x[0]===t)||[0,t])[1];const L=[name.
   REG.forEach(({f,sec,tab,home})=>{if((t==='datos'?home:tab)!==t)return;const val=inputVal(f);if(val==null)return;if(sec!==last){D.push('  '+sec);last=sec;}D.push('    '+norm(f.l).replace(/ ↻$/,'')+': '+val);});
   if(t!=='resumen'){L.push('','DATOS INTRODUCIDOS');L.push(...(D.length?D:['  Sin datos introducidos en esta pestaña.']));}
   if(t==='datos')return L.join('\n');
-  const cols=t==='resumen'?[$('rsum')]:[t==='lip'?$('r_liptx'):null,$('r_'+t)].filter(Boolean);const cards=cols.flatMap(col=>[...col.querySelectorAll(':scope > section.res')].map(cardSplit));
+  const cols=t==='resumen'?[$('rsum')]:[$('r_'+t),t==='lip'?$('r_liptx'):null].filter(Boolean);const cards=cols.flatMap(col=>[...col.querySelectorAll(':scope > section.res')].map(cardSplit));
   const C=[],Rc=[];cards.forEach(cd=>{if(cd.res.length){C.push('  '+cd.title);C.push(...cd.res);}if(cd.rec.length){Rc.push('  '+cd.title);Rc.push(...cd.rec);}});
   L.push('','CÁLCULOS Y RESULTADOS');L.push(...(C.length?C:['  No hay datos suficientes para calcular.']));
   L.push('','INTERPRETACIÓN Y RECOMENDACIONES');L.push(...(Rc.length?Rc:['  Sin recomendaciones específicas con los datos actuales.']));
