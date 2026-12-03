@@ -543,6 +543,8 @@ function ckdepiCys(scys,age,sex){const r=scys/0.8;return 133*POW(Math.min(r,1),-
 function ckdepiCrCys(scr,scys,age,sex){const k=sex==='f'?0.7:0.9,a=sex==='f'?-0.219:-0.144,r=scr/k,q=scys/0.8;
  return 135*POW(Math.min(r,1),a)*POW(Math.max(r,1),-0.544)*POW(Math.min(q,1),-0.323)*POW(Math.max(q,1),-0.778)*POW(0.9961,age)*(sex==='f'?0.963:1);}
 function ekfcQ(age,sex){if(age>=25)return sex==='f'?0.70:0.90;const l=sex==='m'?3.200+0.259*age-0.543*LN(age)-0.00763*age*age+0.0000790*age*age*age:3.080+0.177*age-0.223*LN(age)-0.00596*age*age+0.0000686*age*age*age;return EXP(l)/CREAT;}
+// MDRD-4 reexpresada para creatinina estandarizada IDMS (Levey 2006); sin coeficiente racial
+function mdrd4(scr,age,sex){return 175*POW(scr,-1.154)*POW(age,-0.203)*(sex==='f'?0.742:1);}
 function ekfc(scr,age,sex){const q=ekfcQ(age,sex),r=scr/q;return 107.3*POW(r,r<1?-0.322:-1.132)*(age>40?POW(0.990,age-40):1);}
 function cockcroft(scr,age,sex,wt){return (140-age)*wt/(72*scr)*(sex==='f'?0.85:1);}
 function bsa(wt,ht){return 0.007184*POW(wt,0.425)*POW(ht,0.725);}
@@ -609,7 +611,7 @@ const SCL={
  obclin:['Distinguir obesidad clínica (enfermedad por el exceso de adiposidad) de obesidad preclínica (riesgo sin disfunción orgánica).','Toda persona con exceso de adiposidad confirmado (IMC más un criterio antropométrico o medida de grasa, o IMC >40).','≥1 disfunción atribuible a la obesidad: obesidad clínica, con tratamiento de intención terapéutica. Ninguna: obesidad preclínica, con reducción de riesgo y seguimiento.'],
  imc:['Clasificar el peso en relación con la talla.','Todo adulto en cada valoración del riesgo vascular.','SEEDO: <18,5 peso insuficiente; 18,5-24,9 normopeso; 25-26,9 sobrepeso grado 1; 27-29,9 sobrepeso grado 2; 30-34,9 obesidad grado 1; 35-39,9 grado 2; 40-49,9 grado 3; ≥50 grado 4. No distingue grasa de músculo: complementar con el perímetro abdominal.'],
  comp:['Valorar la distribución de la grasa (índices cintura/talla y cintura/cadera) y estimar la adiposidad (CUN-BAE).','IMC ≥25, o sospecha de adiposidad central con IMC normal; para confirmar el exceso de adiposidad.','Cintura/talla >0,5; cintura/cadera >0,90 (V) o >0,85 (M); perímetro abdominal >102 (V) o >88 cm (M) según la Lancet Commission, o ≥94/80 cm para el síndrome metabólico; CUN-BAE ≥25 % (V) o ≥35 % (M): exceso de adiposidad.'],
- fge:['Estimar el filtrado glomerular con creatinina, cistatina C o ambas.','Valoración de la función renal, clasificación de la ERC y ajuste de fármacos.','G1 ≥90; G2 60-89; G3a 45-59; G3b 30-44; G4 15-29; G5 <15 mL/min/1,73 m² (ERC si persiste >3 meses). La calculadora usa CKD-EPI 2009 por defecto; la ecuación combinada creatinina-cistatina es la más exacta. Para dosificar fármacos, Cockcroft-Gault o FGe desindexado.'],
+ fge:['Estimar el filtrado glomerular con creatinina, cistatina C o ambas.','Valoración de la función renal, clasificación de la ERC y ajuste de fármacos.','G1 ≥90; G2 60-89; G3a 45-59; G3b 30-44; G4 15-29; G5 <15 mL/min/1,73 m² (ERC si persiste >3 meses). La calculadora usa CKD-EPI 2009 por defecto; MDRD-4 (IDMS) se incluye por compatibilidad con informes antiguos, pero es menos exacta, sobre todo por encima de 60; la ecuación combinada creatinina-cistatina es la más exacta. Para dosificar fármacos, Cockcroft-Gault o FGe desindexado.'],
  kdigo:['Establecer el pronóstico de la ERC combinando FGe y albuminuria (mapa de calor KDIGO).','Toda ERC o albuminuria persistente.','Albuminuria A1 <30, A2 30-300 y A3 >300 mg/g. Riesgo bajo (verde), moderado (amarillo), alto (naranja) o muy alto (rojo): guía la frecuencia de controles (1 a ≥4 al año) y la derivación. Para el riesgo vascular, la SEA define ERC moderada y grave (tabla 7, nota c).'],
  csc:['Cuantificar la placa coronaria calcificada (escala de Agatston) en TC sin contraste.','Reclasificar el riesgo en prevención primaria con riesgo intermedio o dudas sobre el tratamiento (varones >40 y mujeres >50 años con FRV).','0: sin calcio, riesgo muy bajo; 1-99: carga leve; 100-299 o ≥ percentil 75: enfermedad subclínica, reclasifica al alza; ≥300: carga grave, equivale a prevención secundaria.'],
  pa:['Clasificar la presión arterial en consulta (tabla 14).','Toda medida de PA en consulta; confirmar con varias medidas, AMPA o MAPA.','Óptima <120/80; normal 120-129/80-84; normal-alta 130-139/85-89; HTA grado 1 140-159/90-99; grado 2 160-179/100-109; grado 3 ≥180/110 mmHg. MAPA: HTA si 24 h ≥130/80, diurna ≥135/85 o nocturna ≥120/70.'],
@@ -812,7 +814,7 @@ put('f_uri',[
 put('f_u24',[{id:'u_vol',l:'Diuresis de 24 h',u:'mL',ph:'si es orina de 24 h'}],'uri');
 put('f_u24_cb',[{t:'c',id:'u_is24',l:'Las concentraciones son de orina de 24 h'},{t:'c',id:'u_aki',l:'Contexto de fracaso renal agudo u oliguria'},{t:'c',id:'u_diur',l:'Diurético en las últimas 24-48 h'}],'uri');
 put('f_renal',[
-  {t:'s',id:'eqSel',l:'FGe para clasificar',o:[['ckd09','CKD-EPI 2009 (por defecto)'],['auto','Automático: cr-cis 2021 si hay cistatina C; si no, CKD-EPI 2021'],['ckd21','CKD-EPI 2021'],['ekfc','EKFC'],['crcys','CKD-EPI cr-cis 2021'],['cys','CKD-EPI cistatina 2012']]},
+  {t:'s',id:'eqSel',l:'FGe para clasificar',o:[['ckd09','CKD-EPI 2009 (por defecto)'],['auto','Automático: cr-cis 2021 si hay cistatina C; si no, CKD-EPI 2021'],['ckd21','CKD-EPI 2021'],['ekfc','EKFC'],['mdrd','MDRD-4 (IDMS)'],['crcys','CKD-EPI cr-cis 2021'],['cys','CKD-EPI cistatina 2012']]},
   {t:'s',id:'kfreReg',l:'Calibración KFRE',o:[['non','Fuera de Norteamérica'],['na','Norteamérica']]}
 ]);
 put('f_dlcn',[
@@ -1161,7 +1163,7 @@ function compute(){
   const cys=v('cys');let acr=v('acr');if(ok(acr)&&s('acrU')==='mgmmol')acr=acr*8.84;R.acrFromUrine=false;if(!ok(acr)&&ok(v('u_alb'))&&v('u_cr')>0){acr=v('u_alb')/v('u_cr')*1000;R.acrFromUrine=true;}R.acr=acr;
   const A=S.age,X=S.sex;
   R.eq={};
-  if(ok(cr)&&ok(A)){R.eq.ckd21=ckdepi21(cr,A,X);R.eq.ckd09=ckdepi09(cr,A,X);R.eq.ekfc=ekfc(cr,A,X);if(ok(S.wt))R.cg=cockcroft(cr,A,X,S.wt);}
+  if(ok(cr)&&ok(A)){R.eq.ckd21=ckdepi21(cr,A,X);R.eq.ckd09=ckdepi09(cr,A,X);R.eq.ekfc=ekfc(cr,A,X);R.eq.mdrd=mdrd4(cr,A,X);if(ok(S.wt))R.cg=cockcroft(cr,A,X,S.wt);}
   if(ok(cys)&&ok(A)){R.eq.cys=ckdepiCys(cys,A,X);if(ok(cr))R.eq.crcys=ckdepiCrCys(cr,cys,A,X);}
   let sel=s('eqSel')||'ckd09';if(sel==='auto')sel=R.eq.crcys?'crcys':'ckd21';if(!R.eq[sel]&&!R.eq.ckd09&&R.eq.cys)sel='cys';
   R.eqUsed=sel;R.egfr=R.eq[sel];
@@ -1297,7 +1299,7 @@ function render(){
   ].join('');
   renderGlobal(S,R);renderRenal(S,R);renderUri(S,R);renderLip(S,R);renderInfl(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderOb(S,R);renderAos(S,R);renderHig(S,R);renderVasc(S,R);renderCv(S,R);renderEcg(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
 }
-const EQN={ckd21:'CKD-EPI 2021',ckd09:'CKD-EPI 2009',ekfc:'EKFC',crcys:'CKD-EPI cr-cis 2021',cys:'CKD-EPI cis 2012'};
+const EQN={ckd21:'CKD-EPI 2021',ckd09:'CKD-EPI 2009',ekfc:'EKFC',mdrd:'MDRD-4 (IDMS)',crcys:'CKD-EPI cr-cis 2021',cys:'CKD-EPI cis 2012'};
 
 function renderGlobal(S,R){
   const A=S.age;
@@ -1532,6 +1534,7 @@ const BIB=[
   ['Fibrinogen Studies Collaboration. Plasma fibrinogen level and the risk of major cardiovascular diseases and nonvascular mortality. JAMA. 2005;294:1799-809.','154.211 participantes: asociación aproximadamente log-lineal del fibrinógeno con cardiopatía isquémica, ictus y mortalidad.','10.1001/jama.294.14.1799'],
   ['Agca R, Heslinga SC, Rollefstad S, et al. EULAR recommendations for cardiovascular disease risk management in patients with rheumatoid arthritis and other forms of inflammatory joint disorders: 2015/2016 update. Ann Rheum Dis. 2017;76:17-28.','Mayor riesgo vascular en artritis reumatoide y otras artropatías inflamatorias; propone multiplicar el riesgo estimado por 1,5 en la artritis reumatoide.','10.1136/annrheumdis-2016-209775']]],
  ['Función renal y KFRE',[
+  ['Levey AS, Coresh J, Greene T, et al. Using standardized serum creatinine values in the Modification of Diet in Renal Disease study equation for estimating glomerular filtration rate. Ann Intern Med. 2006;145:247-54.','Ecuación MDRD de 4 variables reexpresada para creatinina estandarizada (IDMS): 175 × Cr^−1,154 × edad^−0,203 × 0,742 en mujeres. Razonablemente exacta con FG <60; infraestima por encima.','10.7326/0003-4819-145-4-200608150-00004'],
   ['Levey AS, Stevens LA, Schmid CH, et al. A new equation to estimate glomerular filtration rate. Ann Intern Med. 2009;150:604-12.','Ecuación CKD-EPI 2009 con creatinina. Es la fórmula por defecto de la calculadora y la utilizada en el desarrollo y la validación del KFRE.','10.7326/0003-4819-150-9-200905050-00006'],
   ['Inker LA, Eneanya ND, Coresh J, et al. New creatinine- and cystatin C-based equations to estimate GFR without race. N Engl J Med. 2021;385:1737-49.','Ecuaciones CKD-EPI 2021 con creatinina y con creatinina-cistatina C, sin coeficiente racial; la combinada es la más exacta.','10.1056/NEJMoa2102953'],
   ['Inker LA, Schmid CH, Tighiouart H, et al. Estimating glomerular filtration rate from serum creatinine and cystatin C. N Engl J Med. 2012;367:20-9.','Ecuaciones CKD-EPI 2012 con cistatina C sola y combinada con creatinina.','10.1056/NEJMoa1114248'],
@@ -2194,6 +2197,7 @@ function renderRenal(S,R){
     h+=card('Filtrado glomerular estimado','KDIGO 2024',`<div class="big">${f(R.egfr)} <small>mL/min/1,73 m² · ${R.G}${R.Acat?' '+R.Acat:''}</small></div>
       <div class="scroll"><table><thead><tr><th>Ecuación</th><th style="text-align:right">mL/min/1,73 m²</th><th style="text-align:right">mL/min (desindexado)</th></tr></thead><tbody>${rows}${ok(R.cg)?`<tr><td>Cockcroft-Gault (aclaramiento)</td><td class="n">—</td><td class="n">${f(R.cg)}</td></tr>`:''}</tbody></table></div>
       ${ok(area)?`<div class="note">Superficie corporal (DuBois): ${f(area,2)} m². El FGe desindexado y Cockcroft-Gault sirven para ajustar fármacos.</div>`:''}
+      ${ok(R.eq.mdrd)&&R.eq.mdrd>=60?'<div class="note">MDRD-4 infraestima el filtrado y pierde precisión por encima de 60 mL/min/1,73 m²; en ese rango se suele informar como «>60».</div>':''}
       ${S.age<25&&ok(R.eq.ekfc)?'<div class="note">EKFC usa una Q de creatinina específica para la edad entre 18 y 25 años.</div>':''}`);
   } else h+=card('Filtrado glomerular estimado','',`<div class="note">Introduce edad, sexo y creatinina (y cistatina C si la tienes).</div>`);
   // Mapa KDIGO
