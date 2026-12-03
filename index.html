@@ -91,7 +91,7 @@ nav.tabs button[aria-selected=true] .n{background:var(--accent);border-color:var
 .box a,.note a{color:var(--accent)}
 .scl{background:var(--accent-soft);border-radius:6px;padding:8px 10px;margin:0 0 10px;font-size:12.5px;line-height:1.45}.scl p{margin:2px 0}.scl strong{color:var(--accent)}details.scld{margin:0 0 10px}details.scld .scl{margin:4px 0 0}section.res details.scld{margin:10px 0 0}
 ol.bib{margin:0;padding-left:26px;display:grid;gap:12px}ol.bib li{padding-left:4px}.bref{font-weight:600;line-height:1.4}.bsum{color:var(--muted);margin-top:2px}.blink{margin-top:3px;font-size:12.5px;font-family:var(--mono)}.blink a{color:var(--accent);word-break:break-all}
-.st{white-space:nowrap}
+.st{white-space:nowrap}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .opts{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 textarea#full{width:100%;min-height:62vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;background:var(--sunken);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:12px;resize:vertical;white-space:pre;overflow:auto}
 @media (min-width:1180px){.panel{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
@@ -153,8 +153,8 @@ tr.hit td{background:var(--ok-soft)} tr.cur td{background:var(--accent-soft)}
 .bif{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;gap:6px;margin-top:8px}
 .bifh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bif .kv > :nth-child(even){font-family:var(--body);text-align:left}
-#rsum .kv,#globIn .kv,#r_ob .kv,#r_aos .kv,#r_hig .kv,#r_vasc .kv,#vascIn .kv,#r_cv .kv,#cvIn .kv,#obIn .kv,#aosIn .kv,#higIn .kv{grid-template-columns:minmax(110px,38%) minmax(0,1fr)}
-#rsum .kv > :nth-child(even),#globIn .kv > :nth-child(even),#r_ob .kv > :nth-child(even),#r_aos .kv > :nth-child(even),#r_hig .kv > :nth-child(even),#r_vasc .kv > :nth-child(even),#vascIn .kv > :nth-child(even),#r_cv .kv > :nth-child(even),#cvIn .kv > :nth-child(even),#obIn .kv > :nth-child(even),#aosIn .kv > :nth-child(even),#higIn .kv > :nth-child(even){font-family:var(--body);text-align:left}
+#rsum .kv,#globIn .kv,#r_ob .kv,#r_aos .kv,#r_hig .kv,#r_vasc .kv,#vascIn .kv,#r_cv .kv,#cvIn .kv,#r_ecg .kv,#obIn .kv,#aosIn .kv,#higIn .kv{grid-template-columns:minmax(110px,38%) minmax(0,1fr)}
+#rsum .kv > :nth-child(even),#globIn .kv > :nth-child(even),#r_ob .kv > :nth-child(even),#r_aos .kv > :nth-child(even),#r_hig .kv > :nth-child(even),#r_vasc .kv > :nth-child(even),#vascIn .kv > :nth-child(even),#r_cv .kv > :nth-child(even),#cvIn .kv > :nth-child(even),#r_ecg .kv > :nth-child(even),#obIn .kv > :nth-child(even),#aosIn .kv > :nth-child(even),#higIn .kv > :nth-child(even){font-family:var(--body);text-align:left}
 #rsum td{vertical-align:top}
 .bif .kv{grid-template-columns:minmax(140px,230px) minmax(0,1fr)}
 .bift{font-size:12.5px}.bift td{min-width:160px}
@@ -334,6 +334,16 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
       <section class="card box"><h2>Puntuación RoPE <span class="ref">foramen oval permeable</span></h2><div data-scl="rope"></div><p class="note">Se calcula sola con edad, HTA, diabetes, tabaco, ictus previo e infarto cortical.</p></section>
     </div>
     <div class="col" id="r_cv"></div>
+  </div>
+
+  <!-- ECG -->
+  <div class="panel" data-tab="ecg" hidden>
+    <div class="col">
+      <section class="card box"><h2>Ritmo, frecuencia e intervalos <span class="ref">AHA/ACCF/HRS 2009</span></h2><div data-scl="ecg"></div><p class="note">Sexo y edad se toman de la banda superior; el tratamiento actual, de la pestaña Tratamiento.</p><div class="grid" id="f_ecg1"></div></section>
+      <section class="card box"><h2>Onda P y voltajes del QRS <span class="ref">mm (10 mm = 1 mV)</span></h2><div class="grid" id="f_ecg2"></div></section>
+      <section class="card box"><h2>Morfología y repolarización</h2><div class="grid" id="f_ecg3"></div><div class="checks" id="f_ecg_cb"></div></section>
+    </div>
+    <div class="col" id="r_ecg"></div>
   </div>
 
   <!-- 5 Tabaco y estilo de vida -->
@@ -561,6 +571,10 @@ const SCL={
  abcd2:['Estimar el riesgo de ictus en los 2 días siguientes a un AIT.','AIT en las primeras horas o días; no sustituye a la evaluación urgente de todo AIT.','0-7 puntos: 0-3 riesgo bajo (≈1 % a 2 días); 4-5 moderado (≈4 %); 6-7 alto (≈8 %). ≥4 indica AIT de alto riesgo, candidato a doble antiagregación si no es cardioembólico.'],
  mrs:['Medir la discapacidad funcional global tras un ictus.','Al alta y en el seguimiento; también para valorar la situación previa al evento.','0 sin síntomas; 1 sin discapacidad significativa; 2 discapacidad leve (autónomo); 3 moderada (camina sin ayuda); 4 moderada-grave; 5 grave (encamado); 6 fallecido. 0-2 se considera buena recuperación funcional.'],
  rope:['Estimar la probabilidad de que un foramen oval permeable sea la causa de un ictus criptogénico.','Ictus isquémico criptogénico en menores de 60 años con FOP.','0-10 puntos: más puntos, más probable que el FOP sea causal. ≥7 sugiere FOP causal; junto con un shunt grande o un aneurisma del septo, favorece el cierre percutáneo.'],
+ ecg:['Obtener diagnósticos a partir de las mediciones del ECG de 12 derivaciones: ritmo, conducción, eje, hipertrofia, crecimientos y QTc.','Valoración inicial de todo paciente con HTA, diabetes, ERC o riesgo vascular, y ante palpitaciones, síncope o fármacos que alteran el QT.','Normalidad orientativa en el adulto: FC 50-100 lpm; PR 120-200 ms; QRS <110 ms; eje −30° a +90°; QTc <450 ms (V) o <460 ms (M). Las mediciones automáticas deben revisarse a mano.'],
+ qtc:['Corregir el QT por la frecuencia cardiaca.','Antes y durante tratamientos que alargan el QT, con alteraciones iónicas, síncope o sospecha de canalopatía.','Fridericia (QT/RR^⅓) es la preferida; Bazett sobrecorrige con FC alta. Prolongado ≥450 ms (V) o ≥460 ms (M); ≥500 ms alto riesgo de torsade de pointes; ≤360 ms corto. Síndrome de QT largo: ≥480 ms, o ≥460 ms con síncope (ESC 2022).'],
+ hvi:['Detectar la hipertrofia ventricular izquierda y los crecimientos de cavidades por criterios de voltaje.','HTA y riesgo vascular: la HVI es lesión de órgano diana y modifica la categoría de riesgo.','HVI: Sokolow-Lyon ≥35 mm; R en aVL ≥11 mm; Cornell >28 mm (V) o >20 mm (M); producto de Cornell >2.440 mm·ms; Peguero-Lo Presti ≥28 mm (V) o ≥23 mm (M). Son específicos pero poco sensibles. VD: RV1 + SV5/V6 >10,5 mm. AI: P ≥120 ms o fuerza terminal en V1 ≥40 mm·ms. AD: P en II ≥2,5 mm.'],
+ cond:['Clasificar el ritmo, los trastornos de la conducción y el eje.','Todo ECG; especialmente con bradicardia, síncope o tratamiento bradicardizante.','Bloqueo AV de 1.er grado: PR >200 ms. Bloqueo de rama completo: QRS ≥120 ms. Hemibloqueo anterior: eje −45° a −90°; posterior: eje ≥+90° sin crecimiento derecho. Mobitz II, 2:1, avanzado o completo: indicación de marcapasos (ESC 2021).'],
  score2:['Estimar el riesgo a 10 años de eventos cardiovasculares mortales y no mortales (SCORE2 de 40 a 69 años; SCORE2-OP desde 70; SCORE2-Diabetes en DM2 de 40 a 69).','Prevención primaria sin enfermedad vascular establecida, ERC moderada-grave ni HF, que ya clasifican el riesgo por sí mismas.','Por edad (tabla 6): <50 años, <2,5 % bajo-moderado, 2,5-7,5 % alto y ≥7,5 % muy alto; 50-69 años, <5 %, 5-10 % y ≥10 %; ≥70 años, <7,5 %, 7,5-15 % y ≥15 %. La Lp(a) elevada multiplica el riesgo (tabla 8).'],
  vage:['Expresar el riesgo como la edad de una persona con factores de riesgo óptimos y el mismo riesgo.','Adultos jóvenes con riesgo absoluto bajo, para comunicar el riesgo y motivar cambios.','Edad vascular mayor que la cronológica: envejecimiento vascular acelerado; la diferencia en años es el margen de mejora.'],
  kfre:['Estimar la probabilidad de fallo renal (diálisis o trasplante) a 2 y 5 años.','ERC G3-G5 (FGe <60 mL/min/1,73 m²) con cociente albúmina/creatinina.','5 años ≥3-5 %: derivar a nefrología; 2 años >10 %: atención multidisciplinar; 2 años >40 %: preparar el tratamiento renal sustitutivo (KDIGO 2024).'],
@@ -571,7 +585,7 @@ const SCL={
 const sclHTML=k=>{const x=SCL[k];return x?`<div class="scl"><p><strong>Objetivo:</strong> ${x[0]}</p><p><strong>Cuándo usarla:</strong> ${x[1]}</p><p><strong>Interpretación:</strong> ${x[2]}</p></div>`:'';};
 const sclD=k=>SCL[k]?`<details class="expl scld"><summary>Objetivo, cuándo usarla e interpretación</summary>${sclHTML(k)}</details>`:'';
 document.querySelectorAll('[data-scl]').forEach(el=>{el.outerHTML=sclD(el.dataset.scl);});
-const CARDSCL={'Riesgo a 10 años de eventos CV fatales y no fatales':'score2','Edad vascular':'vage','Riesgo de fallo renal (KFRE)':'kfre','Distribución y composición corporal':'comp','Índices de esteatosis':'steat','Riesgo de fibrosis':'fib','Índice de masa corporal':'imc','Filtrado glomerular estimado':'fge','Pronóstico KDIGO y riesgo vascular':'kdigo','Calcio score coronario':'csc','Presión arterial':'pa','Síndrome metabólico':'sm','Índice tobillo/brazo':'itb','Enfermedad arterial periférica':'eap','Enfermedad carotídea':'carot','Aorta abdominal y torácica':'aorta','ABCD²':'abcd2','RoPE':'rope'};
+const CARDSCL={'Riesgo a 10 años de eventos CV fatales y no fatales':'score2','Edad vascular':'vage','Riesgo de fallo renal (KFRE)':'kfre','Distribución y composición corporal':'comp','Índices de esteatosis':'steat','Riesgo de fibrosis':'fib','Índice de masa corporal':'imc','Filtrado glomerular estimado':'fge','Pronóstico KDIGO y riesgo vascular':'kdigo','Calcio score coronario':'csc','Presión arterial':'pa','Síndrome metabólico':'sm','Índice tobillo/brazo':'itb','Enfermedad arterial periférica':'eap','Enfermedad carotídea':'carot','Aorta abdominal y torácica':'aorta','ABCD²':'abcd2','RoPE':'rope','Intervalos y QTc':'qtc','Hipertrofia y crecimiento de cavidades':'hvi','Ritmo, conducción y eje':'cond'};
 const REG=[];
 function put(id,arr,tab){const el=$(id);el.innerHTML=arr.map(fld).join('');
   const sec=el.closest('section');let title='Paciente';
@@ -707,6 +721,20 @@ put('f_abcd',[
   {t:'s',id:'ab_du',l:'Duración',o:[['','—'],['2','≥60 min (2)'],['1','10-59 min (1)'],['0','<10 min (0)']]}
 ],'cv');
 put('f_mrs',[{t:'s',id:'mrs',l:'Situación funcional actual',o:[['','—'],['0','0 · Sin síntomas'],['1','1 · Síntomas sin discapacidad significativa'],['2','2 · Discapacidad leve, autónomo'],['3','3 · Discapacidad moderada, camina sin ayuda'],['4','4 · Discapacidad moderada-grave, no camina sin ayuda'],['5','5 · Discapacidad grave, encamado'],['6','6 · Fallecido']]}],'cv');
+put('f_ecg1',[
+  {t:'s',id:'ecg_rit',l:'Ritmo',o:[['','—'],['sin','Sinusal'],['fa','Fibrilación auricular'],['flut','Flúter auricular'],['mp','Ritmo de marcapasos'],['otro','Otro ritmo']]},
+  {id:'ecg_fc',l:'Frecuencia cardiaca',u:'lpm'},{id:'ecg_pr',l:'Intervalo PR',u:'ms'},{id:'ecg_qrs',l:'Duración del QRS',u:'ms'},
+  {id:'ecg_qt',l:'Intervalo QT medido',u:'ms'},{id:'ecg_eje',l:'Eje del QRS',u:'grados'},
+  {t:'s',id:'ecg_av',l:'Bloqueo AV de 2.º o 3.er grado',o:[['','No'],['m1','2.º grado Mobitz I (Wenckebach)'],['m2','2.º grado Mobitz II'],['21','2.º grado 2:1'],['hg','Avanzado o de alto grado'],['3','3.er grado (completo)']]}
+],'ecg');
+put('f_ecg2',[
+  {id:'ecg_pd',l:'Duración de la P',u:'ms'},{id:'ecg_p2',l:'Amplitud de la P en II',u:'mm'},{id:'ecg_ptf',l:'Fuerza terminal de la P en V1',u:'mm·ms'},
+  {id:'ecg_sv1',l:'S en V1',u:'mm'},{id:'ecg_rv5',l:'R en V5',u:'mm'},{id:'ecg_rv6',l:'R en V6',u:'mm'},
+  {id:'ecg_ravl',l:'R en aVL',u:'mm'},{id:'ecg_sv3',l:'S en V3',u:'mm'},{id:'ecg_sv4',l:'S en V4',u:'mm'},
+  {id:'ecg_sd',l:'S más profunda (cualquier derivación)',u:'mm'},{id:'ecg_rv1',l:'R en V1',u:'mm'},{id:'ecg_sv56',l:'S en V5 o V6 (la mayor)',u:'mm'}
+],'ecg');
+put('f_ecg3',[{t:'s',id:'ecg_morf',l:'Morfología del QRS ancho',o:[['','—'],['brd','Bloqueo de rama derecha'],['bri','Bloqueo de rama izquierda'],['inesp','Trastorno inespecífico de la conducción']]}],'ecg');
+put('f_ecg_cb',[{t:'c',id:'ecg_q',l:'Ondas Q patológicas'},{t:'c',id:'ecg_ste',l:'Elevación del ST'},{t:'c',id:'ecg_std',l:'Descenso del ST'},{t:'c',id:'ecg_tneg',l:'Ondas T negativas'},{t:'c',id:'ecg_strain',l:'Patrón de sobrecarga (ST-T en V5-V6)'},{t:'c',id:'ecg_lowv',l:'Bajo voltaje (<5 mm en miembros o <10 mm en precordiales)'},{t:'c',id:'ecg_delta',l:'Onda delta (preexcitación)'},{t:'c',id:'ecg_brug',l:'Patrón de Brugada tipo 1'}],'ecg');
 put('f_renal',[
   {t:'s',id:'eqSel',l:'FGe para clasificar',o:[['ckd09','CKD-EPI 2009 (por defecto)'],['auto','Automático: cr-cis 2021 si hay cistatina C; si no, CKD-EPI 2021'],['ckd21','CKD-EPI 2021'],['ekfc','EKFC'],['crcys','CKD-EPI cr-cis 2021'],['cys','CKD-EPI cistatina 2012']]},
   {t:'s',id:'kfreReg',l:'Calibración KFRE',o:[['non','Fuera de Norteamérica'],['na','Norteamérica']]}
@@ -1008,7 +1036,7 @@ function renderAnt(){const o=antSections();
   const ta=$('antTxt');ta.value=antText(false);ta.rows=ta.value.split('\n').length+4;}
 
 // ===== Pestañas =====
-const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['vasc','Arteriopatía periférica y aorta'],['cv','Patología cerebrovascular'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados'],['bib','Bibliografía']];
+const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['vasc','Arteriopatía periférica y aorta'],['cv','Patología cerebrovascular'],['ecg','ECG'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados'],['bib','Bibliografía']];
 const TGRP={ant:'Paciente',resumen:'Evaluación',presc:'Plan y documentos'};
 $('tabs').innerHTML=TABS.map((t,i)=>(TGRP[t[0]]?`<div class="grp">${TGRP[t[0]]}</div>`:'')+`<button type="button" role="tab" id="t-${t[0]}" aria-selected="false" data-t="${t[0]}"><span class="n">${i+1}</span><span>${t[1]}</span></button>`).join('');
 function showTab(name){if(!TABS.some(t=>t[0]===name))name='ant';
@@ -1107,9 +1135,10 @@ function compute(){
   R.frv=frv;R.hta=hta;
   // LOD, EVS, moduladores
   // Obesidad, AOS y MASLD
-  R.aos=aosCalc(S,R);R.hig=higCalc(S,R);R.ob=obCalc(S,R);R.cv=cvCalc(S,R);R.vasc=vascCalc(S,R);
+  R.aos=aosCalc(S,R);R.hig=higCalc(S,R);R.ob=obCalc(S,R);R.ecg=ecgCalc(S,R);R.cv=cvCalc(S,R);R.vasc=vascCalc(S,R);
   const lod=[],evs=[],mods=[];
   if(c('lvh'))lod.push('Hipertrofia ventricular izquierda');
+  else if(R.ecg&&R.ecg.lvh)lod.push('Hipertrofia ventricular izquierda por ECG ('+R.ecg.lvhBy.join(', ')+')');
   if(v('pwv')>10)lod.push('VOP c-f >10 m/s');
   if(A>=65&&S.sbp-S.dbp>=60)lod.push('Presión de pulso ≥60 mmHg');
   if(acr>30&&!R.ckd)lod.push('Albuminuria >30 mg/g');
@@ -1186,7 +1215,7 @@ function render(){
     `<div class="sum"><div class="k">KFRE 5 años</div><div class="v">${R.k4?pct((R.k8||R.k4).y5):'—'}</div><div class="s">${R.k4?(R.k8?'8 variables':'4 variables')+' · 2 años '+pct((R.k8||R.k4).y2):'Requiere FGe y CAC'}</div></div>`+(R.k4?(()=>{const kk=R.k8||R.k4,KK=kdigoKfre(kk,R.egfr,R.acr);const sm=KK.summary.charAt(0).toUpperCase()+KK.summary.slice(1);
       return `<div class="sum wide"><div class="widehead"><div class="k">Interpretación KFRE para atención primaria · KDIGO 2024</div><button type="button" data-copy="sumKfre">Copiar</button></div><div class="v">${sm}</div><div class="s" id="sumKfre">${kfrePCshort(S,R,kk,KK)}</div></div>`;})():'')
   ].join('');
-  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderOb(S,R);renderAos(S,R);renderHig(S,R);renderVasc(S,R);renderCv(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
+  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderOb(S,R);renderAos(S,R);renderHig(S,R);renderVasc(S,R);renderCv(S,R);renderEcg(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
 }
 const EQN={ckd21:'CKD-EPI 2021',ckd09:'CKD-EPI 2009',ekfc:'EKFC',crcys:'CKD-EPI cr-cis 2021',cys:'CKD-EPI cis 2012'};
 
@@ -1412,6 +1441,19 @@ const BIB=[
   ['Wang Y, Wang Y, Zhao X, et al. Clopidogrel with aspirin in acute minor stroke or transient ischemic attack. N Engl J Med. 2013;369:11-9.','Ensayo CHANCE: AAS + clopidogrel 21 días reduce la recurrencia tras ictus menor o AIT de alto riesgo.','10.1056/NEJMoa1215340'],
   ['Johnston SC, Easton JD, Farrant M, et al. Clopidogrel and aspirin in acute ischemic stroke and high-risk TIA. N Engl J Med. 2018;379:215-25.','Ensayo POINT: confirma el beneficio de la doble antiagregación precoz, con más hemorragias si se prolonga 90 días.','10.1056/NEJMoa1800410'],
   ['Fischer U, Koga M, Strbian D, et al. Early versus later anticoagulation for stroke with atrial fibrillation. N Engl J Med. 2023;388:2411-21.','Ensayo ELAN: iniciar el ACOD de forma precoz tras un ictus con FA es al menos tan seguro como hacerlo tarde.','10.1056/NEJMoa2303048']]],
+ ['Electrocardiograma',[
+  ['Surawicz B, Childers R, Deal BJ, et al. AHA/ACCF/HRS recommendations for the standardization and interpretation of the electrocardiogram: part III: intraventricular conduction disturbances. Circulation. 2009;119:e235-40.','Definiciones de bloqueos de rama, hemibloqueos y trastornos inespecíficos de la conducción.','10.1161/CIRCULATIONAHA.108.191095'],
+  ['Rautaharju PM, Surawicz B, Gettes LS, et al. AHA/ACCF/HRS recommendations for the standardization and interpretation of the electrocardiogram: part IV: the ST segment, T and U waves, and the QT interval. Circulation. 2009;119:e241-50.','Repolarización y QT: corrección por frecuencia y límites de QTc prolongado y corto.','10.1161/CIRCULATIONAHA.108.191096'],
+  ['Hancock EW, Deal BJ, Mirvis DM, et al. AHA/ACCF/HRS recommendations for the standardization and interpretation of the electrocardiogram: part V: electrocardiogram changes associated with cardiac chamber hypertrophy. Circulation. 2009;119:e251-61.','Criterios de hipertrofia ventricular y crecimiento auricular.','10.1161/CIRCULATIONAHA.108.191097'],
+  ['Sokolow M, Lyon TP. The ventricular complex in left ventricular hypertrophy as obtained by unipolar precordial and limb leads. Am Heart J. 1949;37:161-86.','Criterio de Sokolow-Lyon de HVI (SV1 + RV5/V6 ≥35 mm).','10.1016/0002-8703(49)90562-1'],
+  ['Casale PN, Devereux RB, Alonso DR, et al. Improved sex-specific criteria of left ventricular hypertrophy for clinical and computer interpretation of electrocardiograms: validation with autopsy findings. Circulation. 1987;75:565-72.','Voltaje de Cornell (RaVL + SV3 >2,8 mV en varones y >2,0 mV en mujeres), más sensible que Sokolow-Lyon.','10.1161/01.cir.75.3.565'],
+  ['Molloy TJ, Okin PM, Devereux RB, Kligfield P. Electrocardiographic detection of left ventricular hypertrophy by the simple QRS voltage-duration product. J Am Coll Cardiol. 1992;20:1180-6.','Producto de Cornell (voltaje × duración del QRS), mejora la sensibilidad para la HVI.','10.1016/0735-1097(92)90376-x'],
+  ['Peguero JG, Lo Presti S, Perez J, et al. Electrocardiographic criteria for the diagnosis of left ventricular hypertrophy. J Am Coll Cardiol. 2017;69:1694-703.','Criterio de Peguero-Lo Presti (S más profunda + SV4), con mayor sensibilidad que Cornell.','10.1016/j.jacc.2017.01.037'],
+  ['Sagie A, Larson MG, Goldberg RJ, et al. An improved method for adjusting the QT interval for heart rate (the Framingham Heart Study). Am J Cardiol. 1992;70:797-801.','Corrección lineal del QT de Framingham; Bazett sobrecorrige con FC alta e infracorrige con FC baja.','10.1016/0002-9149(92)90562-d'],
+  ['Zeppenfeld K, Tfelt-Hansen J, de Riva M, et al. 2022 ESC Guidelines for the management of patients with ventricular arrhythmias and the prevention of sudden cardiac death. Eur Heart J. 2022;43:3997-4126.','Criterios diagnósticos de QT largo y corto, Brugada y preexcitación, y estratificación del riesgo de muerte súbita.','10.1093/eurheartj/ehac262'],
+  ['Glikson M, Nielsen JC, Kronborg MB, et al. 2021 ESC Guidelines on cardiac pacing and cardiac resynchronization therapy. Eur Heart J. 2021;42:3427-520.','Indicaciones de marcapasos en bradicardia y bloqueo AV, y de resincronización según QRS y FEVI.','10.1093/eurheartj/ehab364'],
+  ['CredibleMeds. Lista de fármacos que prolongan el QT o producen torsade de pointes (consultado el 03/12/2026).','Clasificación de fármacos por riesgo de torsade de pointes, actualizada de forma continua.','','https://crediblemeds.org'],
+  ['BrugadaDrugs.org. Fármacos que deben evitarse en el síndrome de Brugada.','Lista de fármacos a evitar o usar con precaución en el síndrome de Brugada.','','https://www.brugadadrugs.org']]],
  ['Obesidad',[
   ['Rubino F, Cummings DE, Eckel RH, et al. Definition and diagnostic criteria of clinical obesity. Lancet Diabetes Endocrinol. 2025;13:221-62.','Comisión internacional que define la obesidad clínica (disfunción orgánica por exceso de adiposidad) frente a la preclínica, y exige confirmar el exceso de adiposidad más allá del IMC.','10.1016/S2213-8587(24)00316-4'],
   ['Gómez-Ambrosi J, Silva C, Catalán V, et al. Clinical usefulness of a new equation for estimating body fat. Diabetes Care. 2012;35:383-8.','Ecuación CUN-BAE para estimar el porcentaje de grasa corporal a partir de edad, sexo e IMC, validada en población española.','10.2337/dc11-1334'],
@@ -1516,7 +1558,7 @@ function cvCalc(S,R){const C={},A=S.age;C.tipo=s('cv_tipo');C.isch=C.tipo==='ait
   C.t=s('cv_t');C.toast=s('cv_toast');C.nihss=v('nihss');C.mrs=s('mrs');
   const cl=s('ab_cl'),du=s('ab_du');
   if(C.tipo==='ait'&&cl!==''&&du!==''&&ok(A)){C.abcd2=(A>=60?1:0)+((S.sbp>=140||S.dbp>=90)?1:0)+(+cl)+(+du)+(S.dm?1:0);C.abRisk=C.abcd2<=3?0:C.abcd2<=5?1:2;}
-  C.ce=C.toast==='ce'||c('a_fa');
+  C.ce=C.toast==='ce'||c('a_fa')||(R.ecg&&R.ecg.af);
   C.minor=(C.tipo==='isq'&&ok(C.nihss)&&C.nihss<=3)||(C.tipo==='ait'&&C.abcd2>=4);
   C.dapt=C.isch&&C.minor&&!C.ce&&(C.t==='1'||C.t==='2');
   if(ok(A)&&A<60&&C.isch){C.rope=(R.hta?0:1)+(S.dm?0:1)+(c('cv_prev')?0:1)+(S.smk===2?0:1)+(c('cv_cort')?1:0)+(A<30?5:A<40?4:A<50?3:2);}
@@ -1548,6 +1590,78 @@ function renderCv(S,R){const C=R.cv,V=R.vasc;let h='';
   if(C.isch||C.hem)rec.push('Conducción: no conducir hasta la valoración médica; con secuelas, revisar la aptitud según el Reglamento General de Conductores.');
   if(rec.length)h+=card('Recomendación','AHA/ASA 2021 · ESC 2024',`<ul class="reasons">${rec.map(x=>`<li>${x}</li>`).join('')}</ul>`);
   $('r_cv').innerHTML=h;}
+
+// ===== ECG: diagnósticos a partir de las mediciones =====
+const QTDRUG=/amiodarona|dronedarona|sotalol|flecainida|propafenona|haloperidol|citalopram|escitalopram|domperidona|ondansetr|azitromicina|claritromicina|eritromicina|levofloxacino|moxifloxacino|hidroxicloroquina|metadona|quetiapina|tiorida/i;
+const BRADYDRUG=/bisoprolol|carvedilol|metoprolol|atenolol|nebivolol|propranolol|verapamilo|diltiazem|digoxina|ivabradina|amiodarona|dronedarona|sotalol/i;
+function ecgCalc(S,R){const E={},X=S.sex;const n=id=>v(id);
+  E.rit=s('ecg_rit');E.af=E.rit==='fa'||E.rit==='flut';E.fc=n('ecg_fc');E.pr=n('ecg_pr');E.qrs=n('ecg_qrs');E.qt=n('ecg_qt');E.ax=n('ecg_eje');E.av=s('ecg_av');E.morf=s('ecg_morf');
+  E.any=!!E.rit||[E.fc,E.pr,E.qrs,E.qt,E.ax].some(ok)||!!E.av||['ecg_sv1','ecg_rv5','ecg_ravl','ecg_sv3','ecg_sd','ecg_pd','ecg_p2'].some(i=>ok(n(i)))||['ecg_q','ecg_ste','ecg_std','ecg_tneg','ecg_strain','ecg_lowv','ecg_delta','ecg_brug'].some(c);
+  if(ok(E.qt)&&ok(E.fc)&&E.fc>0){const RR=60/E.fc;E.qtcB=E.qt/Math.sqrt(RR);E.qtcF=E.qt/Math.cbrt(RR);E.qtcFr=E.qt+154*(1-RR);E.qtcH=E.qt+1.75*(E.fc-60);E.qtc=E.qtcF;
+    const lim=X==='f'?460:450;E.qtLim=lim;E.qtCat=E.qtc>=500?3:E.qtc>=lim?2:E.qtc<=360?1:0;}
+  const sv1=n('ecg_sv1'),rv5=n('ecg_rv5'),rv6=n('ecg_rv6'),ravl=n('ecg_ravl'),sv3=n('ecg_sv3'),sv4=n('ecg_sv4'),sd=n('ecg_sd'),rv1=n('ecg_rv1'),sv56=n('ecg_sv56');
+  const L=[],by=[];
+  if(ok(sv1)&&(ok(rv5)||ok(rv6))){E.sok=sv1+Math.max(rv5||0,rv6||0);L.push(['Sokolow-Lyon (SV1 + RV5/V6)',f(E.sok,1)+' mm','≥35 mm',E.sok>=35]);if(E.sok>=35)by.push('Sokolow-Lyon');}
+  if(ok(ravl)){L.push(['R en aVL',f(ravl,1)+' mm','≥11 mm',ravl>=11]);if(ravl>=11)by.push('R aVL');}
+  if(ok(ravl)&&ok(sv3)){E.corn=ravl+sv3;const cut=X==='f'?20:28;L.push(['Cornell (RaVL + SV3)',f(E.corn,1)+' mm','>'+cut+' mm',E.corn>cut]);if(E.corn>cut)by.push('Cornell');
+    if(ok(E.qrs)){E.cprod=(E.corn+(X==='f'?6:0))*E.qrs;L.push(['Producto de Cornell',f(E.cprod)+' mm·ms','>2.440 mm·ms',E.cprod>2440]);if(E.cprod>2440)by.push('producto de Cornell');}}
+  if(ok(sd)&&ok(sv4)){E.peg=sd+sv4;const cut=X==='f'?23:28;L.push(['Peguero-Lo Presti (SD + SV4)',f(E.peg,1)+' mm','≥'+cut+' mm',E.peg>=cut]);if(E.peg>=cut)by.push('Peguero-Lo Presti');}
+  E.lvhRows=L;E.lvhBy=by;E.lvh=by.length>0;
+  if(ok(rv1)&&ok(sv56)){E.rvhV=rv1+sv56;E.rvh=E.rvhV>10.5;}
+  E.lae=(n('ecg_pd')>=120)||(n('ecg_ptf')>=40);E.rae=n('ecg_p2')>=2.5;
+  const dx=[];const add=(lvl,t,m)=>dx.push({lvl,t,m});
+  // Ritmo y frecuencia
+  if(E.rit==='fa')add(2,'Fibrilación auricular','Calcular CHA₂DS₂-VA y valorar anticoagulación; control de frecuencia (objetivo en reposo <110 lpm). Si no constaba, marcar FA en Antecedentes.');
+  if(E.rit==='flut')add(2,'Flúter auricular','Mismo riesgo embólico que la FA: CHA₂DS₂-VA y anticoagulación; la ablación del istmo cavotricuspídeo es muy eficaz.');
+  if(ok(E.fc)){if(E.fc<50)add(E.fc<40?2:1,`Bradicardia (${f(E.fc)} lpm)`,'Valorar síntomas, fármacos bradicardizantes, hipotiroidismo e hiperpotasemia. Con síntomas atribuibles y sin causa reversible, valorar marcapasos (ESC 2021).');
+    else if(E.fc>100)add(1,`Taquicardia (${f(E.fc)} lpm)`,'Buscar causa (fiebre, anemia, hipovolemia, hipertiroidismo, dolor) o taquiarritmia.');}
+  // Conducción AV
+  if(ok(E.pr)&&!E.af){if(E.pr>200)add(E.pr>300?1:0,`Bloqueo AV de 1.er grado (PR ${f(E.pr)} ms)`,'Generalmente benigno; vigilar si se asocia a bloqueo de rama (enfermedad del sistema de conducción) y revisar fármacos.');
+    else if(E.pr<120)add(c('ecg_delta')?2:0,c('ecg_delta')?'Preexcitación (patrón de Wolff-Parkinson-White)':`PR corto (${f(E.pr)} ms)`,c('ecg_delta')?'Derivar a cardiología para estratificar el riesgo de la vía accesoria; evitar frenadores del nodo AV si hay FA preexcitada.':'Sin onda delta suele ser una variante de la normalidad.');}
+  const AVN={m1:'Bloqueo AV de 2.º grado Mobitz I',m2:'Bloqueo AV de 2.º grado Mobitz II',21:'Bloqueo AV 2:1',hg:'Bloqueo AV avanzado',3:'Bloqueo AV completo'};
+  if(E.av)add(E.av==='m1'?1:3,AVN[E.av],E.av==='m1'?'Suele ser nodal y benigno si es asintomático; revisar fármacos. Marcapasos si da síntomas.':'Bloqueo infranodal o de alto grado: derivación urgente; el marcapasos está indicado aunque sea asintomático, descartadas causas reversibles (ESC 2021).');
+  // QRS y eje
+  if(ok(E.qrs)){if(E.qrs>=120){const m={brd:'Bloqueo completo de rama derecha',bri:'Bloqueo completo de rama izquierda',inesp:'Trastorno inespecífico de la conducción intraventricular'}[E.morf]||'QRS ancho (≥120 ms): indica la morfología';
+      add(E.morf==='bri'?2:1,m+` (QRS ${f(E.qrs)} ms)`,E.morf==='bri'?'Sugiere cardiopatía estructural: ecocardiograma. Impide valorar la HVI por voltaje y la isquemia en el ECG; QRS ≥150 ms con FEVI ≤35 % e IC: valorar resincronización.':E.morf==='brd'?'Frecuente y a menudo sin cardiopatía; ecocardiograma si hay síntomas o se asocia a hemibloqueo (bloqueo bifascicular).':'Asociado a cardiopatía estructural; valorar ecocardiograma.');}
+    else if(E.qrs>=110)add(0,`QRS ${f(E.qrs)} ms: bloqueo incompleto de rama o retraso de la conducción`,'Habitualmente sin significado patológico aislado.');}
+  if(ok(E.ax)){const nq=!(E.qrs>=120)||E.morf==='brd';
+    if(E.ax<=-45&&E.ax>=-90&&nq){E.hbai=true;add(0,`Hemibloqueo anterior izquierdo (eje ${f(E.ax)}°)`,'Frecuente en HTA y cardiopatía; aislado no requiere tratamiento.');}
+    else if(E.ax<-30&&E.ax>=-90)add(0,`Desviación izquierda del eje (${f(E.ax)}°)`,'Valorar HVI, hemibloqueo anterior o infarto inferior.');
+    else if(E.ax>=90&&E.ax<=180){E.hbpi=nq&&!E.rvh;add(1,E.hbpi?`Posible hemibloqueo posterior izquierdo (eje ${f(E.ax)}°)`:`Desviación derecha del eje (${f(E.ax)}°)`,'Descartar crecimiento del ventrículo derecho, EPOC o embolia pulmonar antes de diagnosticar hemibloqueo posterior.');}
+    else if(E.ax<-90||E.ax>180)add(1,`Eje extremo (${f(E.ax)}°)`,'Comprobar la colocación de los electrodos; puede indicar ritmo ventricular o cardiopatía.');}
+  if(E.morf==='brd'&&(E.hbai||E.hbpi))add(ok(E.pr)&&E.pr>200?2:1,'Bloqueo bifascicular'+(ok(E.pr)&&E.pr>200?' con PR largo':''),'Riesgo de progresión a bloqueo AV avanzado: ante síncope, estudio electrofisiológico o Holter (ESC 2021).');
+  // Hipertrofia y crecimientos
+  if(E.lvh)add(c('ecg_strain')?2:1,'Hipertrofia ventricular izquierda por ECG'+(c('ecg_strain')?' con patrón de sobrecarga':''),'Lesión de órgano diana de la HTA (tabla 5): eleva el riesgo vascular. Confirmar con ecocardiograma (masa ventricular); intensificar el control de la PA (IECA o ARA-II).'+(E.morf==='bri'?' Con bloqueo de rama izquierda los criterios de voltaje pierden validez.':''));
+  else if(L.length&&!E.lvh)add(0,'Sin criterios de voltaje de HVI','Los criterios de ECG son muy específicos pero poco sensibles: un ECG normal no descarta HVI.');
+  if(E.rvh)add(1,`Crecimiento ventricular derecho (RV1 + SV5/V6 ${f(E.rvhV,1)} mm)`,'Valorar hipertensión pulmonar, EPOC, SAOS o valvulopatía: ecocardiograma.');
+  if(E.lae)add(0,'Crecimiento auricular izquierdo','Se asocia a HTA, valvulopatía mitral y disfunción diastólica; marcador de riesgo de FA.');
+  if(E.rae)add(0,'Crecimiento auricular derecho (P pulmonale)','Valorar EPOC, hipertensión pulmonar o valvulopatía tricuspídea.');
+  // QT
+  if(E.qtCat!=null){if(E.qtCat>=2)add(E.qtCat===3?3:2,`QTc prolongado (Fridericia ${f(E.qtc)} ms)`,(E.qtCat===3?'QTc ≥500 ms: alto riesgo de torsade de pointes. ':'')+'Revisar fármacos que alargan el QT (CredibleMeds), potasio, magnesio y calcio; descartar síndrome de QT largo congénito (QTc ≥480 ms, o ≥460 ms con síncope arrítmico; ESC 2022).'+(E.qrs>=120?' Con QRS ancho el QT se sobrestima: valorar el JT.':''));
+    else if(E.qtCat===1)add(1,`QTc corto (Fridericia ${f(E.qtc)} ms)`,'Descartar hipercalcemia, digoxina o síndrome de QT corto (QTc ≤360 ms con antecedentes de arritmia o muerte súbita familiar; ESC 2022).');}
+  // Repolarización y otros
+  if(c('ecg_q'))add(2,'Ondas Q patológicas','Sugieren infarto de miocardio previo: confirmar con ecocardiograma; si se confirma, es enfermedad coronaria establecida (riesgo muy alto).');
+  if(c('ecg_ste'))add(3,'Elevación del ST','Con dolor torácico, descartar síndrome coronario agudo de forma urgente. Sin clínica: repolarización precoz, pericarditis, aneurisma ventricular o HVI.');
+  if(c('ecg_std')||c('ecg_tneg'))if(!(E.lvh&&c('ecg_strain')))add(1,'Alteraciones de la repolarización (ST-T)','Inespecíficas: valorar isquemia, HVI, fármacos (digoxina) o alteraciones iónicas; correlacionar con la clínica.');
+  if(c('ecg_lowv'))add(1,'Bajo voltaje del QRS','Valorar obesidad, EPOC, derrame pericárdico, hipotiroidismo o amiloidosis (sobre todo con pared ventricular engrosada en el ecocardiograma).');
+  if(c('ecg_brug'))add(3,'Patrón de Brugada tipo 1','Derivar a cardiología (unidad de arritmias); evitar fármacos que lo desenmascaran (brugadadrugs.org) y tratar la fiebre de forma precoz.');
+  E.dx=dx.sort((a,b)=>b.lvl-a.lvl);
+  // Fármacos del tratamiento actual
+  const names=(typeof TTO!=='undefined'?TTO:[]).map(t=>t.n);E.qtDrugs=names.filter(x=>QTDRUG.test(x));E.brDrugs=names.filter(x=>BRADYDRUG.test(x));
+  return E;}
+function renderEcg(S,R){const E=R.ecg;let h='';
+  if(!E||!E.any){$('r_ecg').innerHTML=card('Interpretación del ECG','','<div class="note">Introduce las mediciones del ECG: ritmo, frecuencia, intervalos, eje y voltajes.</div>');return;}
+  const rows=[E.rit?['Ritmo',{sin:'Sinusal',fa:'Fibrilación auricular',flut:'Flúter auricular',mp:'Marcapasos',otro:'Otro'}[E.rit]]:null,ok(E.fc)?['Frecuencia',f(E.fc)+' lpm']:null,ok(E.pr)?['PR',f(E.pr)+' ms']:null,ok(E.qrs)?['QRS',f(E.qrs)+' ms']:null,ok(E.ax)?['Eje',f(E.ax)+'°']:null];
+  h+=card('Ritmo, conducción y eje','AHA/ACCF/HRS 2009',kv(rows));
+  if(ok(E.qtc))h+=card('Intervalos y QTc','',`<div class="big">${f(E.qtc)} <small>ms (Fridericia)</small></div><div>${chip(['c0','cw','c1','c2'][E.qtCat],['Normal','QTc corto','QTc prolongado','QTc ≥500 ms'][E.qtCat])}</div>`+kv([['QT medido',f(E.qt)+' ms'],['Bazett',f(E.qtcB)+' ms'],['Framingham',f(E.qtcFr)+' ms'],['Hodges',f(E.qtcH)+' ms'],['Límite (sexo)','<'+E.qtLim+' ms']])+(E.fc>90||E.fc<60?'<div class="note">Con frecuencias <60 o >90 lpm, Bazett corrige mal; se usa Fridericia.</div>':''));
+  if(E.lvhRows.length||E.rvh!=null||E.lae||E.rae)h+=card('Hipertrofia y crecimiento de cavidades','',(E.lvhRows.length?`<div class="scroll"><table><thead><tr><th>Criterio de HVI</th><th>Valor</th><th>Umbral</th><th></th></tr></thead><tbody>${E.lvhRows.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]?chip('c1','Cumple'):chip('c0','No')}</td></tr>`).join('')}</tbody></table></div>`:'')+kv([E.rvh!=null?['Crecimiento VD (RV1 + SV5/V6)',f(E.rvhV,1)+' mm'+(E.rvh?' · >10,5 mm':' · normal')]:null,E.lae?['Aurícula izquierda','P ≥120 ms o fuerza terminal en V1 ≥40 mm·ms']:null,E.rae?['Aurícula derecha','P en II ≥2,5 mm']:null]));
+  h+=card('Diagnósticos electrocardiográficos','',E.dx.length?`<ul class="reasons">${E.dx.map(d=>`<li>${chip(['c0','cw','c1','c3'][d.lvl],d.t)}<span class="sr">:</span> ${d.m}</li>`).join('')}</ul>`:'<div class="note">ECG sin hallazgos patológicos con las mediciones introducidas.</div>');
+  const fx=[];if(E.qtCat>=2&&E.qtDrugs.length)fx.push('Fármacos del tratamiento actual que pueden alargar el QT: '+E.qtDrugs.join(', ')+'.');
+  if((E.fc<50||E.av)&&E.brDrugs.length)fx.push('Fármacos bradicardizantes en el tratamiento actual: '+E.brDrugs.join(', ')+'.');
+  if(E.af&&!c('a_fa'))fx.push('La FA no consta en Antecedentes: márcala para calcular el CHA₂DS₂-VA y la dosis de ACOD.');
+  if(E.lvh&&!c('lvh'))fx.push('La HVI por ECG ya se cuenta como lesión de órgano diana en la clasificación del riesgo.');
+  if(fx.length)h+=card('Recomendación','ESC 2021 · ESC 2022',`<ul class="reasons">${fx.map(x=>`<li>${x}</li>`).join('')}</ul>`);
+  $('r_ecg').innerHTML=h;}
 
 // ===== Resumen del riesgo =====
 function renderResumen(S,R){const A=S.age;let h='';
@@ -1588,6 +1702,7 @@ function renderResumen(S,R){const A=S.age;let h='';
     if(Q&&ok(Q.iah))cm.push(['Apnea del sueño',Q.dx?'AOS '+Q.sev.toLowerCase()+' (IAH '+f(Q.iah,1)+')'+(Q.cpap?' · con CPAP':''):'No confirmada (IAH '+f(Q.iah,1)+')']);
     else if(Q&&Q.sbAny)cm.push(['Apnea del sueño','STOP-Bang '+Q.sb+'/8 · riesgo '+['bajo','intermedio','alto'][Q.sbRisk]]);
     if(H&&(H.type||H.risk!=null))cm.push(['Hígado graso',(H.type||'Esteatosis no evaluada')+(H.risk!=null?' · fibrosis: riesgo '+['bajo','intermedio','alto'][H.risk]+' ('+H.src+')':'')]);
+    if(R.ecg&&R.ecg.dx&&R.ecg.dx.some(d=>d.lvl>=1))cm.push(['ECG',R.ecg.dx.filter(d=>d.lvl>=1).map(d=>d.t).join(' · ')]);
     if(R.cv&&R.cv.tipo)cm.push(['Cerebrovascular',{ait:'AIT',isq:'Ictus isquémico',hic:'Hemorragia intracerebral',hsa:'Hemorragia subaracnoidea'}[R.cv.tipo]+(R.cv.isch&&R.cv.toast?' · '+{ga:'gran arteria',ce:'cardioembólico',lac:'lacunar',otr:'otra causa',ind:'ESUS'}[R.cv.toast]:'')+(R.cv.mrs!==''?' · Rankin '+R.cv.mrs:'')]);
     {const V=R.vasc;if(V&&(V.pad||V.car>=50||V.aaa||V.ascDil))cm.push(['Arterias y aorta',[V.pad?(V.sympt?'EAP sintomática':'EAP asintomática'):'',V.car>=50?'estenosis carotídea ≥50 %':'',V.aaa?'aneurisma de aorta abdominal '+f(V.aoAbd)+' mm':'',V.ascDil?'aorta ascendente '+f(V.aoAsc)+' mm':'',V.poly?'enfermedad polivascular':''].filter(Boolean).join(' · ')]);}
     if(cm.length)h+=card('Comorbilidades metabólicas y vasculares','Obesidad · AOS · MASLD · arterias',kv(cm)); }
@@ -1606,6 +1721,7 @@ function renderResumen(S,R){const A=S.age;let h='';
   if(R.ckd&&ok(R.acr)&&R.acr>=30)pr.push('ERC con albuminuria: IECA o ARA-II a dosis máxima tolerada e iSGLT2; finerenona si hay DM2 y persiste la albuminuria.');
   if(R.aos&&R.aos.dx&&R.aos.iah>=15&&!R.aos.cpap)pr.push('Apnea del sueño con IAH ≥15/h sin CPAP: valorar el tratamiento.');
   if(R.aos&&!ok(R.aos.iah)&&R.aos.sbRisk===2)pr.push('STOP-Bang de riesgo alto: solicitar poligrafía respiratoria.');
+  if(R.ecg&&R.ecg.dx){R.ecg.dx.filter(d=>d.lvl===3).forEach(d=>pr.push(d.t+': '+d.m.charAt(0).toLowerCase()+d.m.slice(1).split('. ')[0]+'.'));}
   if(R.cv){if(R.cv.dapt)pr.push('Ictus menor o AIT de alto riesgo reciente: doble antiagregación 21 días.');if(R.cv.isch&&R.cv.ce)pr.push('Ictus cardioembólico: anticoagulación oral.');if(R.cv.needMon)pr.push('Ictus sin causa definida: monitorización ECG prolongada para descartar FA.');}
   if(R.vasc){const V=R.vasc;if(V.clti||V.cltiHemo.length)pr.push('Isquemia crónica que amenaza la extremidad: derivación preferente a cirugía vascular.');
     if(V.carSym&&V.car>=50&&V.car<100)pr.push('Estenosis carotídea sintomática ≥50 %: valoración urgente para revascularización.');
@@ -2101,7 +2217,7 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
       if(O&&O.excess)cm.push({clinica:'obesidad clínica',probable:'obesidad (posible obesidad clínica)',preclinica:'obesidad preclínica'}[O.status]);
       if(Q&&Q.dx)cm.push('apnea obstructiva del sueño '+Q.sev.toLowerCase()+(Q.cpap?' con CPAP':''));
       if(H&&H.type)cm.push(bLc(H.type)+(H.risk!=null?' con riesgo '+['bajo','intermedio','alto'][H.risk]+' de fibrosis':''));
-      {const V=R.vasc;if(V){if(V.pad)cm.push(V.sympt?'EAP sintomática':'EAP asintomática');if(V.car>=50)cm.push('estenosis carotídea ≥50 %');if(V.aaa)cm.push('aneurisma de aorta abdominal ('+f(V.aoAbd)+' mm)');if(V.ascDil)cm.push('aorta ascendente dilatada ('+f(V.aoAsc)+' mm)');if(V.poly)cm.push('enfermedad polivascular');}if(R.cv&&R.cv.tipo)cm.push({ait:'AIT',isq:'ictus isquémico',hic:'hemorragia intracerebral',hsa:'hemorragia subaracnoidea'}[R.cv.tipo]);}
+      {const V=R.vasc;if(V){if(V.pad)cm.push(V.sympt?'EAP sintomática':'EAP asintomática');if(V.car>=50)cm.push('estenosis carotídea ≥50 %');if(V.aaa)cm.push('aneurisma de aorta abdominal ('+f(V.aoAbd)+' mm)');if(V.ascDil)cm.push('aorta ascendente dilatada ('+f(V.aoAsc)+' mm)');if(V.poly)cm.push('enfermedad polivascular');}if(R.ecg&&R.ecg.dx&&R.ecg.dx.some(d=>d.lvl>=1))cm.push('ECG con '+bJoin(R.ecg.dx.filter(d=>d.lvl>=1).map(d=>bLc(d.t.replace(/ \(.*\)$/,'').replace(' por ECG','')))));if(R.cv&&R.cv.tipo)cm.push({ait:'AIT',isq:'ictus isquémico',hic:'hemorragia intracerebral',hsa:'hemorragia subaracnoidea'}[R.cv.tipo]);}
       if(cm.length)P.push('Comorbilidades metabólicas y vasculares: '+bJoin(cm)+'.');}
     {const sc=[...($('rsum')||document).querySelectorAll(':scope > section.res')].find(x=>/^Prioridades/.test(norm(x.querySelector('h2').childNodes[0].textContent)));
       const L=sc?[...sc.querySelectorAll('ul.reasons > li')].map(li=>norm(li.textContent)).filter(Boolean):[];
@@ -2192,6 +2308,12 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
     const sc=[C.abcd2!=null?`ABCD² ${C.abcd2}/7 (riesgo ${['bajo','moderado','alto'][C.abRisk]})`:'',C.rope!=null&&c('cv_pfo')?`RoPE ${C.rope}/10`:''].filter(Boolean);if(sc.length)P.push(bCap(bJoin(sc))+'.');
     const rc=bRec('r_cv','Recomendación');if(rc)P.push(rc);
     if(!P.length)P.push('Sin patología cerebrovascular registrada.');break;}
+  case 'ecg':{const E=R.ecg;if(!E||!E.any){P.push('Sin ECG introducido.');break;}
+    const a=[E.rit?({sin:'ritmo sinusal',fa:'fibrilación auricular',flut:'flúter auricular',mp:'ritmo de marcapasos',otro:'otro ritmo'})[E.rit]:'',ok(E.fc)?f(E.fc)+' lpm':'',ok(E.pr)?'PR '+f(E.pr)+' ms':'',ok(E.qrs)?'QRS '+f(E.qrs)+' ms':'',ok(E.ax)?'eje '+f(E.ax)+'°':'',ok(E.qtc)?'QTc '+f(E.qtc)+' ms (Fridericia)':''].filter(Boolean);
+    P.push('ECG: '+a.join(', ')+'.');
+    if(E.dx.length)P.push('Diagnósticos: '+bJoin(E.dx.map(d=>bLc(d.t)))+'.');else P.push('Sin hallazgos patológicos.');
+    if(E.lvh)P.push('Criterios de HVI: '+bJoin(E.lvhBy)+'.');
+    const rc=bRec('r_ecg','Recomendación');if(rc)P.push(rc);break;}
   case 'life':{
     let a=S.smk===2?'Fumador activo':S.smk===1?'Exfumador':S.smk===0?'Nunca fumador':'';
     if(S.smk===2){const x=[ok(R.packs)?f(R.packs,1)+' paquetes-año':'',R.fag!=null?'Fagerström '+R.fag+'/10':'',R.hsi!=null?'HSI '+R.hsi+'/6 (dependencia '+(R.hsi<=2?'baja':R.hsi<=4?'moderada':'alta')+')':''].filter(Boolean);
