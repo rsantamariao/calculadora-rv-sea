@@ -89,6 +89,7 @@ nav.tabs button[aria-selected=true] .n{background:var(--accent);border-color:var
 .panel.one{grid-template-columns:minmax(0,1fr)!important}
 .col.rescol{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:start}
 .box a,.note a{color:var(--accent)}
+.scl{background:var(--accent-soft);border-radius:6px;padding:8px 10px;margin:0 0 10px;font-size:12.5px;line-height:1.45}.scl p{margin:2px 0}.scl strong{color:var(--accent)}details.scld .scl{margin-top:4px}
 ol.bib{margin:0;padding-left:26px;display:grid;gap:12px}ol.bib li{padding-left:4px}.bref{font-weight:600;line-height:1.4}.bsum{color:var(--muted);margin-top:2px}.blink{margin-top:3px;font-size:12.5px;font-family:var(--mono)}.blink a{color:var(--accent);word-break:break-all}
 .st{white-space:nowrap}
 .opts{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
@@ -205,7 +206,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
         <div class="grid" id="f_comTxt"></div>
         <p class="note">Las que modifican el riesgo (SAHOS, hígado graso, enfermedades inflamatorias, VIH, cáncer, EPOC, trastorno mental grave, menopausia precoz, HTA del embarazo, aneurisma de aorta) marcan su casilla en Factores moduladores, en la pestaña Datos clínicos.</p></section>
       <section class="card box"><h2>Tabaquismo</h2><div class="grid" id="f_smkA"></div><div class="grid" id="f_tab"></div><div class="grid" id="f_smkB"></div></section>
-      <section class="card box"><h2>Consumo de alcohol <span class="ref">1 UBE = 10 g</span></h2><div class="grid" id="f_alcA"></div><div class="grid" id="f_alc"></div><h3>AUDIT-C</h3><div class="grid" id="f_audit"></div></section>
+      <section class="card box"><h2>Consumo de alcohol <span class="ref">1 UBE = 10 g</span></h2><div class="grid" id="f_alcA"></div><div class="grid" id="f_alc"></div><h3>AUDIT-C</h3><div data-scl="auditc"></div><div class="grid" id="f_audit"></div></section>
     </div>
     <div class="col"><section class="card box"><h2>Resumen de antecedentes</h2><p class="preview" id="antPrev"></p><p class="note">El texto completo, con el tratamiento, está al final de la pestaña Tratamiento.</p></section></div>
   </div>
@@ -239,7 +240,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
     </div>
     <div class="col">
       <section class="card box"><h2>Lesión de órgano diana, imagen y enfermedad vascular <span class="ref">Tablas 5 y 7</span></h2><div class="grid" id="d_img"></div><div class="checks" id="d_img_cb"></div><p class="note">Cardiopatía isquémica, ictus y EAP se marcan en Antecedentes.</p></section>
-      <section class="card box"><h2>Índice tobillo/brazo</h2><div class="grid" id="f_itb"></div><p class="note">Se usa la PAS braquial más alta y, en cada pierna, la más alta entre pedia y tibial posterior. Si rellenas «ITB más bajo» arriba, prevalece ese valor.</p></section>
+      <section class="card box"><h2>Índice tobillo/brazo</h2><div data-scl="itb"></div><div class="grid" id="f_itb"></div><p class="note">Se usa la PAS braquial más alta y, en cada pierna, la más alta entre pedia y tibial posterior. Si rellenas «ITB más bajo» arriba, prevalece ese valor.</p></section>
       <section class="card box"><h2>Factores moduladores del riesgo <span class="ref">Tabla 7, nota b</span></h2><div class="checks" id="f_mod"></div><div id="autoMods" class="note"></div></section>
       <section class="card box"><h2>Criterios de riesgo extremo <span class="ref">ESC/EAS 2025</span></h2><div class="checks" id="f_ext"></div></section>
     </div>
@@ -271,8 +272,8 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <div class="panel" data-tab="lip" hidden>
     <div class="col">
       <section class="card box"><h2>Datos lipídicos</h2><p class="note">El perfil lipídico, la Lp(a) y las apolipoproteínas se introducen en <a href="#datos">Datos clínicos</a>.</p></section>
-      <section class="card box"><h2>Dutch Lipid Clinic Network <span class="ref">Anexo 6</span></h2><div class="checks" id="f_dlcn"></div><p class="note">El cLDL puntúa con el valor basal sin tratamiento (estimado a partir del tratamiento actual si lo hay).</p></section>
-      <section class="card box"><h2>Indicación de iPCSK9 según la SEA <span class="ref">Tabla 13</span></h2><div class="grid" id="f_pcsk"></div></section>
+      <section class="card box"><h2>Dutch Lipid Clinic Network <span class="ref">Anexo 6</span></h2><div data-scl="dlcn"></div><div class="checks" id="f_dlcn"></div><p class="note">El cLDL puntúa con el valor basal sin tratamiento (estimado a partir del tratamiento actual si lo hay).</p></section>
+      <section class="card box"><h2>Indicación de iPCSK9 según la SEA <span class="ref">Tabla 13</span></h2><div data-scl="pcsk"></div><div class="grid" id="f_pcsk"></div></section>
     </div>
     <div class="col" id="r_lip"></div>
   </div>
@@ -287,7 +288,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
     <div class="col">
       <section class="card box"><h2>Datos de otras pestañas</h2><div id="obIn"></div><p class="note">Peso y talla, en la banda superior; perímetros abdominal y de cadera, en <a href="#datos">Datos clínicos</a>.</p></section>
       <section class="card box"><h2>Composición corporal e historia ponderal</h2><div class="grid" id="f_obA"></div></section>
-      <section class="card box"><h2>Disfunción orgánica atribuible a la obesidad <span class="ref">Lancet Diabetes Endocrinol 2025</span></h2><p class="use"><strong>Para qué:</strong> distinguir obesidad clínica (enfermedad por el exceso de adiposidad) de obesidad preclínica (riesgo sin disfunción). Marca solo lo que atribuyas a la obesidad.</p><div id="obAuto" class="note"></div><div class="checks" id="f_obC"></div></section>
+      <section class="card box"><h2>Disfunción orgánica atribuible a la obesidad <span class="ref">Lancet Diabetes Endocrinol 2025</span></h2><div data-scl="obclin"></div><div id="obAuto" class="note"></div><div class="checks" id="f_obC"></div></section>
     </div>
     <div class="col" id="r_ob"></div>
   </div>
@@ -296,8 +297,8 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <div class="panel" data-tab="aos" hidden>
     <div class="col">
       <section class="card box"><h2>Datos de otras pestañas</h2><div id="aosIn"></div><p class="note">El perímetro del cuello se introduce en <a href="#datos">Datos clínicos</a>.</p></section>
-      <section class="card box"><h2>STOP-Bang <span class="ref">cribado</span></h2><p class="use"><strong>Cuándo usarlo:</strong> cribado de apnea del sueño en consulta, sobre todo con HTA resistente, FA, obesidad o somnolencia. Presión arterial, IMC, edad, cuello y sexo puntúan solos.</p><div class="checks" id="f_sb"></div></section>
-      <section class="card box"><h2>Escala de somnolencia de Epworth</h2><p class="use">¿Con qué probabilidad se adormilaría en estas situaciones? 0 nunca, 1 baja, 2 moderada, 3 alta.</p><div class="grid" id="f_ep"></div></section>
+      <section class="card box"><h2>STOP-Bang <span class="ref">cribado</span></h2><div data-scl="stopbang"></div><div class="checks" id="f_sb"></div></section>
+      <section class="card box"><h2>Escala de somnolencia de Epworth</h2><div data-scl="epworth"></div><p class="use">¿Con qué probabilidad se adormilaría en estas situaciones? 0 nunca, 1 baja, 2 moderada, 3 alta.</p><div class="grid" id="f_ep"></div></section>
       <section class="card box"><h2>Estudio de sueño y tratamiento</h2><div class="grid" id="f_psg"></div><div class="checks" id="f_psg_cb"></div></section>
     </div>
     <div class="col" id="r_aos"></div>
@@ -315,9 +316,9 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <!-- 5 Tabaco y estilo de vida -->
   <div class="panel" data-tab="life" hidden>
     <div class="col">
-      <section class="card box"><h2>Test de Fagerström <span class="ref">Anexos 7 y 8</span></h2><p class="note">El consumo de tabaco y de alcohol se registra en la pestaña Antecedentes.</p><div class="grid" id="f_fag"></div></section>
-      <section class="card box"><h2>MEDAS · adherencia a la dieta mediterránea <span class="ref">Anexo 3</span></h2><div class="checks" id="f_medas"></div></section>
-      <section class="card box"><h2>IPAQ · actividad física <span class="ref">Anexo 4</span></h2><div class="grid" id="f_ipaq"></div></section>
+      <section class="card box"><h2>Test de Fagerström <span class="ref">Anexos 7 y 8</span></h2><div data-scl="fag"></div><p class="note">El consumo de tabaco y de alcohol se registra en la pestaña Antecedentes.</p><div class="grid" id="f_fag"></div></section>
+      <section class="card box"><h2>MEDAS · adherencia a la dieta mediterránea <span class="ref">Anexo 3</span></h2><div data-scl="medas"></div><div class="checks" id="f_medas"></div></section>
+      <section class="card box"><h2>IPAQ · actividad física <span class="ref">Anexo 4</span></h2><div data-scl="ipaq"></div><div class="grid" id="f_ipaq"></div></section>
     </div>
     <div class="col" id="r_life"></div>
   </div>
@@ -325,7 +326,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <!-- 6 FA -->
   <div class="panel" data-tab="fa" hidden>
     <div class="col">
-      <section class="card box"><h2>CHA₂DS₂-VA <span class="ref">Tabla 33</span></h2><div class="checks" id="f_cha"></div><div hidden id="f_hidfa"></div><div id="chaAuto" class="note"></div></section>
+      <section class="card box"><h2>CHA₂DS₂-VA <span class="ref">Tabla 33</span></h2><div data-scl="cha"></div><div class="checks" id="f_cha"></div><div hidden id="f_hidfa"></div><div id="chaAuto" class="note"></div></section>
       <section class="card box"><h2>Dosis de ACOD <span class="ref">Tabla 35</span></h2><div class="checks" id="f_doac"></div><p class="note">Usa edad, peso y creatinina del paciente; el aclaramiento es el de Cockcroft-Gault.</p></section>
     </div>
     <div class="col" id="r_fa"></div>
@@ -335,11 +336,11 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <div class="panel" data-tab="frag" hidden>
     <div class="col">
       <section class="card box"><h2>¿Qué escala elegir?</h2><p class="note">Para cribar en consulta basta una escala rápida (FRAIL o CFS). Si el cribado es positivo o se va a decidir la intensidad del tratamiento, confirma con una prueba objetiva (SPPB o fenotipo de Fried). El Barthel no mide fragilidad sino dependencia: complementa a las anteriores.</p></section>
-      <section class="card box"><h2>Escala Clínica de Fragilidad <span class="ref">CFS · Rockwood</span></h2><p class="use"><strong>Cuándo usarla:</strong> juicio clínico global en segundos, sin pruebas. Útil en hospitalización, urgencias y para decidir la intensidad terapéutica. Puntúa la situación de 2 semanas antes de la enfermedad aguda.</p><div class="grid" id="f_cfs"></div></section>
-      <section class="card box"><h2>Escala FRAIL <span class="ref">Morley</span></h2><p class="use"><strong>Cuándo usarla:</strong> cribado de primera línea en atención primaria o consulta externa. Cinco preguntas autorreferidas, menos de 2 minutos; se puede hacer por teléfono.</p><div class="checks" id="f_frail"></div></section>
-      <section class="card box"><h2>Fenotipo de Fried</h2><p class="use"><strong>Cuándo usarla:</strong> confirmar fragilidad física con criterios objetivos y en investigación (es la definición de referencia). Requiere dinamómetro y medir la velocidad de marcha.</p><div class="checks" id="f_fried"></div><div class="grid" id="f_fried_n"></div><p class="note">Lentitud y debilidad se marcan solas con la velocidad de marcha del SPPB (≤0,8 m/s) y la dinamometría (puntos de corte de Fried por sexo e IMC).</p></section>
-      <section class="card box"><h2>SPPB · batería corta de desempeño físico</h2><p class="use"><strong>Cuándo usarla:</strong> evaluar la función física con una prueba objetiva en mayores de 70 años autónomos. Predice discapacidad, caídas y hospitalización, y sirve para indicar y seguir un programa de ejercicio multicomponente. Unos 10 minutos.</p><div class="grid" id="f_sppb"></div><div class="checks" id="f_sppb_cb"></div></section>
-      <section class="card box"><h2>Índice de Barthel</h2><p class="use"><strong>Cuándo usarla:</strong> medir la dependencia en actividades básicas de la vida diaria cuando ya hay deterioro funcional. No detecta fragilidad incipiente; orienta sobre necesidades de cuidados y pronóstico.</p><div class="grid" id="f_barthel"></div></section>
+      <section class="card box"><h2>Escala Clínica de Fragilidad <span class="ref">CFS · Rockwood</span></h2><div data-scl="cfs"></div><div class="grid" id="f_cfs"></div></section>
+      <section class="card box"><h2>Escala FRAIL <span class="ref">Morley</span></h2><div data-scl="frail"></div><div class="checks" id="f_frail"></div></section>
+      <section class="card box"><h2>Fenotipo de Fried</h2><div data-scl="fried"></div><div class="checks" id="f_fried"></div><div class="grid" id="f_fried_n"></div><p class="note">Lentitud y debilidad se marcan solas con la velocidad de marcha del SPPB (≤0,8 m/s) y la dinamometría (puntos de corte de Fried por sexo e IMC).</p></section>
+      <section class="card box"><h2>SPPB · batería corta de desempeño físico</h2><div data-scl="sppb"></div><div class="grid" id="f_sppb"></div><div class="checks" id="f_sppb_cb"></div></section>
+      <section class="card box"><h2>Índice de Barthel</h2><div data-scl="barthel"></div><div class="grid" id="f_barthel"></div></section>
     </div>
     <div class="col" id="r_frag"></div>
   </div>
@@ -348,8 +349,8 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <div class="panel" data-tab="q" hidden>
     <div class="col">
       <section class="card box"><h2>Datos de exploración</h2><p class="note">Las presiones para el índice tobillo/brazo se introducen en <a href="#datos">Datos clínicos</a>; el resultado se muestra aquí.</p></section>
-      <section class="card box"><h2>Cuestionario de Edimburgo <span class="ref">Anexo 1</span></h2><div class="grid" id="f_ed"></div></section>
-      <section class="card box"><h2>SQUED · disfunción eréctil <span class="ref">Anexo 2</span></h2><div class="grid" id="f_sq"></div></section>
+      <section class="card box"><h2>Cuestionario de Edimburgo <span class="ref">Anexo 1</span></h2><div data-scl="edin"></div><div class="grid" id="f_ed"></div></section>
+      <section class="card box"><h2>SQUED · disfunción eréctil <span class="ref">Anexo 2</span></h2><div data-scl="squed"></div><div class="grid" id="f_sq"></div></section>
     </div>
     <div class="col" id="r_q"></div>
   </div>
@@ -496,6 +497,37 @@ function fld(f){
   const uSel=f.uo?`<select id="${f.uid}" aria-label="Unidad de ${f.l}">${f.uo.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`:(f.u?`<span class="unit">${f.u}</span>`:'');
   return `<div class="fld"><label class="lbl" for="${f.id}">${f.l}</label><div class="row"><input type="number" inputmode="decimal" step="${f.st||'any'}" id="${f.id}" ${f.ph?`placeholder="${f.ph}"`:''}>${uSel}</div></div>`;
 }
+
+// ===== Ficha de cada escala: objetivo, cuándo usarla e interpretación =====
+const SCL={
+ auditc:['Detectar el consumo de riesgo de alcohol con las tres primeras preguntas del AUDIT.','Cribado en todo adulto que consume alcohol, en la primera visita y periódicamente.','Puntuación 0-12. Positivo para consumo de riesgo con ≥5 en varones y ≥4 en mujeres: hacer el AUDIT completo e intervención breve.'],
+ dlcn:['Estimar la probabilidad clínica de hipercolesterolemia familiar heterocigota.','cLDL basal ≥190 mg/dL, enfermedad coronaria prematura personal o familiar, o xantomas.','>8 puntos: HF definida; 6-8: probable; 3-5: posible; <3: improbable. Con ≥6, estudio genético y cribado en cascada de familiares.'],
+ pcsk:['Comprobar si el cLDL supera el umbral de la SEA para indicar un iPCSK9 según la situación clínica (tabla 13).','Paciente con tratamiento hipolipemiante a la dosis máxima tolerada (o intolerancia a estatinas) que no alcanza su objetivo.','Indicado si el cLDL supera el umbral de su situación. La financiación tiene criterios propios (BIFIMED: cLDL >100 mg/dL en los grupos financiados).'],
+ fag:['Medir el grado de dependencia física de la nicotina.','Todo fumador activo, al plantear el abandono y elegir el tratamiento.','0-10 puntos: 0-3 dependencia baja, 4-6 moderada, ≥7 alta. El índice HSI (cigarrillos/día y primer cigarrillo) va de 0 a 6: 0-2 baja, 3-4 moderada, 5-6 alta. Mayor dependencia, más necesidad de tratamiento farmacológico.'],
+ medas:['Valorar la adherencia a la dieta mediterránea con 14 preguntas (PREDIMED).','Valoración inicial y seguimiento de la dieta en prevención cardiovascular.','≥9 puntos: buena adherencia; <9: baja adherencia, reforzar el consejo dietético en los ítems no cumplidos.'],
+ ipaq:['Cuantificar la actividad física semanal en MET-min/semana.','Valorar el sedentarismo y prescribir ejercicio.','Nivel bajo (inactivo), moderado (≥600 MET-min/semana o ≥5 días de actividad) o alto (≥1.500 con actividad vigorosa ≥3 días, o ≥3.000). Objetivo: 150-300 min/semana de actividad moderada o 75-150 de vigorosa.'],
+ itb:['Detectar enfermedad arterial periférica y aterosclerosis subclínica.','Claudicación o pulsos débiles, edad ≥65 años, o <65 años con DM, tabaquismo u otros FRV; también para reclasificar el riesgo.','<0,90: enfermedad arterial periférica (reclasifica el riesgo al alza); 0,90-1,40: normal; >1,40: arterias no compresibles por calcificación (usar el índice dedo-brazo).'],
+ cha:['Estimar el riesgo de ictus en la fibrilación auricular para decidir la anticoagulación.','Toda FA o flúter auricular, salvo válvula mecánica o estenosis mitral moderada-grave (anticoagular con AVK).','0: riesgo bajo, no anticoagular; 1: considerar anticoagulación; ≥2: anticoagulación indicada. Miocardiopatía hipertrófica o amiloidosis: anticoagular siempre.'],
+ edin:['Identificar la claudicación intermitente de origen arterial.','Dolor o molestias en las piernas al caminar, o cribado de enfermedad arterial periférica.','Positiva si el dolor aparece al caminar, no en reposo, empeora al caminar deprisa o cuesta arriba y cede en ≤10 min al parar. En pantorrilla: típica; solo muslo o glúteo: atípica. Si es positiva, medir el ITB.'],
+ squed:['Cribado de disfunción eréctil con tres preguntas.','Varones con FRV o diabetes; la disfunción eréctil puede preceder 2-3 años a la cardiopatía isquémica.','0-15 puntos: ≤12 sugiere disfunción eréctil; valorar su origen vascular y el riesgo coronario.'],
+ cfs:['Graduar la fragilidad global mediante el juicio clínico (9 niveles).','En segundos, sin pruebas: hospitalización, urgencias y decisión sobre la intensidad terapéutica. Puntúa la situación 2 semanas antes de la enfermedad aguda.','1-3: robusto; 4: vulnerable; 5: fragilidad leve; 6: moderada; 7-8: grave o muy grave; 9: enfermedad terminal.'],
+ frail:['Cribado rápido de fragilidad con cinco preguntas autorreferidas.','Primera línea en atención primaria o consulta externa; menos de 2 minutos, también por teléfono.','0: robusto; 1-2: prefrágil; 3-5: frágil.'],
+ fried:['Confirmar la fragilidad física con criterios objetivos (definición de referencia).','Cribado positivo o investigación; requiere dinamómetro y medir la velocidad de marcha.','0 criterios: robusto; 1-2: prefrágil; ≥3: frágil.'],
+ sppb:['Evaluar la función física de las extremidades inferiores (equilibrio, marcha y levantarse de la silla).','Mayores de 70 años autónomos; para indicar y seguir un programa de ejercicio multicomponente. Unos 10 minutos.','0-12 puntos: 10-12 normal; <10 fragilidad y riesgo de discapacidad, caídas y hospitalización; ≤6 limitación grave.'],
+ barthel:['Medir la dependencia en las actividades básicas de la vida diaria.','Cuando ya hay deterioro funcional; no detecta la fragilidad incipiente.','0-100: 100 independiente; 91-99 dependencia leve; 61-90 moderada; 21-60 grave; ≤20 total.'],
+ stopbang:['Cribado de apnea obstructiva del sueño moderada-grave.','En consulta, sobre todo con HTA resistente, FA, obesidad, ronquido o somnolencia.','0-8 puntos: 0-2 riesgo bajo; 3-4 intermedio; 5-8 alto (también alto con ≥2 STOP y varón, IMC >35 o cuello >40 cm). Riesgo intermedio o alto: poligrafía respiratoria.'],
+ epworth:['Medir la somnolencia diurna en ocho situaciones cotidianas.','Sospecha de apnea del sueño y seguimiento del tratamiento con CPAP.','0-24 puntos: ≤10 normal; 11-15 somnolencia excesiva; >15 grave. Con somnolencia, valorar la aptitud para conducir.'],
+ obclin:['Distinguir obesidad clínica (enfermedad por el exceso de adiposidad) de obesidad preclínica (riesgo sin disfunción orgánica).','Toda persona con exceso de adiposidad confirmado (IMC más un criterio antropométrico o medida de grasa, o IMC >40).','≥1 disfunción atribuible a la obesidad: obesidad clínica, con tratamiento de intención terapéutica. Ninguna: obesidad preclínica, con reducción de riesgo y seguimiento.'],
+ score2:['Estimar el riesgo a 10 años de eventos cardiovasculares mortales y no mortales (SCORE2 de 40 a 69 años; SCORE2-OP desde 70; SCORE2-Diabetes en DM2 de 40 a 69).','Prevención primaria sin enfermedad vascular establecida, ERC moderada-grave ni HF, que ya clasifican el riesgo por sí mismas.','Por edad (tabla 6): <50 años, <2,5 % bajo-moderado, 2,5-7,5 % alto y ≥7,5 % muy alto; 50-69 años, <5 %, 5-10 % y ≥10 %; ≥70 años, <7,5 %, 7,5-15 % y ≥15 %. La Lp(a) elevada multiplica el riesgo (tabla 8).'],
+ vage:['Expresar el riesgo como la edad de una persona con factores de riesgo óptimos y el mismo riesgo.','Adultos jóvenes con riesgo absoluto bajo, para comunicar el riesgo y motivar cambios.','Edad vascular mayor que la cronológica: envejecimiento vascular acelerado; la diferencia en años es el margen de mejora.'],
+ kfre:['Estimar la probabilidad de fallo renal (diálisis o trasplante) a 2 y 5 años.','ERC G3-G5 (FGe <60 mL/min/1,73 m²) con cociente albúmina/creatinina.','5 años ≥3-5 %: derivar a nefrología; 2 años >10 %: atención multidisciplinar; 2 años >40 %: preparar el tratamiento renal sustitutivo (KDIGO 2024).'],
+ cunbae:['Estimar el porcentaje de grasa corporal a partir de edad, sexo e IMC.','Cuando no se dispone de bioimpedancia o DEXA, para confirmar el exceso de adiposidad.','Exceso de adiposidad con ≥25 % de grasa en varones y ≥35 % en mujeres.'],
+ steat:['Estimar la probabilidad de esteatosis hepática con datos analíticos y antropométricos (FLI y HSI).','Sin ecografía o elastografía con CAP, en personas con FRV metabólicos.','FLI: <30 descarta y ≥60 sugiere esteatosis. HSI: <30 descarta y >36 sugiere esteatosis.'],
+ fib:['Descartar o identificar fibrosis hepática avanzada (FIB-4, NFS, elastografía, ELF).','MASLD, DM2 u obesidad con FRV, o transaminasas elevadas; primer escalón FIB-4, segundo elastografía o ELF.','FIB-4: <1,3 (<2,0 si ≥65 años) riesgo bajo; 1,3-2,67 indeterminado (pedir elastografía); >2,67 alto. NFS: <−1,455 bajo; >0,676 alto. Elastografía: <8 kPa bajo; 8-12 intermedio; ≥12 alto (derivar a hepatología). ELF: <7,7 bajo; ≥9,8 alto.']
+};
+const sclHTML=k=>{const x=SCL[k];return x?`<div class="scl"><p><strong>Objetivo:</strong> ${x[0]}</p><p><strong>Cuándo usarla:</strong> ${x[1]}</p><p><strong>Interpretación:</strong> ${x[2]}</p></div>`:'';};
+const sclD=k=>SCL[k]?`<details class="expl scld"><summary>Objetivo, cuándo usarla e interpretación</summary>${sclHTML(k)}</details>`:'';
+document.querySelectorAll('[data-scl]').forEach(el=>{el.outerHTML=sclHTML(el.dataset.scl);});
 const REG=[];
 function put(id,arr,tab){const el=$(id);el.innerHTML=arr.map(fld).join('');
   const sec=el.closest('section');let title='Paciente';
@@ -1116,12 +1148,12 @@ function renderGlobal(S,R){
   } else sb=`<div class="note">${R.model?'Modelo '+R.model+'.':'Necesita edad (40-89), sexo, PAS, colesterol total y cHDL.'}</div>`;
   if(ok(R.scoreDM))sb+=kv([['SCORE2-Diabetes',pct(R.scoreDM)],['Categoría por edad',CATN[catTabla6(A,R.scoreDM)]]]);
   else if(S.dm&&A>=40&&A<70)sb+=`<div class="note">SCORE2-Diabetes requiere edad al diagnóstico, HbA1c y creatinina (FGe).</div>`;
-  h+=card('Riesgo a 10 años de eventos CV fatales y no fatales','SCORE2 · SCORE2-OP · SCORE2-DM',sb);
+  h+=card('Riesgo a 10 años de eventos CV fatales y no fatales','SCORE2 · SCORE2-OP · SCORE2-DM',sb+sclD('score2'));
   // Edad vascular
   if(R.vage){const va=R.vage.v;const sp=va/A;
     h+=card('Edad vascular','Figura 3',`<div class="big">${R.vage.below?'≤':R.vage.above?'≥':''}${f(va)} <small>años</small></div>`+
       kv([['Edad cronológica',f(A)+' años'],['Diferencia',(va-A>=0?'+':'')+f(va-A)+' años'],['Velocidad de envejecimiento vascular',f(sp,2)+'×']])+
-      `<div class="note">Edad de una persona no fumadora con PA y colesterol óptimos que tendría el mismo riesgo. Útil en adultos jóvenes con riesgo absoluto bajo.</div>`);}
+      `<div class="note">Edad de una persona no fumadora con PA y colesterol óptimos que tendría el mismo riesgo. Útil en adultos jóvenes con riesgo absoluto bajo.</div>`+sclD('vage'));}
   // cLDL
   if(R.cat!=null){
     const t=R.ldlT;let act='';
@@ -1207,7 +1239,7 @@ function renderOb(S,R){const O=R.ob,X=S.sex,b=R.bmi;let h='';
   h+=card('Índice de masa corporal','SEEDO · OMS',`<div class="big">${f(b,1)} <small>kg/m²</small></div><div>${chip(b>=35?'c2':b>=30?'c1':b>=25?'cw':'c0',cls)}</div>`);
   const rows=[ok(O.whtr)?['Índice cintura/talla',f(O.whtr,2)+(O.whtr>0.5?' · elevado (>0,5)':' · normal')]:null,ok(O.whr)?['Índice cintura/cadera',f(O.whr,2)+(O.whr>(X==='f'?0.85:0.90)?' · elevado':' · normal')]:null,
     ok(O.cunbae)?['Grasa corporal estimada (CUN-BAE)',f(O.cunbae,1)+' %'+(O.cunbae>=O.fatCut?' · exceso de adiposidad':'')]:null,ok(O.fat)?['Grasa corporal medida',f(O.fat,1)+' % (umbral '+O.fatCut+' %)']:null];
-  h+=card('Distribución y composición corporal','',kv(rows)+'<div class="note">Puntos de corte: perímetro abdominal >102 cm (V) o >88 cm (M), cintura/cadera >0,90 (V) o >0,85 (M), cintura/talla >0,5; grasa corporal ≥25 % (V) o ≥35 % (M).</div>');
+  h+=card('Distribución y composición corporal','',kv(rows)+'<div class="note">Puntos de corte: perímetro abdominal >102 cm (V) o >88 cm (M), cintura/cadera >0,90 (V) o >0,85 (M), cintura/talla >0,5; grasa corporal ≥25 % (V) o ≥35 % (M).</div>'+sclD('cunbae'));
   // Diagnóstico
   let dx;
   if(O.excess===false)dx=`<div>${chip('c0','Sin exceso de adiposidad confirmado')}</div><div class="note">${b>=25?'Sobrepeso por IMC sin criterio antropométrico ni de composición corporal que confirme exceso de adiposidad.':'IMC sin obesidad.'}</div>`;
@@ -1255,13 +1287,13 @@ function renderHig(S,R){const H=R.hig;let h='';
   let dx=kv([['Esteatosis',H.steat===true?'Presente ('+[s('hg_us')>='1'?'ecografía':'',v('cap')>=275?'CAP '+f(v('cap')):''].filter(Boolean).join(', ')+')':H.steat===false?'No':H.steatProb?'Probable por índices (FLI o HSI)':'No evaluada'],['Criterios cardiometabólicos',H.crit.length?H.crit.length+'/5 · '+H.crit.join('; '):'Ninguno'],['Consumo de alcohol',f(H.alcD,1)+' g/día']]);
   h+=card('Enfermedad hepática esteatósica','Nomenclatura 2023 · EASL 2024',(H.type?`<div>${chip(H.masld?'c1':'cw',H.type)}</div>`:'')+dx+`<div class="note">MASLD: esteatosis con ≥1 criterio cardiometabólico y consumo de alcohol &lt;${S.sex==='f'?20:30} g/día. MetALD: ${S.sex==='f'?'20-50':'30-60'} g/día.${c('hg_other')?'':' Confirmar que se han descartado otras causas.'}</div>`);
   const ix=[ok(H.fli)?['Fatty Liver Index',f(H.fli)+(H.fli>=60?' · esteatosis probable (≥60)':H.fli<30?' · la descarta (<30)':' · indeterminado')]:null,ok(H.hsi)?['Hepatic Steatosis Index',f(H.hsi,1)+(H.hsi>36?' · esteatosis probable (>36)':H.hsi<30?' · la descarta (<30)':' · indeterminado')]:null];
-  if(ix.filter(Boolean).length)h+=card('Índices de esteatosis','FLI · HSI',kv(ix));
+  if(ix.filter(Boolean).length)h+=card('Índices de esteatosis','FLI · HSI',kv(ix)+sclD('steat'));
   // Fibrosis
   const fr=[ok(H.fib4)?['FIB-4',f(H.fib4,2)+' · '+['bajo','indeterminado','alto'][H.fibCat]+` (<${f(H.cutLow,1)} · >2,67)`]:null,ok(H.nfs)?['NAFLD fibrosis score',f(H.nfs,2)+(H.nfs<-1.455?' · bajo':H.nfs>0.676?' · alto':' · indeterminado')]:null,
     ok(H.lsm)?['Elastografía (LSM)',f(H.lsm,1)+' kPa · '+['<8: riesgo bajo','8-12: intermedio','≥12: fibrosis avanzada probable'][H.lsmCat]+(H.lsm>=15?'; ≥15 sugiere enfermedad hepática crónica avanzada':'')]:null,ok(H.elf)?['Test ELF',f(H.elf,2)+(H.elf<7.7?' · bajo':H.elf>=9.8?' · alto':' · intermedio')]:null];
   if(H.risk!=null||fr.filter(Boolean).length){
     const nx=H.risk===2?'Riesgo alto de fibrosis avanzada: derivar a hepatología.':H.needLsm?'FIB-4 indeterminado: solicitar elastografía (o test ELF) como segundo escalón.':H.risk===1?'Riesgo intermedio: seguimiento estrecho con nueva elastografía en 1 año o valoración por hepatología según la evolución.':H.risk===0?'Riesgo bajo de fibrosis avanzada: repetir FIB-4 en 1-3 años (antes si DM2 u obesidad).':'Faltan datos para el FIB-4 (edad, AST, ALT, plaquetas).';
-    h+=card('Riesgo de fibrosis','EASL-EASD-EASO 2024',(H.risk!=null?`<div>${chip(['c0','cw','c2'][H.risk],'Riesgo '+['bajo','intermedio','alto'][H.risk]+' · '+H.src)}</div>`:'')+kv(fr)+`<div class="note">${nx}${ok(S.age)&&S.age<35?' El FIB-4 es poco fiable antes de los 35 años.':''}${S.dm||R.bmi>=30?' En DM2 u obesidad el FIB-4 infraestima el riesgo: umbral bajo para pedir elastografía.':''}</div>`);}
+    h+=card('Riesgo de fibrosis','EASL-EASD-EASO 2024',(H.risk!=null?`<div>${chip(['c0','cw','c2'][H.risk],'Riesgo '+['bajo','intermedio','alto'][H.risk]+' · '+H.src)}</div>`:'')+kv(fr)+`<div class="note">${nx}${ok(S.age)&&S.age<35?' El FIB-4 es poco fiable antes de los 35 años.':''}${S.dm||R.bmi>=30?' En DM2 u obesidad el FIB-4 infraestima el riesgo: umbral bajo para pedir elastografía.':''}</div>`+sclD('fib'));}
   // Tratamiento
   if(H.steat||H.masld){const rec=['Pérdida de peso: ≥5 % reduce la esteatosis, 7-10 % mejora la esteatohepatitis y ≥10 % puede hacer regresar la fibrosis.','Dieta mediterránea, evitar bebidas azucaradas y ultraprocesados; ejercicio aeróbico y de fuerza.',
       H.alcD>0?'Reducir el consumo de alcohol; abstinencia si hay fibrosis significativa.':'Mantener la abstinencia o el consumo mínimo de alcohol.',
@@ -1474,7 +1506,7 @@ function renderRenal(S,R){
       `<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><div class="lbl">2 años</div><div class="big">${pct(k.y2)}</div>${bar(k.y2)}</div><div><div class="lbl">5 años</div><div class="big">${pct(k.y5)}</div>${bar(k.y5)}</div></div>`+
       kv([['4 variables · 2 / 5 años',pct(R.k4.y2)+' / '+pct(R.k4.y5)],R.k8?['8 variables · 2 / 5 años',pct(R.k8.y2)+' / '+pct(R.k8.y5)]:['8 variables','añade Ca, P, albúmina y HCO₃'],['Calibración',s('kfreReg')==='na'?'Norteamérica':'Fuera de Norteamérica']])+
       (R.egfr>=60?'<div class="warn">KFRE está validada para FGe &lt;60 mL/min/1,73 m²; con FGe mayor el resultado no es interpretable.</div>':'')+
-      '<div class="note">Variables: edad, sexo, FGe y CAC (mg/g); el modelo de 8 añade calcio, fósforo, albúmina y bicarbonato séricos.</div>');
+      '<div class="note">Variables: edad, sexo, FGe y CAC (mg/g); el modelo de 8 añade calcio, fósforo, albúmina y bicarbonato séricos.</div>'+sclD('kfre'));
     const K=kdigoKfre(k,R.egfr,R.acr);R.kdigoK=K;
     h+=card('Recomendación según KDIGO 2024','Guía ERC 2024',
       `<div class="note">Basada en el KFRE de ${R.k8?'8':'4'} variables.</div>`+
@@ -1876,7 +1908,9 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
       if(Q&&Q.dx)cm.push('apnea obstructiva del sueño '+Q.sev.toLowerCase()+(Q.cpap?' con CPAP':''));
       if(H&&H.type)cm.push(bLc(H.type)+(H.risk!=null?' con riesgo '+['bajo','intermedio','alto'][H.risk]+' de fibrosis':''));
       if(cm.length)P.push('Comorbilidades metabólicas: '+bJoin(cm)+'.');}
-    const pr=bRec('rsum','Prioridades');if(pr&&!/^Sin prioridades/.test(pr))P.push('Prioridades: '+pr);
+    {const sc=[...($('rsum')||document).querySelectorAll(':scope > section.res')].find(x=>/^Prioridades/.test(norm(x.querySelector('h2').childNodes[0].textContent)));
+      const L=sc?[...sc.querySelectorAll('ul.reasons > li')].map(li=>norm(li.textContent)).filter(Boolean):[];
+      if(L.length)P.push('Prioridades:\n'+L.map(x=>'- '+x).join('\n'));}
     break;}
   case 'global':{
     if(R.cat==null){P.push('No es posible clasificar el riesgo vascular global: introduce edad, sexo, PAS, colesterol total y cHDL en Datos clínicos, o una condición que clasifique por sí misma (EVA, DM, ERC).');break;}
@@ -1980,7 +2014,7 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
     if(R.squed!=null)x.push(`SQUED ${R.squed}/15 (${R.squed<=12?'sugiere disfunción eréctil, que puede preceder a la enfermedad coronaria':'sin disfunción eréctil'})`);
     P.push(x.length?bCap(x.join('; '))+'.':'Sin cuestionarios completados.');break;}
   default:return '';}
-  return P.filter(Boolean).map(p=>p.replace(/\s+/g,' ').replace(/\.\./g,'.').trim()).join('\n\n');}
+  return P.filter(Boolean).map(p=>p.split('\n').map(l=>l.replace(/\s+/g,' ').replace(/\.\./g,'.').trim()).join('\n')).join('\n\n');}
 TABS.forEach(([t])=>{if(t==='rep'||t==='presc'||t==='bib')return;const pan=document.querySelector(`.panel[data-tab="${t}"]`);if(!pan)return;
   const sc=document.createElement('section');sc.className='card box';sc.style.gridColumn='1/-1';
   sc.innerHTML=`<h2>Texto resumido <span class="ref">en párrafos, para la historia clínica</span></h2><div class="opts"><span class="note">Versión breve de esta pestaña. Se actualiza con cada cambio.</span><div class="btns" style="margin-left:auto"><button type="button" class="primary" data-copyta="br_${t}">Copiar texto</button></div></div><textarea class="out" id="br_${t}" readonly spellcheck="false" aria-label="Texto resumido de la pestaña"></textarea>`;
