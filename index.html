@@ -116,9 +116,13 @@ tr.hit td{background:var(--ok-soft)} tr.cur td{background:var(--accent-soft)}
 .use strong{color:var(--accent)}
 #f_alg,#f_audit{grid-template-columns:minmax(0,1fr)}
 #f_smkB{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.comrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:34px}
+.comrow label.cb{flex:1 1 180px}
+.comrow input.dx{width:150px;flex:0 0 auto;font-size:12.5px;padding:4px 6px}
+@media (max-width:560px){.addrow{grid-template-columns:minmax(0,1fr)}.addrow input{width:100%!important}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips .chip button{border:none;background:none;padding:0 0 0 4px;font-size:14px;line-height:1;color:inherit;cursor:pointer}
-.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
 .addrow3{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1.2fr) auto;gap:8px;align-items:end}
 @media (max-width:700px){.addrow3{grid-template-columns:minmax(0,1fr)}}
 .allergy{font-weight:700}
@@ -155,7 +159,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
       <section class="card box"><h2>Alergias medicamentosas</h2><div class="grid" id="f_alg"></div><div id="algOut"></div></section>
       <section class="card box"><h2>Comorbilidades frecuentes <span class="ref">↻ se usa en el cálculo del riesgo</span></h2><div class="grid" id="f_dmA"></div><div class="checks" id="f_comf"></div></section>
       <section class="card box"><h2>Otras comorbilidades</h2>
-        <div class="addrow"><div class="fld"><label class="lbl" for="a_more">Seleccionar de la lista</label><select id="a_more"></select></div><button type="button" id="bAddCom">Añadir</button></div>
+        <div class="addrow"><div class="fld"><label class="lbl" for="a_more">Seleccionar de la lista</label><select id="a_more"></select></div><div class="fld"><label class="lbl" for="a_moreD">Fecha de diagnóstico</label><input type="text" id="a_moreD" placeholder="Año o mm/aaaa" style="width:170px"></div><button type="button" id="bAddCom">Añadir</button></div>
         <div class="chips" id="comList"></div>
         <div class="grid" id="f_comTxt"></div>
         <p class="note">Las que modifican el riesgo (SAHOS, hígado graso, enfermedades inflamatorias, VIH, cáncer, EPOC, trastorno mental grave, menopausia precoz, HTA del embarazo, aneurisma de aorta) marcan su casilla en la pestaña Riesgo global.</p></section>
@@ -364,6 +368,7 @@ function a1cToMmol(p){return (p-2.15)*10.929;}
 const $=id=>document.getElementById(id);
 function fld(f){
   if(f.t==='c') return `<label class="cb"><input type="checkbox" id="${f.id}"><span>${f.l}</span>${f.p!=null?`<span class="pts">${f.p>0?'+':''}${f.p}</span>`:''}</label>`;
+  if(f.t==='x') return `<div class="fld"><label class="lbl" for="${f.id}">${f.l}</label><input type="text" id="${f.id}" placeholder="Año o mm/aaaa"></div>`;
   if(f.t==='t') return `<div class="fld" style="grid-column:1/-1"><label class="lbl" for="${f.id}">${f.l}</label><input type="text" id="${f.id}" ${f.ph?`placeholder="${f.ph}"`:''}></div>`;
   if(f.t==='s') return `<div class="fld"><label class="lbl" for="${f.id}">${f.l}</label><select id="${f.id}">${f.o.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
   const uSel=f.uo?`<select id="${f.uid}" aria-label="Unidad de ${f.l}">${f.uo.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`:(f.u?`<span class="unit">${f.u}</span>`:'');
@@ -573,10 +578,10 @@ function frailCalc(S,R){const F={};
 
 // ===== Antecedentes y tratamiento =====
 put('f_alg',[{t:'s',id:'a_alg',l:'Alergias medicamentosas',o:[['no','No alergias medicamentosas conocidas'],['si','Sí, alergias conocidas']]},{t:'t',id:'a_algTxt',l:'Fármacos o grupos a los que es alérgico',ph:'p. ej. penicilina, AINE, contrastes yodados'}]);
-put('f_dmA',[{t:'s',id:'a_dm',l:'Diabetes mellitus ↻',o:[['0','Sin diabetes'],['2','Diabetes tipo 2'],['1','Diabetes tipo 1']]}]);
+put('f_dmA',[{t:'s',id:'a_dm',l:'Diabetes mellitus ↻',o:[['0','Sin diabetes'],['2','Diabetes tipo 2'],['1','Diabetes tipo 1']]},{t:'x',id:'a_dm_d',l:'Fecha de diagnóstico de la diabetes'}]);
 const COMF=[['a_hta','Hipertensión arterial',1],['a_dl','Dislipemia',1],['a_ob','Obesidad'],['a_erc','Enfermedad renal crónica'],['a_ci','Cardiopatía isquémica',1],['a_ic','Insuficiencia cardiaca',1],['a_fa','Fibrilación auricular'],['a_ictus','Ictus o AIT',1],['a_eap','Enfermedad arterial periférica',1],['a_hf','Hipercolesterolemia familiar',1]];
-put('f_comf',COMF.map(x=>({t:'c',id:x[0],l:x[1],p:x[2]?'↻':null})));
-put('f_comTxt',[{t:'t',id:'a_comTxt',l:'Otros antecedentes (texto libre)',ph:'p. ej. colecistectomía en 2015'}]);
+$('f_comf').innerHTML=COMF.map(x=>`<div class="comrow"><label class="cb"><input type="checkbox" id="${x[0]}"><span>${x[1]}${x[2]?' <span class="unit">↻</span>':''}</span></label><input type="text" class="dx" id="${x[0]}_d" aria-label="Fecha de diagnóstico de ${x[1]}" placeholder="Año o mm/aaaa" hidden></div>`).join('');
+put('f_comTxt',[{t:'t',id:'a_comTxt',l:'Otros antecedentes (texto libre)',ph:'Separa con punto y coma: colecistectomía 2015; gota'}]);
 const COM_GROUPS={'Cardiovascular':['Valvulopatía','Miocardiopatía','Aneurisma de aorta abdominal','Enfermedad venosa tromboembólica','Estenosis de arteria renal','Hiperaldosteronismo primario'],
  'Respiratorio y sueño':['EPOC','Asma','SAHOS'],
  'Metabólico y endocrino':['Hígado graso metabólico (MASLD)','Hiperuricemia o gota','Hipotiroidismo','Hipertiroidismo','Síndrome de ovario poliquístico','Diabetes gestacional previa','Osteoporosis'],
@@ -633,13 +638,13 @@ put('f_tto',[{t:'t',id:'t_other',l:'Otros tratamientos no cardiovasculares (text
 const SYNC=[['a_hta','htaTx'],['a_dl','dislip'],['a_hf','fh'],['a_ci','e_cor'],['a_ictus','e_stroke'],['a_eap','e_pad'],['a_ic','c_ic'],['a_dm','dm'],['a_smk','smk']];
 function syncPair(src,dst){const a=$(src),b=$(dst);if(!a||!b)return;if(a.type==='checkbox')b.checked=a.checked;else b.value=a.value;}
 function syncFrom(id){SYNC.forEach(([x,y])=>{if(id===x)syncPair(x,y);else if(id===y)syncPair(y,x);});}
-function comSync(name,on){const t=COM_MAP[name];if(!t)return;if(on)$(t).checked=true;else if(!COM.some(c2=>COM_MAP[c2]===t))$(t).checked=false;}
-function renderCom(){$('comList').innerHTML=COM.map((x,i)=>`<span class="chip cn">${x}<button type="button" data-rmcom="${i}" aria-label="Quitar ${x}">×</button></span>`).join('');}
+function comSync(name,on){const t=COM_MAP[name];if(!t)return;if(on)$(t).checked=true;else if(!COM.some(c2=>COM_MAP[c2.n]===t))$(t).checked=false;}
+function renderCom(){$('comList').innerHTML=COM.map((x,i)=>`<span class="chip cn">${x.n}${x.d?' · dx '+x.d:''}<button type="button" data-rmcom="${i}" aria-label="Quitar ${x.n}">×</button></span>`).join('');}
 function renderTto(){$('ttoList').innerHTML=TTO.length?TTO.map((t,i)=>`<tr><td>${t.g}</td><td>${t.n}</td><td>${t.d||'—'}</td><td><button type="button" class="x" data-rmtto="${i}">Quitar</button></td></tr>`).join(''):'<tr><td colspan="4" class="note">Sin tratamientos añadidos.</td></tr>';
   const n=ahCount();$('ttoInfo').textContent=n?`Antihipertensivos: ${n} principio${n>1?'s':''} activo${n>1?'s':''} (se usa para valorar HTA resistente si no se indica otro número en la pestaña PA).`:'';}
 document.addEventListener('click',e=>{const t=e.target;
-  if(t.id==='bAddCom'){const v2=$('a_more').value;if(v2&&!COM.includes(v2)){COM.push(v2);comSync(v2,true);renderCom();render();}$('a_more').value='';}
-  if(t.dataset&&t.dataset.rmcom!=null){const x=COM.splice(+t.dataset.rmcom,1)[0];comSync(x,false);renderCom();render();}
+  if(t.id==='bAddCom'){const v2=$('a_more').value;if(v2&&!COM.some(x=>x.n===v2)){COM.push({n:v2,d:$('a_moreD').value.trim()});comSync(v2,true);renderCom();render();}$('a_more').value='';$('a_moreD').value='';}
+  if(t.dataset&&t.dataset.rmcom!=null){const x=COM.splice(+t.dataset.rmcom,1)[0];comSync(x.n,false);renderCom();render();}
   if(t.id==='bAddTto'){TTO.push({g:$('t_grp').value,n:$('t_drug').value,d:$('t_dose').value.trim()});$('t_dose').value='';renderTto();render();}
   if(t.dataset&&t.dataset.rmtto!=null){TTO.splice(+t.dataset.rmtto,1);renderTto();render();}
   if(t.id==='bCopyAnt'){const tx=$('antTxt').value;const fb=()=>{$('antTxt').focus();$('antTxt').select();toast('Texto seleccionado: cópialo con Ctrl/Cmd + C');};try{navigator.clipboard.writeText(tx).then(()=>toast('Texto copiado'),fb);}catch(_){fb();}}
@@ -650,12 +655,13 @@ function antSections(){const S=window.__S||{},R=window.__R||{};const lcf=x=>x.ch
   const o={};
   const at=$('a_algTxt').value.trim();
   o.alg=s('a_alg')==='si'&&at?`Reporta alergia a ${at}.`:s('a_alg')==='si'?'Reporta alergias medicamentosas (sin especificar).':'No alergias medicamentosas conocidas.';
-  const cm=[];const dm=s('a_dm');
-  COMF.forEach(([id,l])=>{if(id==='a_hta'&&c(id))cm.push('hipertensión arterial');else if(c(id))cm.push(lcf(l));});
-  if(dm!=='0'){let t='diabetes mellitus tipo '+dm;if(ok(R.dmYears))t+=` (${f(R.dmYears)} años de evolución)`;cm.splice(c('a_hta')?1:0,0,t);}
-  COM.forEach(x=>cm.push(/^(EPOC|SAHOS|VIH)/.test(x)?x:lcf(x)));
-  const ct=$('a_comTxt').value.trim();
-  o.com=cm.length||ct?(cm.length?cm.join(', ').replace(/^./,m=>m.toUpperCase()):'')+(ct?(cm.length?'. ':'')+ct.replace(/\.$/,''):'')+'.':'Sin antecedentes personales de interés registrados.';
+  const cm=[];const dm=s('a_dm');const dx=d=>d?'diagnóstico: '+d:'';
+  const item=(name,extra)=>{const e=extra.filter(Boolean);return name+(e.length?' ('+e.join('; ')+')':'');};
+  COMF.forEach(([id,l])=>{if(c(id))cm.push(item(l,[dx($(id+'_d').value.trim())]));});
+  if(dm!=='0')cm.splice(c('a_hta')?1:0,0,item('Diabetes mellitus tipo '+dm,[dx($('a_dm_d').value.trim()),ok(R.dmYears)?f(R.dmYears)+' años de evolución':'']));
+  COM.forEach(x=>cm.push(item(x.n,[dx(x.d)])));
+  $('a_comTxt').value.split(/[;\n]/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean).forEach(x=>cm.push(x.charAt(0).toUpperCase()+x.slice(1)));
+  o.comL=cm;
   // Tabaco
   const sm=s('a_smk'),typ=s('a_smkT'),cpd=v('cpd'),yrs=v('yrs'),q=v('a_quit');const ipa=ok(cpd)&&ok(yrs)?cpd*yrs/20:NaN;
   const cons=(ok(cpd)?`${f(cpd)} cigarrillos/día`:'')+(ok(yrs)?(ok(cpd)?' durante ':'')+`${f(yrs)} años`:'')+(ok(ipa)?` (índice paquetes-año ${f(ipa,1)})`:'');
@@ -672,22 +678,25 @@ function antSections(){const S=window.__S||{},R=window.__R||{};const lcf=x=>x.ch
   const au=auditC();if(au)parts.push(`AUDIT-C ${au.t}/12, ${au.pos?'positivo':'negativo'} para consumo de riesgo (punto de corte ≥${au.cut})`);
   o.alc=parts.length?parts.join('; ')+'.':'No registrado.';
   // Tratamiento
-  const groups={};TTO.forEach(t=>{(groups[t.g]=groups[t.g]||[]).push(t.n+(t.d?' '+t.d:''));});
-  o.tto=Object.entries(groups).map(([g,l])=>({g,l}));
+  o.tto=TTO.map(t=>t.n+(t.d?' '+t.d:''));
   o.reg=+s('regimen')>0?REGIMENS[+s('regimen')][0]:'';
   o.other=$('t_other').value.trim();
   return o;}
 function antText(par){const o=antSections();
-  if(par){const tt=o.tto.length?o.tto.map(x=>x.g+': '+x.l.join('; ')).join('. ')+'.':'Sin tratamiento cardiovascular registrado.';
-    return `Alergias: ${o.alg} Antecedentes personales: ${o.com} Tabaco: ${o.smk} Alcohol: ${o.alc} Tratamiento actual: ${tt}${o.reg?' Intensidad hipolipemiante equivalente (tabla 11): '+o.reg.toLowerCase()+'.':''}${o.other?' Otros tratamientos: '+o.other.replace(/\.$/,'')+'.':''}`;}
-  const L=['ALERGIAS','  '+o.alg,'','ANTECEDENTES PERSONALES','  '+o.com,'','HÁBITOS TÓXICOS','  Tabaco: '+o.smk,'  Alcohol: '+o.alc,'','TRATAMIENTO ACTUAL'];
-  if(o.tto.length)o.tto.forEach(x=>{L.push('  '+x.g+':');x.l.forEach(d=>L.push('    - '+d));});else L.push('  Sin tratamiento cardiovascular registrado.');
+  if(par){const tt=o.tto.length?o.tto.join('; ')+'.':'Sin tratamiento cardiovascular registrado.';
+    const com=o.comL.length?o.comL.join('; ')+'.':'Sin antecedentes personales de interés registrados.';
+    return `Alergias: ${o.alg} Antecedentes personales: ${com} Tabaco: ${o.smk} Alcohol: ${o.alc} Tratamiento actual: ${tt}${o.reg?' Intensidad hipolipemiante equivalente (tabla 11): '+o.reg.toLowerCase()+'.':''}${o.other?' Otros tratamientos: '+o.other.replace(/\.$/,'')+'.':''}`;}
+  const L=['ALERGIAS','  '+o.alg,'','ANTECEDENTES PERSONALES'];
+  if(o.comL.length)o.comL.forEach(x=>L.push('  - '+x));else L.push('  Sin antecedentes personales de interés registrados.');
+  L.push('','HÁBITOS TÓXICOS','  Tabaco: '+o.smk,'  Alcohol: '+o.alc,'','TRATAMIENTO ACTUAL');
+  if(o.tto.length)o.tto.forEach(d=>L.push('  - '+d));else L.push('  Sin tratamiento cardiovascular registrado.');
   if(o.reg)L.push('  Intensidad hipolipemiante equivalente (tabla 11): '+o.reg.toLowerCase()+'.');
   if(o.other)L.push('  Otros tratamientos: '+o.other);
   return L.join('\n');}
 function renderAnt(){const o=antSections();
   $('algOut').innerHTML=`<span class="allergy ${s('a_alg')==='si'?'yes':'no'}">${o.alg}</span>`;
   $('a_algTxt').closest('.fld').hidden=s('a_alg')!=='si';
+  COMF.forEach(([id])=>{$(id+'_d').hidden=!c(id);});$('a_dm_d').closest('.fld').hidden=s('a_dm')==='0';
   $('antPrev').textContent=antText(false).split('\nTRATAMIENTO ACTUAL')[0];
   const ta=$('antTxt');ta.value=antText(false);ta.rows=ta.value.split('\n').length+4;}
 
