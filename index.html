@@ -110,6 +110,7 @@ label.cb .pts{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(
 .kv > :nth-child(odd){color:var(--muted)}
 .kv > :nth-child(even){font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
 .note{font-size:12.5px;color:var(--muted);line-height:1.5}
+details.expl{margin-top:8px;font-size:13px}details.expl summary{cursor:pointer;font-weight:600;color:var(--accent,inherit);margin-bottom:6px}details.expl ul{margin-bottom:6px}
 .warn{font-size:12.5px;background:var(--warn-soft);color:var(--ink);border-left:3px solid var(--warn);padding:7px 10px;border-radius:4px}
 ul.reasons{margin:0;padding-left:18px;display:grid;gap:3px;font-size:13px}
 .ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
@@ -1227,10 +1228,35 @@ function renderLip(S,R){
   h+=card('Perfil lipídico calculado','Anexo 5',kv([
     ['c-no-HDL',ok(R.nonhdl)?f(R.nonhdl)+' mg/dL':'—'],['cLDL Friedewald',ok(R.fried)?f(R.fried)+' mg/dL':'—'],['cLDL Sampson-NIH',ok(R.samp)?f(R.samp)+' mg/dL':'—'],
     ok(S.ldlD)?['cLDL directo',f(S.ldlD)+' mg/dL']:null,['Colesterol remanente',ok(rem)?f(rem)+' mg/dL':'—'],
-    ok(apob)&&ok(apoa1)?['Índice Apo B/Apo A1',f(apob/apoa1,2)+(apob/apoa1>0.82?' (>0,82)':'')]:null,
+    
     ok(vldl)&&ok(tg)?['cVLDL/TG',f(vldl/tg,2)+(vldl/tg>0.3?' (>0,3: disbetalipoproteinemia)':'')]:null,
     ok(R.lpaMg)?['Lp(a)',f(R.lpaMg)+' mg/dL ≈ '+f(R.lpaNmol)+' nmol/L']:null])+w.map(x=>`<div class="warn">${x}</div>`).join('')+
     '<div class="note">Martin-Hopkins requiere la tabla de 180 factores del laboratorio y no se incluye. La conversión de Lp(a) entre mg/dL y nmol/L es aproximada (tabla 8 usa ×2).</div>');
+  // Índices aterogénicos
+  {const m=S.sex==='f'?0:1,hdl=S.hdl,ix=[];
+    const add=(n,val,dec,cut,hi,txt)=>{if(ok(val))ix.push({n,val,dec,cut,hi,txt});};
+    if(ok(S.tc)&&ok(hdl)&&hdl>0){const lim=m?5:4.5;add('CT/cHDL (Castelli I)',S.tc/hdl,1,'>'+f(lim,1)+(m?' varón':' mujer'),S.tc/hdl>lim,null);}
+    if(ok(R.ldl)&&ok(hdl)&&hdl>0){const lim=m?3.5:3;add('cLDL/cHDL (Castelli II)',R.ldl/hdl,1,'>'+f(lim,1)+(m?' varón':' mujer'),R.ldl/hdl>lim,null);}
+    if(ok(R.nonhdl)&&ok(hdl)&&hdl>0)add('c-no-HDL/cHDL (coeficiente aterogénico)',R.nonhdl/hdl,1,'>'+f(m?4:3.5,1)+(m?' varón':' mujer'),R.nonhdl/hdl>(m?4:3.5),null);
+    if(ok(tg)&&ok(hdl)&&hdl>0)add('TG/cHDL (mg/dL)',tg/hdl,1,'>3',tg/hdl>3,null);
+    if(ok(tg)&&ok(hdl)&&hdl>0&&tg>0){const aip=Math.log10((tg/88.57)/(hdl/38.67));const lv=aip>0.21?'alto':aip>=0.11?'intermedio':'bajo';
+      ix.push({n:'Índice aterogénico del plasma (AIP)',val:aip,dec:2,cut:'<0,11 bajo · 0,11-0,21 intermedio · >0,21 alto',hi:aip>0.21,mid:aip>=0.11&&aip<=0.21,txt:'Riesgo '+lv});R.aip=aip;}
+    if(ok(R.rem))ix.push({n:'Colesterol remanente',val:R.rem,dec:0,u:' mg/dL',cut:'≥30 mg/dL',hi:R.rem>=30,txt:null});
+    if(ok(R.apoR))ix.push({n:'Apo B/Apo A1',val:R.apoR,dec:2,cut:'>0,82',hi:R.apoR>0.82,txt:null});
+    R.athIdx=ix.map(x=>({n:x.n,v:f(x.val,x.dec)+(x.u||''),hi:x.hi,mid:x.mid,txt:x.txt}));
+    const rows=ix.map(x=>`<tr><td>${x.n}</td><td class="n">${f(x.val,x.dec)}${x.u||''}</td><td>${x.cut}</td><td>${chip(x.hi?'c1':x.mid?'cw':'c0',x.txt||(x.hi?'Elevado':'Normal'))}</td></tr>`).join('');
+    const nh=ix.filter(x=>x.hi).length;
+    const concl=!ix.length?'':nh?`${nh} de ${ix.length} índices por encima del punto de corte: perfil aterogénico${(ok(tg)&&tg/hdl>3)||R.aip>0.21?' con predominio de partículas LDL pequeñas y densas y lipoproteínas ricas en TG (dislipemia aterogénica)':''}.`:'Todos los índices calculados están por debajo del punto de corte.';
+    h+=card('Índices aterogénicos','cocientes lipídicos',ix.length?`<div class="scroll"><table><thead><tr><th>Índice</th><th>Valor</th><th>Punto de corte</th><th>Situación</th></tr></thead><tbody>${rows}</tbody></table></div><div class="note">${concl}</div>
+      <details class="expl"><summary>Qué significa cada índice</summary><ul class="reasons">
+      <li><strong>CT/cHDL (índice de Castelli I)</strong>: relaciona todo el colesterol con el que retorna al hígado. Integra en un solo número el exceso de colesterol aterogénico y el déficit de cHDL; es más predictivo de cardiopatía isquémica que cada fracción por separado.</li>
+      <li><strong>cLDL/cHDL (Castelli II)</strong>: compara la fracción aterogénica principal con la protectora. Tiene un valor similar al anterior, pero depende de que el cLDL sea fiable (Friedewald pierde exactitud con TG altos).</li>
+      <li><strong>c-no-HDL/cHDL (coeficiente aterogénico)</strong>: el numerador recoge todas las lipoproteínas con Apo B (LDL, VLDL, IDL, remanentes y Lp(a)), por lo que no requiere ayuno y es útil cuando los TG están elevados.</li>
+      <li><strong>TG/cHDL</strong>: marcador indirecto de resistencia a la insulina y de partículas LDL pequeñas y densas, más aterogénicas. Por encima de 3 (en mg/dL) sugiere dislipemia aterogénica aunque el cLDL sea normal.</li>
+      <li><strong>Índice aterogénico del plasma (AIP)</strong>: log<sub>10</sub>(TG/cHDL) con ambos en mmol/L. Se correlaciona inversamente con el tamaño de las partículas LDL y con la tasa de esterificación del colesterol en las HDL; es el más sensible a la dislipemia aterogénica.</li>
+      <li><strong>Colesterol remanente</strong>: CT − cHDL − cLDL. Refleja el colesterol transportado por VLDL e IDL, que penetra en la pared arterial; se asocia a riesgo residual aun con cLDL en objetivo.</li>
+      <li><strong>Apo B/Apo A1</strong>: equilibrio entre el número de partículas aterogénicas (una Apo B por partícula) y las antiaterogénicas. En INTERHEART fue el factor lipídico con mayor riesgo atribuible de infarto.</li>
+      </ul><p class="note">Los índices ayudan a interpretar el perfil y el riesgo residual, sobre todo con TG altos, cHDL bajo, síndrome metabólico, diabetes o ERC. No sustituyen al cLDL, el c-no-HDL ni la Apo B como objetivos terapéuticos, y sus puntos de corte proceden de estudios poblacionales, no de los Estándares SEA 2026.</p></details>`:'<div class="note">Necesita al menos colesterol total y cHDL.</div>');}
   // Diagnósticos lipídicos
   const dx=[];
   if(ok(tg)){dx.push(tg<150?['Triglicéridos','Deseables (<150)']:tg<500?['Hipertrigliceridemia','Leve (150-499)']:tg<=1000?['Hipertrigliceridemia','Moderada (500-1.000)']:['Hipertrigliceridemia','Grave (>1.000): riesgo de pancreatitis']);}
@@ -1403,7 +1429,7 @@ const norm=t=>t.replace(/\s+/g,' ').trim();
 function nodeLines(el,out,ind,opts){
   if(el.nodeType===3){const t=norm(el.textContent);if(t)out.push(ind+t);return;}
   if(el.nodeType!==1)return;const cl=el.classList;
-  if(cl.contains('ladder')||el.tagName==='BUTTON')return;
+  if(cl.contains('ladder')||cl.contains('expl')||el.tagName==='BUTTON')return;
   if(cl.contains('kdigo')){const on=el.querySelector('.on');if(on){const cells=[...el.children];const i=cells.indexOf(on);const row=Math.floor(i/4),col=i%4;out.push(ind+'Riesgo pronóstico KDIGO: '+norm(on.textContent)+' ('+norm(cells[row*4].textContent)+' '+['','A1','A2','A3'][col]+')');}return;}
   if(cl.contains('kv')){const k=[...el.children];for(let i=0;i<k.length;i+=2)out.push(ind+norm(k[i].textContent)+': '+norm(k[i+1]?k[i+1].textContent:''));return;}
   if(el.tagName==='UL'){el.querySelectorAll('li').forEach(li=>out.push(ind+'- '+norm(li.textContent)));return;}
@@ -1606,6 +1632,9 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
     if(R.lipRef&&R.lipRef.length)b+=` Criterio de derivación a Unidad de Lípidos: ${R.lipRef.join(', ')}.`;
     if(R.pcsk)b+=` iPCSK9 (tabla 13): ${R.pcsk.yes?'cumple':'no cumple'} el criterio de cLDL >${R.pcsk.th} mg/dL.`;
     P.push(b);
+    if(R.athIdx&&R.athIdx.length){const sh=x=>x.n.replace(/ \(.*\)$/,'').replace('Índice aterogénico del plasma','AIP');const L=R.athIdx.filter(x=>!/remanente/.test(x.n));
+      const hi=L.filter(x=>x.hi);const da=(ok(S.tg)&&S.tg/S.hdl>3)||R.aip>0.21;
+      if(L.length)P.push('Índices aterogénicos: '+L.map(x=>sh(x)+' '+x.v).join('; ')+'. '+(hi.length===L.length?(L.length>1?'Todos por encima del punto de corte':'Por encima del punto de corte'):hi.length?'Elevados: '+bJoin(hi.map(sh)):'Todos dentro de valores normales')+(hi.length&&da?'; perfil compatible con dislipemia aterogénica (partículas LDL pequeñas y densas)':'')+'.');}
     if(ok(R.ldl)&&ok(R.goal))P.push(ldlOff?`cLDL fuera de objetivo (meta ${f(R.goal)} mg/dL; reducción necesaria ${f(R.need*100)} %): ver pautas en Riesgo global.`:`cLDL en objetivo (meta ${f(R.goal)} mg/dL).`);
     if(R.ldlSrc==='Friedewald'&&S.tg>=175)P.push('Con estos TG, Friedewald puede infraestimar el cLDL; preferible cLDL directo.');
     break;}
