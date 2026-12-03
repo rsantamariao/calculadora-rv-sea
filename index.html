@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
-/* Layout: banda de paciente fija arriba, tira de resumen, pestañas; en cada pestaña datos a la izquierda y resultados a la derecha */
+/* Layout: menú lateral izquierdo con las secciones; a la derecha banda de paciente, tira de resumen y la sección activa; en cada pestaña datos a la izquierda y resultados a la derecha */
 :root{
   --bg:#eef2f5; --surface:#ffffff; --sunken:#f5f7f9; --ink:#14202c; --muted:#56657a; --line:#d5dde5;
   --accent:#0d5f6e; --accent-soft:#dcedf0; --on-accent:#ffffff;
@@ -25,7 +25,9 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
-.wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;display:grid;gap:16px}
+body{margin:0}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.wrap{max-width:1320px;width:100%;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;display:grid;gap:16px}
 header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
 h1{font-family:var(--display);font-weight:800;font-size:clamp(22px,3vw,30px);letter-spacing:-.01em;margin:0;text-wrap:balance}
 h1 small{display:block;font-family:var(--body);font-weight:500;font-size:13px;color:var(--muted);letter-spacing:0;margin-top:4px}
@@ -51,8 +53,8 @@ select{font-family:var(--body)}
 .sum .v{font-family:var(--display);font-weight:700;font-size:22px;margin-top:2px;font-variant-numeric:tabular-nums}
 .sum .s{font-size:12px;color:var(--muted);margin-top:2px}
 .sum.wide{grid-column:1/-1;display:grid;gap:4px}
-@media (min-width:900px){.summary{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media (max-width:899px){.summary > .sum:nth-child(5){grid-column:1/-1}}
+@media (min-width:1140px){.summary{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:1139px){.summary > .sum:nth-child(5){grid-column:1/-1}}
 @media (max-width:380px){.summary{grid-template-columns:minmax(0,1fr)}}
 .sum.wide .v{font-size:16px;margin-top:0}
 .sum.wide .s{font-size:13.5px;color:var(--ink);line-height:1.55;max-width:110ch}
@@ -61,14 +63,33 @@ select{font-family:var(--body)}
 .chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--body);font-weight:700;font-size:12px;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .c0{background:var(--ok-soft);color:var(--ok)} .c1{background:var(--high-soft);color:var(--high)} .c2{background:var(--crit-soft);color:var(--crit)} .c3{background:var(--ext-soft);color:var(--ext)} .cw{background:var(--warn-soft);color:var(--warn)} .cn{background:var(--sunken);color:var(--muted);border:1px solid var(--line)}
 /* Pestañas */
-nav.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
-nav.tabs button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);padding:10px 12px;white-space:nowrap;font-family:var(--display);font-size:14px}
-nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+/* Menú lateral */
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;background:var(--surface);border-right:1px solid var(--line);padding:18px 12px 16px max(12px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px;scrollbar-width:thin}
+.brand{font-family:var(--display);font-weight:800;font-size:16px;line-height:1.2;padding:0 8px}
+.brand small{display:block;font-family:var(--body);font-weight:500;font-size:11.5px;color:var(--muted);margin-top:3px}
+nav.tabs{display:flex;flex-direction:column;gap:2px}
+nav.tabs .grp{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:12px 10px 4px}
+nav.tabs .grp:first-child{padding-top:0}
+nav.tabs button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;border-left:3px solid transparent;border-radius:0 6px 6px 0;background:none;color:var(--muted);padding:8px 10px;font-family:var(--display);font-size:14px;font-weight:600;line-height:1.25}
+nav.tabs button .n{flex:0 0 22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-family:var(--mono);font-size:11px;background:var(--sunken);border:1px solid var(--line);color:var(--muted)}
+nav.tabs button:hover{background:var(--sunken);color:var(--ink)}
+nav.tabs button[aria-selected=true]{color:var(--ink);background:var(--accent-soft);border-left-color:var(--accent)}
+nav.tabs button[aria-selected=true] .n{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sidefoot{margin-top:auto;font-size:11px;color:var(--muted);padding:0 8px;line-height:1.4}
+#menuBtn{display:none}
+@media (max-width:899px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+ .side{position:sticky;top:0;z-index:20;height:auto;max-height:100vh;border-right:none;border-bottom:1px solid var(--line);padding:10px max(12px,env(safe-area-inset-left,0px));flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+ .brand{flex:1;font-size:14px;padding:0}.brand small{display:none}
+ #menuBtn{display:inline-flex;align-items:center;gap:8px}
+ .side nav.tabs{display:none;flex-basis:100%;max-height:70vh;overflow-y:auto;padding-bottom:6px}
+ .side.open nav.tabs{display:flex}
+ .sidefoot{display:none}}
 .panel{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .panel.one{grid-template-columns:minmax(0,1fr)!important}
 .opts{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 textarea#full{width:100%;min-height:62vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;background:var(--sunken);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:12px;resize:vertical;white-space:pre;overflow:auto}
-@media (min-width:1000px){.panel{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+@media (min-width:1180px){.panel{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
 .col{display:grid;gap:14px;align-content:start;min-width:0}
 section.box{padding:14px 16px;display:grid;gap:12px;min-width:0}
 h2{font-family:var(--display);font-size:16px;font-weight:700;margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -145,6 +166,13 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .25s}}
 </style>
 
+<div class="shell">
+<aside class="side" id="side">
+  <div class="brand">Riesgo vascular<small>Estándares SEA 2026</small></div>
+  <button type="button" id="menuBtn" aria-expanded="false" aria-controls="tabs">☰ <span id="menuCur">Secciones</span></button>
+  <nav class="tabs" role="tablist" aria-orientation="vertical" id="tabs"></nav>
+  <p class="sidefoot">No se guarda ningún dato del paciente.</p>
+</aside>
 <div class="wrap">
   <header class="top">
     <h1>Calculadora de riesgo vascular<small>Estándares SEA 2026 para el control global del riesgo vascular · Clín Investig Arterioscler 2026;38:500889</small></h1>
@@ -159,8 +187,6 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <div class="card patient" id="patient"></div>
 
   <div class="summary" id="summary"></div>
-
-  <nav class="tabs" role="tablist" id="tabs"></nav>
 
   <!-- 0 Antecedentes -->
   <div class="panel" data-tab="ant" hidden>
@@ -327,6 +353,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <section class="card box" id="repBox" hidden><h2>Informe para la historia clínica</h2><p class="note">El portapapeles no está disponible en esta vista. Selecciona el texto y cópialo.</p><textarea id="rep" readonly></textarea></section>
 
   <p class="foot">Herramienta de apoyo a la decisión que reproduce los criterios del documento de Estándares SEA 2026. SCORE2, SCORE2-OP y SCORE2-Diabetes se calculan con las ecuaciones publicadas (ESC 2021 y 2023) recalibradas para la región elegida; España pertenece a la región de bajo riesgo. La edad vascular se obtiene igualando el riesgo sin calibrar con el de una persona de referencia (no fumadora, PAS 100 mmHg, c-no-HDL 4,0 mmol/L), lo que reproduce la figura 3 con una diferencia habitual de 1-2 años. KFRE según Tangri et al., JAMA 2016 (validada en FGe &lt;60). Función renal: CKD-EPI 2009 y 2021, CKD-EPI cistatina C 2012, CKD-EPI creatinina-cistatina 2021, EKFC y Cockcroft-Gault. No sustituye el juicio clínico; no se guarda ningún dato del paciente.</p>
+</div>
 </div>
 <div class="toast" id="toast" hidden></div>
 <script>
@@ -803,11 +830,15 @@ function renderAnt(){const o=antSections();
 
 // ===== Pestañas =====
 const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados']];
-$('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" id="t-${t[0]}" aria-selected="false" data-t="${t[0]}">${t[1]}</button>`).join('');
+const TGRP={ant:'Paciente',global:'Evaluación',presc:'Plan y documentos'};
+$('tabs').innerHTML=TABS.map((t,i)=>(TGRP[t[0]]?`<div class="grp">${TGRP[t[0]]}</div>`:'')+`<button type="button" role="tab" id="t-${t[0]}" aria-selected="false" data-t="${t[0]}"><span class="n">${i+1}</span><span>${t[1]}</span></button>`).join('');
 function showTab(name){if(!TABS.some(t=>t[0]===name))name='ant';
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.tab!==name);
-  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===name));}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showTab(b.dataset.t);try{history.replaceState(null,'','#'+b.dataset.t)}catch(_){location.hash=b.dataset.t}});
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===name));
+  $('menuCur').textContent=(TABS.find(t=>t[0]===name)||[0,'Secciones'])[1];
+  $('side').classList.remove('open');$('menuBtn').setAttribute('aria-expanded','false');}
+$('menuBtn').addEventListener('click',()=>{const o=$('side').classList.toggle('open');$('menuBtn').setAttribute('aria-expanded',String(o));});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showTab(b.dataset.t);const pn=document.querySelector(`.panel[data-tab="${b.dataset.t}"]`);if(pn){const y=pn.getBoundingClientRect().top+window.scrollY-(innerWidth<900?$('side').offsetHeight+8:12);if(window.scrollY>y)window.scrollTo({top:y});}try{history.replaceState(null,'','#'+b.dataset.t)}catch(_){location.hash=b.dataset.t}});
 window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
 
 // ===== Utilidades =====
