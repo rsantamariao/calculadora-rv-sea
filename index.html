@@ -238,7 +238,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
         <div class="btns" style="margin-left:auto"><button type="button" id="lb_clr">Borrar</button><button type="button" class="primary" id="lb_go">Procesar y completar la calculadora</button></div></div></section>
     <section class="card box"><h2>Valores reconocidos <span class="ref">editables · los marcados se aplican a la calculadora</span></h2>
       <div id="lb_sum" class="note"></div>
-      <div class="scroll"><table class="lbt"><thead><tr><th>Aplicar</th><th>Prueba</th><th>Valor</th><th>Unidad</th><th>Variable de la calculadora</th><th>Origen</th><th></th></tr></thead><tbody id="lb_rows"></tbody></table></div>
+      <div class="scroll"><table class="lbt"><thead><tr><th>Aplicar</th><th>Prueba</th><th>Valor</th><th>Unidad</th><th>Rango</th><th>Variable de la calculadora</th><th>Origen</th><th></th></tr></thead><tbody id="lb_rows"></tbody></table></div>
       <h3>Añadir un valor manualmente</h3>
       <div class="addrow3" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:end">
         <div class="fld"><label class="lbl" for="lb_mk">Prueba</label><select id="lb_mk"></select></div>
@@ -1696,6 +1696,11 @@ const LBF=[
  ['acr','Cociente albúmina/creatinina','Orina',/(cociente|indice|ratio|relacion).{0,25}albumin.{0,20}creatinin|albumin\w*\s*\/\s*creatinin|microalbumin\w*\s*\/\s*creatinin|\bcac\b|\bacr\b/,null,'acr','mg/g',(v,u)=>({v,set:{acrU:mm(u,/mmol/i)?'mgmmol':'mgg'},u:mm(u,/mmol/i)?'mg/mmol':'mg/g'})],
  ['upcr','Cociente proteínas/creatinina','Orina',/(cociente|indice|relacion).{0,25}protein.{0,20}creatinin|protein\w*\s*\/\s*creatinin/,null,null,'mg/g'],
  ['sed','Sedimento urinario','Orina',/sedimento/,null,null,''],
+ ['cro','Creatinina (orina)','Orina',/creatinin\w*.*orina|orina.*creatinin/,/\/|cociente|indice|aclaramiento/,null,'mg/dL'],
+ ['albo','Albúmina (orina)','Orina',/albumin\w*.*orina|orina.*albumin|microalbumin/,/\/|cociente|indice|ratio/,null,'mg/dL'],
+ ['proto','Proteínas (orina)','Orina',/protein\w*.*orina|orina.*protein/,/\/|cociente|indice/,null,'mg/dL'],
+ ['nao','Sodio (orina)','Orina',/sodio.*orina/,/\//,null,'mEq/L'],
+ ['ko','Potasio (orina)','Orina',/potasio.*orina/,/\//,null,'mEq/L'],
  ['cys','Cistatina C','Función renal',/cistatina/,/orina/,'cys','mg/L'],
  ['egfrl','FGe del laboratorio','Función renal',/filtrado glomerular|\bfge\b|\begfr\b|ckd-?epi|mdrd/,/orina/,null,'mL/min/1,73 m²'],
  ['cr','Creatinina','Función renal',/creatinin/,/orina|aclaramiento|cociente|indice|\/|ratio|relacion/,'cr','mg/dL',(v,u)=>mm(u,/[µu]mol/i)||v>30?{v,set:{crU:'umol'},u:'µmol/L'}:{v,set:{crU:'mg'},u:'mg/dL'}],
@@ -1728,6 +1733,8 @@ const LBF=[
  ['lpa','Lp(a)','Perfil lipídico',/lipoproteina\s*\(?\s*a\b|lp\s*\(\s*a\s*\)|\blpa\b/,null,'lpa','mg/dL',(v,u)=>mm(u,/nmol/i)?{v,set:{lpaU:'nmol'},u:'nmol/L'}:mm(u,/mg\/l/i)&&!mm(u,/dl/i)?{v:v/10,set:{lpaU:'mg'},u:'mg/dL'}:{v,set:{lpaU:'mg'},u:'mg/dL'}],
  ['apob','Apo B','Perfil lipídico',/apolipoproteina\s*b|apo\s*b\b/,null,'apob','mg/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl/i)||v<5?{v:v*100,u:'mg/dL'}:{v,u:'mg/dL'}],
  ['apoa1','Apo A1','Perfil lipídico',/apolipoproteina\s*a.?1|apo\s*a.?1/,null,'apoa1','mg/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl/i)||v<5?{v:v*100,u:'mg/dL'}:{v,u:'mg/dL'}],
+ ['hem','Hematíes','Hemograma',/^hematies\b|hematies \(recuento/,/orina|dispersion|sedimento/,null,'×10⁶/µL',(v,u)=>v>=1000?{v:v/1e6,u:'×10⁶/µL'}:{v,u:'×10⁶/µL'}],
+ ['hto','Hematocrito','Hemograma',/hematocrito/,null,null,'%'],
  ['hb','Hemoglobina','Hemograma',/^hemoglobina\b|^\s*hb\b/,/glicosil|glicada|a1c|corpuscular/,null,'g/dL'],
  ['vcm','VCM','Hemograma',/volumen corpuscular|\bvcm\b/,null,null,'fL'],
  ['leu','Leucocitos','Hemograma',/leucocitos/,/orina/,null,'×10³/µL',(v,u)=>v>=1000?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
@@ -1736,6 +1743,7 @@ const LBF=[
  ['plt','Plaquetas','Hemograma',/plaquetas/,null,'plt','×10³/µL',(v,u)=>v>=1000?{v:v/1000,u:'×10³/µL'}:{v,u:'×10³/µL'}],
  ['ferr','Ferritina','Hierro, tiroides y vitaminas',/ferritina/,null,null,'ng/mL'],
  ['ist','IST','Hierro, tiroides y vitaminas',/saturacion.{0,20}transferrina|indice de saturacion|\bist\b/,null,null,'%'],
+ ['trf','Transferrina','Hierro, tiroides y vitaminas',/^transferrina\b/,/saturacion|indice/,null,'mg/dL'],
  ['fe','Hierro','Hierro, tiroides y vitaminas',/^hierro\b|hierro serico/,null,null,'µg/dL'],
  ['tsh','TSH','Hierro, tiroides y vitaminas',/\btsh\b|tirotropina/,null,null,'µUI/mL'],
  ['t4','T4 libre','Hierro, tiroides y vitaminas',/t4 libre|tiroxina/,null,null,'ng/dL'],
@@ -1750,37 +1758,51 @@ const LBF=[
 ];
 const LBK=Object.fromEntries(LBF.map(x=>[x[0],x]));
 let LABROWS=[];
-function lbParse(txt){const out=[],seen=new Set();
-  txt.split(/\r?\n/).forEach(raw=>{const line=raw.replace(/\t/g,'  ');const n=LBN(line);if(!n.trim())return;const lab0=n.replace(/[\s:=]+[<>]?\s*\d.*$/,'');
-    for(const F of LBF){const [k,lab,g,re,ex]=F;if(seen.has(k))continue;const m=lab0.match(re);if(!m||(ex&&ex.test(lab0)))continue;
-      const rest=n.slice(m.index+m[0].length).replace(/^[^0-9<>(]*?(\(\s*a\s*\)|\(\s*25.?oh\s*\)|\(calculado\)|\(directo\))?/,'');
-      let val=null,unit='';
-      if(/hemoli[sz]/.test(n)&&/interfer/.test(n))val='hemolizado';else if(/anulad/.test(n))val='anulado';
-      else if(k==='sed'){const t=raw.split(/:|\s{2,}/).slice(1).join(' ').trim();if(!t)continue;val=t.slice(0,80);}
-      else{const mv=rest.match(/(?:^|[\s:=])([<>]?)\s*(\d+(?:[.,]\d+)?)\s*(?:x\s*10\^?\s*(\d))?\s*([a-zµ%\/³0-9.,^ ]{0,14})/i);
-        if(!mv)continue;val=parseFloat(mv[2].replace(',','.'));if(isNaN(val))continue;unit=(mv[4]||'').trim().replace(/\s.*$/,'');if(mv[1])unit=mv[1]+' '+unit;}
-      seen.add(k);out.push({k,raw:line.trim(),val,unit});break;}});
+function lbParse(txt){const out=[],seen=new Set();const lines=txt.split(/\r?\n/);
+  const num=s=>parseFloat(String(s).replace(',','.'));
+  lines.forEach((raw,li)=>{const line=raw.replace(/\t/g,'  ').replace(/\u00a0/g,' ');const n=LBN(line);if(!n.trim())return;
+    let label,rest,rawRest=null;
+    if(/\S\s{2,}\S/.test(n.trim())){const t=n.trim();const k=t.search(/\s{2,}/);label=t.slice(0,k);rest=t.slice(k);}
+    else{label=n.replace(/[\s:=]+[<>]?\s*\d.*$/,'');rest=n.slice(label.length);}
+    if(!rest.trim()){let k=li+1;const add=[],rawAdd=[];while(k<lines.length&&add.length<3&&lines[k].trim()){const nx=LBN(lines[k]);if(LBF.some(F=>F[3].test(nx.trim().split(/\s{2,}|\t/)[0])))break;add.push(nx);rawAdd.push(lines[k].trim());k++;}rest=' '+add.join('  ');rawRest=rawAdd[0]||'';}
+    for(const F of LBF){const [k,lab,g,re,ex]=F;if(seen.has(k))continue;if(!re.test(label)||(ex&&ex.test(label)))continue;
+      let val=null,unit='',ref=null,txtv=null;const r=rest.replace(/^[\s:=*]+/,'');
+      if(k==='sed'){txtv=(rawRest!=null?rawRest:raw.replace(/^.*?sedimento[^:\t]*[:\t]?\s*/i,'')).replace(/\s+/g,' ').trim().slice(0,90);if(!txtv)continue;}
+      else if(/hemoli[sz]/.test(n)&&/interfer/.test(n))txtv='hemolizado';else if(/\banulad/.test(n))txtv='anulado';
+      else{const mv=r.match(/^([<>])?\s*(\d+(?:[.,]\d+)?)\s*(?:x\s*10\s*\^?\s*(\d))?\s*([^\s(]*)(.*)$/i);
+        if(mv){val=num(mv[2]);unit=(mv[1]?mv[1]+' ':'')+(mv[4]||'');const rg=(mv[5]||'').match(/\(\s*([<>])?\s*(\d+(?:[.,]\d+)?)?\s*(?:-\s*(\d+(?:[.,]\d+)?))?\s*\)/);
+          if(rg&&rg[2]!=null)ref=rg[1]?{op:rg[1],a:num(rg[2])}:rg[3]!=null?{lo:num(rg[2]),hi:num(rg[3])}:null;}
+        else{const t=raw.replace(/\t/g,'  ').trim().split(/\s{2,}/);const cell=(rawRest!=null?rawRest:t.length>1?t[1]:r).trim();if(!cell)continue;txtv=cell.replace(/\s+/g,' ').slice(0,90);}}
+      seen.add(k);out.push({k,raw:line.trim(),val:txtv!=null?txtv:val,unit,ref});break;}});
   return out;}
-const LBU=u=>(u||'').replace(/^u\/l$/i,'U/L').replace(/\bdl\b/,'dL').replace(/(^|\/)l$/,'$1L').replace(/^ml/,'mL').replace(/\/ml\b/,'/mL').replace(/^u\/l$/,'U/L').replace(/^ui/,'UI').replace(/µui/,'µUI').replace(/1,73m2/,'1,73 m²');
-function lbRowFrom(k,val,unit,src,label){const F=LBK[k];let v=val,u=LBU(unit),set=null;
-  if(typeof v==='number'&&F&&F[7]){const r=F[7](v,unit||'');v=r.v;u=r.u;set=r.set||null;}else if(F&&!u)u=F[6];
-  return {k,label:label||(F?F[1]:k),g:F?F[2]:'Otros',val:typeof v==='number'?String(Math.round(v*100)/100).replace('.',','):String(v),unit:u||'',target:F?F[5]:null,set,src,on:!!(F&&F[5])&&typeof v==='number'};}
-function lbApply(){let n=0;LABROWS.forEach(r=>{if(!r.on||!r.target)return;const x=parseFloat(String(r.val).replace(',','.'));if(isNaN(x))return;const el=$(r.target);if(!el)return;el.value=Math.round(x*100)/100;if(r.set)Object.entries(r.set).forEach(([id,v])=>{if($(id))$(id).value=v;});n++;});
+const LBU=u=>(u||'').replace(/^fl$/i,'fL').replace(/^meq/i,'mEq').replace(/^u\/l$/i,'U/L').replace(/\bdl\b/,'dL').replace(/(^|\/)l$/,'$1L').replace(/^ml/,'mL').replace(/\/ml\b/,'/mL').replace(/^u\/l$/,'U/L').replace(/^ui/,'UI').replace(/µui/,'µUI').replace(/1,73m2/,'1,73 m²');
+function lbRowFrom(k,val,unit,src,label,ref){const F=LBK[k];let v=val,u=LBU(unit),set=null;const conv=F&&F[7];
+  if(typeof v==='number'&&conv){const rr=conv(v,unit||'');v=rr.v;u=rr.u;set=rr.set||null;}else if(F&&!u)u=F[6];
+  let rf=null,flag='';
+  if(ref&&typeof val==='number'){const cv=x=>conv?conv(x,unit||'').v:x;
+    if(ref.op)rf={op:ref.op,a:cv(ref.a)};else rf={lo:cv(ref.lo),hi:cv(ref.hi)};
+    if((ref.op==='<'&&val>=ref.a)||(ref.hi!=null&&val>ref.hi))flag='↑';else if((ref.op==='>'&&val<=ref.a)||(ref.lo!=null&&val<ref.lo))flag='↓';}
+  const fmt=x=>String(Math.round(x*100)/100).replace('.',',');
+  return {k,label:label||(F?F[1]:k),g:F?F[2]:'Otros',val:typeof v==='number'?fmt(v):String(v),unit:typeof v==='number'?(u||''):'',target:F?F[5]:null,set,src,on:!!(F&&F[5])&&typeof v==='number',
+    ref:rf?(rf.op?rf.op+' '+fmt(rf.a):fmt(rf.lo)+'-'+fmt(rf.hi)):'',flag,num:typeof v==='number'};}
+const LB_UNITDEF={crU:'mg',acrU:'mgg',lpaU:'mg'};
+function lbClearTargets(){[...new Set(LBF.map(F=>F[5]).filter(Boolean))].forEach(id=>{if($(id))$(id).value='';});Object.entries(LB_UNITDEF).forEach(([id,v])=>{if($(id))$(id).value=v;});}
+function lbApply(){let n=0;LABROWS.forEach(r=>{if(!r.on||!r.target)return;const sv=String(r.val).trim();if(!/^-?\d+(?:[.,]\d+)?$/.test(sv))return;const x=parseFloat(sv.replace(',','.'));if(isNaN(x))return;const el=$(r.target);if(!el)return;el.value=Math.round(x*100)/100;if(r.set)Object.entries(r.set).forEach(([id,v])=>{if($(id))$(id).value=v;});n++;});
   render();return n;}
 function lbText(){const fe=$('lb_fecha').value.trim();const L=['ANALÍTICA'+(fe?' ('+fe+')':'')+':'];
-  LBG.forEach(g=>{const rs=LABROWS.filter(r=>r.g===g&&r.val!=='');if(!rs.length)return;L.push(`- ${g}: `+rs.map(r=>`${r.label} ${r.val}${r.unit&&!/^(hemolizado|anulado)$/.test(r.val)?' '+r.unit:''}`).join(', '));});
+  LBG.forEach(g=>{const rs=LABROWS.filter(r=>r.g===g&&r.val!=='');if(!rs.length)return;L.push(`- ${g}: `+rs.map(r=>`${r.label} ${r.val}${r.unit&&r.num?' '+r.unit:''}${r.flag?' '+r.flag:''}${r.ref?' ('+r.ref+')':''}`).join(', '));});
   return LABROWS.length?L.join('\n'):'';}
 const TGT={cr:'Datos clínicos › Creatinina',cys:'Datos clínicos › Cistatina C',acr:'Datos clínicos › CAC',tc:'Datos clínicos › Colesterol total',hdl:'Datos clínicos › cHDL',ldl:'Datos clínicos › cLDL directo',tg:'Datos clínicos › Triglicéridos',lpa:'Datos clínicos › Lp(a)',apob:'Datos clínicos › Apo B',apoa1:'Datos clínicos › Apo A1',glu:'Datos clínicos › Glucemia',a1c:'Datos clínicos › HbA1c',ast:'Datos clínicos › AST',alt:'Datos clínicos › ALT',ggt:'Datos clínicos › GGT',plt:'Datos clínicos › Plaquetas',alb:'Datos clínicos › Albúmina',ca:'Datos clínicos › Calcio',phos:'Datos clínicos › Fósforo',hco3:'Datos clínicos › Bicarbonato'};
 function renderLab(){const tb=$('lb_rows');
-  tb.innerHTML=LABROWS.length?LABROWS.map((r,i)=>`<tr class="${r.on||!r.target?'':'off'}"><td>${r.target?`<input type="checkbox" data-lbon="${i}" ${r.on?'checked':''} aria-label="Aplicar ${r.label}">`:''}</td><td>${r.label}</td><td><input type="text" data-lbv="${i}" value="${String(r.val).replace(/"/g,'&quot;')}" aria-label="Valor de ${r.label}"></td><td>${r.unit||''}</td><td>${r.target?TGT[r.target]||r.target:'<span class="note">solo texto</span>'}</td><td>${r.src==='manual'?chip('cw','Manual'):chip('cn','Informe')}</td><td><button type="button" data-lbdel="${i}" aria-label="Quitar ${r.label}">✕</button></td></tr>`).join(''):'<tr><td colspan="7" class="note">Sin valores. Pega un informe y pulsa «Procesar», o añade valores manualmente.</td></tr>';
-  const nT=LABROWS.filter(r=>r.on&&r.target).length;
-  $('lb_sum').innerHTML=LABROWS.length?`${LABROWS.length} valores; <strong>${nT}</strong> se aplican a la calculadora (marcados).`:'';
+  tb.innerHTML=LABROWS.length?LABROWS.map((r,i)=>`<tr class="${r.on||!r.target?'':'off'}"><td>${r.target?`<input type="checkbox" data-lbon="${i}" ${r.on?'checked':''} aria-label="Aplicar ${r.label}">`:''}</td><td>${r.label}</td><td><input type="text" data-lbv="${i}" value="${String(r.val).replace(/"/g,'&quot;')}" aria-label="Valor de ${r.label}"></td><td>${r.unit||''}</td><td>${r.ref?r.ref:''}${r.flag?' '+chip(r.flag==='↑'?'c2':'c1',r.flag):''}</td><td>${r.target?(r.num?TGT[r.target]||r.target:'<span class="note">sin valor numérico: no se aplica</span>'):'<span class="note">solo texto</span>'}</td><td>${r.src==='manual'?chip('cw','Manual'):chip('cn','Informe')}</td><td><button type="button" data-lbdel="${i}" aria-label="Quitar ${r.label}">✕</button></td></tr>`).join(''):'<tr><td colspan="8" class="note">Sin valores. Pega un informe y pulsa «Procesar», o añade valores manualmente.</td></tr>';
+  const nT=LABROWS.filter(r=>r.on&&r.target&&r.num).length;
+  const nF=LABROWS.filter(r=>r.flag).length;$('lb_sum').innerHTML=LABROWS.length?`${LABROWS.length} valores; <strong>${nT}</strong> se aplican a la calculadora (marcados)${nF?`; ${nF} fuera de rango (↑/↓)`:''}. Al procesar un informe se vacían antes las variables de laboratorio de la calculadora, para que no quede ningún valor previo (por ejemplo, del caso de ejemplo).`:'';
   const o=$('lb_out');o.value=lbText();o.rows=Math.max(4,o.value.split('\n').length+1);}
 $('lb_mk').innerHTML='<option value="">— Elige la prueba —</option>'+LBG.map(g=>`<optgroup label="${g}">${LBF.filter(x=>x[2]===g).map(x=>`<option value="${x[0]}">${x[1]}${x[5]?' ↻':''}</option>`).join('')}</optgroup>`).join('')+'<option value="__otra">Otra prueba (solo texto)…</option>';
 $('lb_mk').addEventListener('change',()=>{const k=$('lb_mk').value;$('lb_mnBox').hidden=k!=='__otra';const F=LBK[k];$('lb_mu').placeholder=F&&F[6]?F[6]:'opcional';});
 $('lb_go').addEventListener('click',()=>{const P=lbParse($('lb_in').value);const man=LABROWS.filter(r=>r.src==='manual');
-  LABROWS=P.map(p=>lbRowFrom(p.k,p.val,p.unit,'informe')).filter(r=>!man.some(m=>m.k===r.k&&r.k!=='__otra'));LABROWS.push(...man);
-  const n=lbApply();renderLab();toast(P.length?`${P.length} valores reconocidos · ${n} aplicados`:'No se ha reconocido ningún valor');});
+  LABROWS=P.map(p=>lbRowFrom(p.k,p.val,p.unit,'informe',null,p.ref)).filter(r=>!man.some(m=>m.k===r.k&&r.k!=='__otra'));LABROWS.push(...man);
+  if(P.length)lbClearTargets();const n=lbApply();renderLab();toast(P.length?`${P.length} valores reconocidos · ${n} aplicados`:'No se ha reconocido ningún valor');});
 $('lb_clr').addEventListener('click',()=>{$('lb_in').value='';LABROWS=LABROWS.filter(r=>r.src==='manual');renderLab();});
 $('lb_madd').addEventListener('click',()=>{const k=$('lb_mk').value;const vs=$('lb_mv').value.trim();if(!k||!vs){toast('Elige la prueba y escribe el valor');return;}
   const num=parseFloat(vs.replace(',','.'));const val=isNaN(num)||!/^[<>]?\s*-?\d/.test(vs)?vs:num;
