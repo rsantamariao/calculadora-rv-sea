@@ -153,8 +153,8 @@ tr.hit td{background:var(--ok-soft)} tr.cur td{background:var(--accent-soft)}
 .bif{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;gap:6px;margin-top:8px}
 .bifh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bif .kv > :nth-child(even){font-family:var(--body);text-align:left}
-#rsum .kv,#globIn .kv,#r_ob .kv,#r_aos .kv,#r_hig .kv,#obIn .kv,#aosIn .kv,#higIn .kv{grid-template-columns:minmax(110px,38%) minmax(0,1fr)}
-#rsum .kv > :nth-child(even),#globIn .kv > :nth-child(even),#r_ob .kv > :nth-child(even),#r_aos .kv > :nth-child(even),#r_hig .kv > :nth-child(even),#obIn .kv > :nth-child(even),#aosIn .kv > :nth-child(even),#higIn .kv > :nth-child(even){font-family:var(--body);text-align:left}
+#rsum .kv,#globIn .kv,#r_ob .kv,#r_aos .kv,#r_hig .kv,#r_vasc .kv,#vascIn .kv,#obIn .kv,#aosIn .kv,#higIn .kv{grid-template-columns:minmax(110px,38%) minmax(0,1fr)}
+#rsum .kv > :nth-child(even),#globIn .kv > :nth-child(even),#r_ob .kv > :nth-child(even),#r_aos .kv > :nth-child(even),#r_hig .kv > :nth-child(even),#r_vasc .kv > :nth-child(even),#vascIn .kv > :nth-child(even),#obIn .kv > :nth-child(even),#aosIn .kv > :nth-child(even),#higIn .kv > :nth-child(even){font-family:var(--body);text-align:left}
 #rsum td{vertical-align:top}
 .bif .kv{grid-template-columns:minmax(140px,230px) minmax(0,1fr)}
 .bift{font-size:12.5px}.bift td{min-width:160px}
@@ -311,6 +311,17 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
       <section class="card box"><h2>Imagen, elastografía y biomarcadores</h2><div class="grid" id="f_hig"></div><div class="checks" id="f_hig_cb"></div></section>
     </div>
     <div class="col" id="r_hig"></div>
+  </div>
+
+  <!-- Arteriopatía periférica y aorta -->
+  <div class="panel" data-tab="vasc" hidden>
+    <div class="col">
+      <section class="card box"><h2>Datos de otras pestañas</h2><div id="vascIn"></div><p class="note">Las presiones para el ITB se introducen en <a href="#datos">Datos clínicos</a>; cardiopatía isquémica, ictus y EAP conocidas, en <a href="#ant">Antecedentes</a>; el cuestionario de Edimburgo, en <a href="#q">Cuestionarios</a>.</p></section>
+      <section class="card box"><h2>Enfermedad arterial de miembros inferiores <span class="ref">ESC 2024</span></h2><div data-scl="fontaine"></div><div class="grid" id="f_eap"></div><div class="checks" id="f_eap_cb"></div></section>
+      <section class="card box"><h2>Enfermedad carotídea <span class="ref">ESC 2024</span></h2><div class="grid" id="f_car"></div><div class="checks" id="f_car_cb"></div></section>
+      <section class="card box"><h2>Aorta <span class="ref">ESC 2024 · ESVS 2024</span></h2><div class="grid" id="f_ao"></div><div class="checks" id="f_ao_cb"></div></section>
+    </div>
+    <div class="col" id="r_vasc"></div>
   </div>
 
   <!-- 5 Tabaco y estilo de vida -->
@@ -525,6 +536,10 @@ const SCL={
  csc:['Cuantificar la placa coronaria calcificada (escala de Agatston) en TC sin contraste.','Reclasificar el riesgo en prevención primaria con riesgo intermedio o dudas sobre el tratamiento (varones >40 y mujeres >50 años con FRV).','0: sin calcio, riesgo muy bajo; 1-99: carga leve; 100-299 o ≥ percentil 75: enfermedad subclínica, reclasifica al alza; ≥300: carga grave, equivale a prevención secundaria.'],
  pa:['Clasificar la presión arterial en consulta (tabla 14).','Toda medida de PA en consulta; confirmar con varias medidas, AMPA o MAPA.','Óptima <120/80; normal 120-129/80-84; normal-alta 130-139/85-89; HTA grado 1 140-159/90-99; grado 2 160-179/100-109; grado 3 ≥180/110 mmHg. MAPA: HTA si 24 h ≥130/80, diurna ≥135/85 o nocturna ≥120/70.'],
  sm:['Identificar el síndrome metabólico (agrupación de factores cardiometabólicos).','Obesidad abdominal, prediabetes, HTA o dislipemia aterogénica.','Se diagnostica con ≥3 de 5 criterios: perímetro abdominal ≥94 (V) o ≥80 cm (M); TG ≥150 mg/dL; cHDL <40 (V) o <50 mg/dL (M); PA ≥130/85 mmHg; glucemia ≥100 mg/dL (o tratamiento para cada uno). No es equivalente coronario, pero modula el riesgo.'],
+ fontaine:['Graduar la clínica de la enfermedad arterial de miembros inferiores (Fontaine y su equivalente de Rutherford).','Toda sospecha o diagnóstico de EAP; confirmar siempre con ITB (o índice dedo-brazo si el ITB es >1,40).','I asintomático; IIa claudicación no incapacitante (>150 m); IIb incapacitante (<150 m); III dolor en reposo; IV úlcera o gangrena. III-IV: isquemia crónica que amenaza la extremidad, derivación preferente a cirugía vascular.'],
+ eap:['Diagnosticar y graduar la enfermedad arterial periférica con el ITB, el índice dedo-brazo y la clínica.','Claudicación, pulsos débiles, úlceras que no cicatrizan, ≥65 años, o <65 años con DM, tabaco u otros FRV.','ITB ≤0,90 diagnóstico (0,70-0,90 leve, 0,40-0,69 moderada, <0,40 grave); 0,91-0,99 limítrofe; >1,40 no compresible. Índice dedo-brazo <0,70 diagnóstico. Presión en tobillo <50, en dedo <30 o TcPO₂ <30 mmHg orientan a isquemia crítica.'],
+ carot:['Valorar la estenosis carotídea por eco-Doppler y su indicación de revascularización.','Ictus o AIT, soplo carotídeo, o enfermedad aterosclerótica en otros territorios.','<50 % no significativa; ≥50 % enfermedad vascular establecida. Sintomática 70-99 %: revascularización en ≤14 días; 50-69 %: considerarla. Asintomática ≥60 %: considerarla solo con alto riesgo de ictus y esperanza de vida >5 años.'],
+ aorta:['Detectar y seguir la dilatación y el aneurisma de aorta abdominal y torácica.','Cribado de AAA: varones ≥65 años con antecedente de tabaquismo, todos los varones ≥75, mujeres ≥75 fumadoras o hipertensas, y familiares de primer grado ≥50 años de pacientes con AAA.','Aorta abdominal: <25 mm normal; 25-29 subaneurismática; ≥30 aneurisma. Reparación con ≥55 mm (varones) o ≥50 mm (mujeres), o crecimiento ≥10 mm/año. Aorta ascendente >40 mm dilatada; cirugía con ≥55 mm (antes con aortopatía hereditaria, válvula bicúspide o crecimiento rápido).'],
  score2:['Estimar el riesgo a 10 años de eventos cardiovasculares mortales y no mortales (SCORE2 de 40 a 69 años; SCORE2-OP desde 70; SCORE2-Diabetes en DM2 de 40 a 69).','Prevención primaria sin enfermedad vascular establecida, ERC moderada-grave ni HF, que ya clasifican el riesgo por sí mismas.','Por edad (tabla 6): <50 años, <2,5 % bajo-moderado, 2,5-7,5 % alto y ≥7,5 % muy alto; 50-69 años, <5 %, 5-10 % y ≥10 %; ≥70 años, <7,5 %, 7,5-15 % y ≥15 %. La Lp(a) elevada multiplica el riesgo (tabla 8).'],
  vage:['Expresar el riesgo como la edad de una persona con factores de riesgo óptimos y el mismo riesgo.','Adultos jóvenes con riesgo absoluto bajo, para comunicar el riesgo y motivar cambios.','Edad vascular mayor que la cronológica: envejecimiento vascular acelerado; la diferencia en años es el margen de mejora.'],
  kfre:['Estimar la probabilidad de fallo renal (diálisis o trasplante) a 2 y 5 años.','ERC G3-G5 (FGe <60 mL/min/1,73 m²) con cociente albúmina/creatinina.','5 años ≥3-5 %: derivar a nefrología; 2 años >10 %: atención multidisciplinar; 2 años >40 %: preparar el tratamiento renal sustitutivo (KDIGO 2024).'],
@@ -535,7 +550,7 @@ const SCL={
 const sclHTML=k=>{const x=SCL[k];return x?`<div class="scl"><p><strong>Objetivo:</strong> ${x[0]}</p><p><strong>Cuándo usarla:</strong> ${x[1]}</p><p><strong>Interpretación:</strong> ${x[2]}</p></div>`:'';};
 const sclD=k=>SCL[k]?`<details class="expl scld"><summary>Objetivo, cuándo usarla e interpretación</summary>${sclHTML(k)}</details>`:'';
 document.querySelectorAll('[data-scl]').forEach(el=>{el.outerHTML=sclD(el.dataset.scl);});
-const CARDSCL={'Riesgo a 10 años de eventos CV fatales y no fatales':'score2','Edad vascular':'vage','Riesgo de fallo renal (KFRE)':'kfre','Distribución y composición corporal':'comp','Índices de esteatosis':'steat','Riesgo de fibrosis':'fib','Índice de masa corporal':'imc','Filtrado glomerular estimado':'fge','Pronóstico KDIGO y riesgo vascular':'kdigo','Calcio score coronario':'csc','Presión arterial':'pa','Síndrome metabólico':'sm','Índice tobillo/brazo':'itb'};
+const CARDSCL={'Riesgo a 10 años de eventos CV fatales y no fatales':'score2','Edad vascular':'vage','Riesgo de fallo renal (KFRE)':'kfre','Distribución y composición corporal':'comp','Índices de esteatosis':'steat','Riesgo de fibrosis':'fib','Índice de masa corporal':'imc','Filtrado glomerular estimado':'fge','Pronóstico KDIGO y riesgo vascular':'kdigo','Calcio score coronario':'csc','Presión arterial':'pa','Síndrome metabólico':'sm','Índice tobillo/brazo':'itb','Enfermedad arterial periférica':'eap','Enfermedad carotídea':'carot','Aorta abdominal y torácica':'aorta'};
 const REG=[];
 function put(id,arr,tab){const el=$(id);el.innerHTML=arr.map(fld).join('');
   const sec=el.closest('section');let title='Paciente';
@@ -648,6 +663,17 @@ put('f_hig',[
   {id:'lsm',l:'Elastografía de transición (LSM)',u:'kPa'},{id:'cap',l:'CAP',u:'dB/m'},{id:'elf',l:'Test ELF',u:''}
 ]);
 put('f_hig_cb',[{t:'c',id:'hg_other',l:'Otras causas de hepatopatía descartadas (virus, fármacos, autoinmunidad, sobrecarga férrica…)'},{t:'c',id:'hg_cirr',l:'Cirrosis conocida o signos de hipertensión portal'}]);
+put('f_eap',[
+  {t:'s',id:'fontaine',l:'Clínica (Fontaine)',o:[['','—'],['1','I · Asintomático'],['2a','IIa · Claudicación no incapacitante (>150 m)'],['2b','IIb · Claudicación incapacitante (<150 m)'],['3','III · Dolor isquémico en reposo'],['4','IV · Úlcera o gangrena isquémica']]},
+  {id:'claudD',l:'Distancia de claudicación',u:'m'},
+  {id:'tbi',l:'Índice dedo-brazo (IDB)',u:'',ph:'si ITB >1,40'},{id:'toeP',l:'Presión en el dedo',u:'mmHg'},
+  {id:'ankP',l:'Presión en el tobillo (la más baja)',u:'mmHg'},{id:'tcpo2',l:'TcPO₂',u:'mmHg'}
+],'vasc');
+put('f_eap_cb',[{t:'c',id:'v_puls',l:'Pulsos distales disminuidos o ausentes'},{t:'c',id:'v_bruit',l:'Soplo femoral'},{t:'c',id:'v_rev',l:'Revascularización periférica previa'},{t:'c',id:'v_amp',l:'Amputación previa por isquemia'}],'vasc');
+put('f_car',[{t:'s',id:'carSt',l:'Estenosis carotídea máxima (eco-Doppler)',o:[['','No estudiada'],['0','<50 %'],['50','50-69 %'],['70','70-99 %'],['100','Oclusión']]}],'vasc');
+put('f_car_cb',[{t:'c',id:'carSym',l:'Sintomática: ictus, AIT o amaurosis fugaz ipsilateral en los últimos 6 meses'}],'vasc');
+put('f_ao',[{id:'aoAbd',l:'Diámetro máximo de aorta abdominal',u:'mm'},{id:'aoAsc',l:'Diámetro máximo de aorta ascendente o raíz',u:'mm'},{id:'aoGr',l:'Crecimiento anual',u:'mm/año'}],'vasc');
+put('f_ao_cb',[{t:'c',id:'ao_rep',l:'Aneurisma de aorta reparado'},{t:'c',id:'ao_fam',l:'Familiar de primer grado con aneurisma de aorta'},{t:'c',id:'ao_bav',l:'Válvula aórtica bicúspide'},{t:'c',id:'ao_gen',l:'Síndrome de Marfan u otra aortopatía hereditaria'},{t:'c',id:'ao_diss',l:'Disección aórtica previa'}],'vasc');
 put('f_renal',[
   {t:'s',id:'eqSel',l:'FGe para clasificar',o:[['ckd09','CKD-EPI 2009 (por defecto)'],['auto','Automático: cr-cis 2021 si hay cistatina C; si no, CKD-EPI 2021'],['ckd21','CKD-EPI 2021'],['ekfc','EKFC'],['crcys','CKD-EPI cr-cis 2021'],['cys','CKD-EPI cistatina 2012']]},
   {t:'s',id:'kfreReg',l:'Calibración KFRE',o:[['non','Fuera de Norteamérica'],['na','Norteamérica']]}
@@ -949,7 +975,7 @@ function renderAnt(){const o=antSections();
   const ta=$('antTxt');ta.value=antText(false);ta.rows=ta.value.split('\n').length+4;}
 
 // ===== Pestañas =====
-const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados'],['bib','Bibliografía']];
+const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['vasc','Arteriopatía periférica y aorta'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados'],['bib','Bibliografía']];
 const TGRP={ant:'Paciente',resumen:'Evaluación',presc:'Plan y documentos'};
 $('tabs').innerHTML=TABS.map((t,i)=>(TGRP[t[0]]?`<div class="grp">${TGRP[t[0]]}</div>`:'')+`<button type="button" role="tab" id="t-${t[0]}" aria-selected="false" data-t="${t[0]}"><span class="n">${i+1}</span><span>${t[1]}</span></button>`).join('');
 function showTab(name){if(!TABS.some(t=>t[0]===name))name='ant';
@@ -1048,13 +1074,13 @@ function compute(){
   R.frv=frv;R.hta=hta;
   // LOD, EVS, moduladores
   // Obesidad, AOS y MASLD
-  R.aos=aosCalc(S,R);R.hig=higCalc(S,R);R.ob=obCalc(S,R);
+  R.aos=aosCalc(S,R);R.hig=higCalc(S,R);R.ob=obCalc(S,R);R.vasc=vascCalc(S,R);
   const lod=[],evs=[],mods=[];
   if(c('lvh'))lod.push('Hipertrofia ventricular izquierda');
   if(v('pwv')>10)lod.push('VOP c-f >10 m/s');
   if(A>=65&&S.sbp-S.dbp>=60)lod.push('Presión de pulso ≥60 mmHg');
   if(acr>30&&!R.ckd)lod.push('Albuminuria >30 mg/g');
-  if(ok(S.itb)&&S.itb<0.9)evs.push('ITB <0,9');
+  if(ok(S.itb)&&S.itb<0.9&&!(R.vasc&&R.vasc.sympt))evs.push('ITB <0,9');
   if(c('plaque'))evs.push('Placa ateromatosa');
   const csc=v('csc');
   if((csc>=100&&csc<=300)||c('cscP75'))evs.push('CSC 100-299 o ≥p75');
@@ -1074,6 +1100,8 @@ function compute(){
   const why=[],notes=[];let cat=null;
   const evaC=[['e_cor','Episodio coronario'],['e_stroke','Ictus o AIT'],['e_pad','EAP sintomática'],['e_aaa','Aneurisma de aorta abdominal'],['e_corSten','Estenosis coronaria >50 %'],['e_carSten','Estenosis carotídea/femoral >50 %']].filter(([id])=>c(id)).map(x=>x[1]);
   if(csc>300)evaC.push('CSC >300');
+  {const V=R.vasc;if(V.sympt&&V.pad&&!c('e_pad'))evaC.push('EAP sintomática');if(V.car>=50&&!c('e_carSten'))evaC.push('Estenosis carotídea ≥50 %');if((V.aaa||c('ao_rep'))&&!c('e_aaa'))evaC.push('Aneurisma de aorta abdominal');
+   if(!V.sympt&&ok(V.tbi)&&V.tbi<0.7&&!(S.itb<0.9))evs.push('Índice dedo-brazo <0,70');}
   const dmYears=ok(S.dmAge)&&ok(A)?A-S.dmAge:NaN;R.dmYears=dmYears;
   if(evaC.length){cat=2;why.push('EVA clínica o equivalente: '+evaC.join(', '));}
   else if(R.ckd==='grave'){cat=2;why.push(`ERC grave (FGe ${f(R.egfr)} ${ok(acr)?'· CAC '+f(acr)+' mg/g':''})`);}
@@ -1099,7 +1127,7 @@ function compute(){
     else if(cat!=null&&mods.length>=2&&cat<2){cat++;why.push('Sube un escalón por ≥2 moduladores ('+mods.join(', ')+')');notes.push('El escalado por moduladores exige que el riesgo esté próximo a la categoría superior; confírmalo clínicamente.');}
     if(csc===0&&!S.dm&&!c('m_fam')&&!(cur&&v('cpd')>=20))notes.push('CSC = 0 sin DM, AF precoz ni tabaquismo intenso: riesgo a 10 años muy bajo, no justifica iniciar fármacos preventivos.');
   }
-  if(cat!=null&&cat>=2&&(c('x_recur')||c('x_poly')||c('x_prog'))){cat=3;why.push('Riesgo extremo: '+[c('x_recur')&&'recurrencia con estatina máxima',c('x_poly')&&'enfermedad polivascular',c('x_prog')&&'progresión por imagen'].filter(Boolean).join(', '));}
+  if(cat!=null&&cat>=2&&(c('x_recur')||c('x_poly')||R.vasc.poly||c('x_prog'))){cat=3;why.push('Riesgo extremo: '+[c('x_recur')&&'recurrencia con estatina máxima',(c('x_poly')||R.vasc.poly)&&'enfermedad polivascular',c('x_prog')&&'progresión por imagen'].filter(Boolean).join(', '));}
   R.cat=cat;R.why=why;R.notes=notes;
   R.fr=frailCalc(S,R);
   // ===== Objetivos de cLDL =====
@@ -1124,7 +1152,7 @@ function render(){
     `<div class="sum"><div class="k">KFRE 5 años</div><div class="v">${R.k4?pct((R.k8||R.k4).y5):'—'}</div><div class="s">${R.k4?(R.k8?'8 variables':'4 variables')+' · 2 años '+pct((R.k8||R.k4).y2):'Requiere FGe y CAC'}</div></div>`+(R.k4?(()=>{const kk=R.k8||R.k4,KK=kdigoKfre(kk,R.egfr,R.acr);const sm=KK.summary.charAt(0).toUpperCase()+KK.summary.slice(1);
       return `<div class="sum wide"><div class="widehead"><div class="k">Interpretación KFRE para atención primaria · KDIGO 2024</div><button type="button" data-copy="sumKfre">Copiar</button></div><div class="v">${sm}</div><div class="s" id="sumKfre">${kfrePCshort(S,R,kk,KK)}</div></div>`;})():'')
   ].join('');
-  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderOb(S,R);renderAos(S,R);renderHig(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
+  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderOb(S,R);renderAos(S,R);renderHig(S,R);renderVasc(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
 }
 const EQN={ckd21:'CKD-EPI 2021',ckd09:'CKD-EPI 2009',ekfc:'EKFC',crcys:'CKD-EPI cr-cis 2021',cys:'CKD-EPI cis 2012'};
 
@@ -1336,6 +1364,11 @@ const BIB=[
  ['Presión arterial y fibrilación auricular',[
   ['McEvoy JW, McCarthy CP, Bruno RM, et al. 2024 ESC Guidelines for the management of elevated blood pressure and hypertension. Eur Heart J. 2024;45:3912-4018.','Guía europea de HTA: objetivo de PAS 120-129 mmHg si se tolera, MAPA y AMPA, HTA resistente.','10.1093/eurheartj/ehae178'],
   ['Van Gelder IC, Rienstra M, Bunting KV, et al. 2024 ESC Guidelines for the management of atrial fibrillation. Eur Heart J. 2024;45:3314-414.','Introduce la escala CHA₂DS₂-VA (sin el sexo) para indicar anticoagulación y el abordaje AF-CARE.','10.1093/eurheartj/ehae176']]],
+ ['Arteriopatía periférica y aorta',[
+  ['Mazzolai L, Teixido-Tura G, Lanzi S, et al. 2024 ESC Guidelines for the management of peripheral arterial and aortic diseases. Eur Heart J. 2024;45:3538-700.','Guía conjunta de EAP, enfermedad carotídea y aórtica: ITB e índice dedo-brazo, cLDL <55 mg/dL, PAS 120-129 mmHg, antitrombóticos, cribado y umbrales de intervención del aneurisma.','10.1093/eurheartj/ehae179'],
+  ['Wanhainen A, Van Herzeele I, Bastos Goncalves F, et al. European Society for Vascular Surgery (ESVS) 2024 Clinical Practice Guidelines on the Management of Abdominal Aorto-Iliac Artery Aneurysms. Eur J Vasc Endovasc Surg. 2024;67:192-331.','Cribado, intervalos de seguimiento (incluida la aorta subaneurismática) y umbrales de reparación del aneurisma de aorta abdominal (55 mm en varones, 50 mm en mujeres).','10.1016/j.ejvs.2023.11.002'],
+  ['Anand SS, Caron F, Eikelboom JW, et al. Major adverse limb events and mortality in patients with peripheral artery disease: the COMPASS trial. Lancet. 2018;391:219-29.','Rivaroxabán 2,5 mg/12 h + AAS redujo los eventos cardiovasculares y de extremidades en la EAP estable.','10.1016/S0140-6736(17)32409-1'],
+  ['Bonaca MP, Bauersachs RM, Anand SS, et al. Rivaroxaban in peripheral artery disease after revascularization. N Engl J Med. 2020;382:1994-2004.','Ensayo VOYAGER PAD: rivaroxabán 2,5 mg/12 h + AAS tras revascularización de miembros inferiores redujo los eventos isquémicos.','10.1056/NEJMoa2000052']]],
  ['Obesidad',[
   ['Rubino F, Cummings DE, Eckel RH, et al. Definition and diagnostic criteria of clinical obesity. Lancet Diabetes Endocrinol. 2025;13:221-62.','Comisión internacional que define la obesidad clínica (disfunción orgánica por exceso de adiposidad) frente a la preclínica, y exige confirmar el exceso de adiposidad más allá del IMC.','10.1016/S2213-8587(24)00316-4'],
   ['Gómez-Ambrosi J, Silva C, Catalán V, et al. Clinical usefulness of a new equation for estimating body fat. Diabetes Care. 2012;35:383-8.','Ecuación CUN-BAE para estimar el porcentaje de grasa corporal a partir de edad, sexo e IMC, validada en población española.','10.2337/dc11-1334'],
@@ -1374,6 +1407,66 @@ function bibLinks(x){const d=x[2],u=x[3];return (d?`<a href="https://doi.org/${d
 function bibText(){let n=0;return 'BIBLIOGRAFÍA DE CONSULTA\n\n'+BIB.map(([g,it])=>g.toUpperCase()+'\n'+it.map(x=>`${++n}. ${x[0]}${x[2]?' doi:'+x[2]:''}${x[3]?' Disponible en: '+x[3]:''}`).join('\n')).join('\n\n');}
 (function(){let n=0;$('bibList').innerHTML=BIB.map(([g,it])=>`<section class="card box"><h2>${g}</h2><ol class="bib" start="${n+1}">${it.map(x=>{n++;return `<li><div class="bref">${x[0]}</div><div class="bsum">${x[1]}</div><div class="blink">${bibLinks(x)}</div></li>`;}).join('')}</ol></section>`).join('');
   $('bibTxt').value=bibText();$('bibTxt').rows=14;})();
+
+// ===== Arteriopatía periférica, carótida y aorta (ESC 2024) =====
+function vascCalc(S,R){const V={},A=S.age;const fo=s('fontaine');V.fo=fo;
+  V.itb=S.itb;V.tbi=v('tbi');V.sympt=['2a','2b','3','4'].includes(fo);
+  V.itbCls=!ok(V.itb)?null:V.itb>1.4?'no compresible (>1,40)':V.itb<=0.9?'patológico (≤0,90)':V.itb<1?'limítrofe (0,91-0,99)':'normal (1,00-1,40)';
+  V.itbSev=ok(V.itb)&&V.itb<=0.9?(V.itb<0.4?'grave':V.itb<0.7?'moderada':'leve'):null;
+  V.pad=(ok(V.itb)&&V.itb<=0.9)||(ok(V.tbi)&&V.tbi<0.7)||c('e_pad')||c('a_eap')||c('v_rev')||c('v_amp');
+  V.padSusp=!V.pad&&(V.sympt||c('v_puls')||c('v_bruit')||(R.edin&&/positiv|típica/i.test(R.edin)));
+  const ankP=v('ankP'),toeP=v('toeP'),tc=v('tcpo2');
+  V.cltiHemo=[ankP<50&&'presión en tobillo <50 mmHg',toeP<30&&'presión en dedo <30 mmHg',tc<30&&ok(tc)&&'TcPO₂ <30 mmHg'].filter(Boolean);
+  V.clti=fo==='3'||fo==='4';
+  V.ruth={'1':'0','2a':'1','2b':'2-3','3':'4','4':'5-6'}[fo]||'';
+  const cs=s('carSt');V.car=cs===''?null:+cs;V.carSym=c('carSym');
+  V.aoAbd=v('aoAbd');V.aoAsc=v('aoAsc');V.aoGr=v('aoGr');
+  V.aaa=ok(V.aoAbd)&&V.aoAbd>=30;V.subaaa=ok(V.aoAbd)&&V.aoAbd>=25&&V.aoAbd<30;
+  V.aaaRep=ok(V.aoAbd)&&V.aoAbd>=(S.sex==='f'?50:55);V.aaaFast=ok(V.aoGr)&&V.aoGr>=10&&V.aaa;
+  V.ascDil=ok(V.aoAsc)&&V.aoAsc>40;
+  const smoker=S.smk>=1;
+  V.scr=(S.sex==='m'&&A>=65&&smoker)||(S.sex==='m'&&A>=75)||(S.sex==='f'&&A>=75&&(S.smk===2||R.hta))||(c('ao_fam')&&A>=50);
+  V.scrWhy=[S.sex==='m'&&A>=65&&smoker&&'varón ≥65 años con antecedente de tabaquismo',S.sex==='m'&&A>=75&&'varón ≥75 años',S.sex==='f'&&A>=75&&(S.smk===2||R.hta)&&'mujer ≥75 años fumadora o hipertensa',c('ao_fam')&&A>=50&&'familiar de primer grado con AAA y ≥50 años'].filter(Boolean);
+  const terr=[(c('e_cor')||c('a_ci')||c('e_corSten'))&&'coronario',(c('e_stroke')||c('a_ictus')||V.car>=50)&&'cerebrovascular',V.pad&&(V.sympt||c('e_pad')||c('a_eap')||c('v_rev')||c('v_amp')||(ok(V.itb)&&V.itb<=0.9))&&'periférico',(V.aaa||c('ao_rep')||c('e_aaa'))&&'aórtico'].filter(Boolean);
+  V.terr=terr;V.poly=terr.length>=2;
+  return V;}
+function renderVasc(S,R){const V=R.vasc;let h='';
+  $('vascIn').innerHTML=kv([['ITB',ok(V.itb)?f(V.itb,2)+' · '+V.itbCls:'—'],['Cuestionario de Edimburgo',R.edin||'—'],['Tabaco · diabetes',(['nunca fumador','exfumador','fumador actual'][S.smk]||'—')+' · '+(S.dm?'DM'+S.dm:'sin diabetes')],['Coronario · cerebrovascular',((c('e_cor')||c('a_ci'))?'sí':'no')+' · '+((c('e_stroke')||c('a_ictus'))?'sí':'no')]]);
+  // EAP
+  {let st;if(V.pad)st=V.sympt?(V.clti?['c3','Isquemia crónica que amenaza la extremidad']:['c2','EAP sintomática']):['c1','EAP asintomática (enmascarada o subclínica)'];else if(V.padSusp)st=['cw','Sospecha de EAP: confirmar con ITB'];else st=['c0',ok(V.itb)?'Sin EAP por ITB':'Sin evaluar'];
+    const rows=[V.fo?['Fontaine · Rutherford',{'1':'I','2a':'IIa','2b':'IIb','3':'III','4':'IV'}[V.fo]+' · '+V.ruth]:null,ok(v('claudD'))?['Distancia de claudicación',f(v('claudD'))+' m']:null,ok(V.itb)?['ITB',f(V.itb,2)+' · '+V.itbCls+(V.itbSev?' · afectación '+V.itbSev:'')]:null,ok(V.tbi)?['Índice dedo-brazo',f(V.tbi,2)+(V.tbi<0.7?' · patológico (<0,70)':' · normal')]:null,V.cltiHemo.length?['Hemodinámica de isquemia crítica',V.cltiHemo.join(', ')]:null];
+    h+=card('Enfermedad arterial periférica','ESC 2024',`<div>${chip(st[0],st[1])}</div>`+kv(rows)+(V.clti||V.cltiHemo.length?'<div class="warn">Isquemia crónica que amenaza la extremidad: derivación preferente a cirugía vascular para valorar revascularización; clasificar con WIfI.</div>':'')+(ok(V.itb)&&V.itb>1.4&&!ok(V.tbi)?'<div class="note">ITB >1,40: arterias no compresibles; medir el índice dedo-brazo o la presión en el dedo.</div>':''));}
+  // Carótida
+  if(V.car!=null){const n={0:'<50 %',50:'50-69 %',70:'70-99 %',100:'Oclusión'}[V.car];let msg;
+    if(V.carSym)msg=V.car>=70&&V.car<100?'Sintomática 70-99 %: endarterectomía (o stent) recomendada, idealmente en los primeros 14 días tras el evento.':V.car===50?'Sintomática 50-69 %: considerar revascularización en las 2 primeras semanas, según el riesgo quirúrgico y la esperanza de vida.':'Tratamiento médico óptimo; valoración neurovascular.';
+    else msg=V.car===70?'Asintomática 70-99 %: tratamiento médico óptimo; considerar revascularización si hay rasgos de alto riesgo de ictus y esperanza de vida >5 años.':V.car===50?'Asintomática 50-69 %: tratamiento médico óptimo y seguimiento ecográfico; a partir del 60 %, considerar revascularización solo con rasgos de alto riesgo de ictus y esperanza de vida >5 años.':V.car===100?'Oclusión asintomática: tratamiento médico óptimo; no se revasculariza.':'Sin estenosis significativa.';
+    h+=card('Enfermedad carotídea','ESC 2024',`<div>${chip(V.car>=70&&V.carSym?'c3':V.car>=50?'c2':'c0','Estenosis '+n+(V.carSym?' sintomática':' asintomática'))}</div><div class="note">${msg}${V.car>=50?' La estenosis ≥50 % se considera enfermedad vascular establecida para el riesgo (tabla 7).':''}</div>`);}
+  // Aorta
+  {const rows=[];let msg=[];
+    if(ok(V.aoAbd)){const d=V.aoAbd;rows.push(['Aorta abdominal',f(d)+' mm · '+(d<25?'normal':d<30?'subaneurismática (25-29 mm)':'aneurisma (≥30 mm)')]);
+      if(V.aaaRep)msg.push(`Aneurisma ≥${S.sex==='f'?50:55} mm: derivar a cirugía vascular para reparación electiva.`);
+      else if(V.aaa)msg.push('Seguimiento ecográfico: 30-39 mm cada 3 años; 40-49 mm cada año; ≥50 mm en varones cada 3-6 meses. Umbral de reparación: 55 mm en varones y 50 mm en mujeres.');
+      else if(V.subaaa)msg.push('Aorta subaneurismática: ecografía cada 5 años.');
+      if(V.aaaFast)msg.push('Crecimiento ≥10 mm/año: derivar a cirugía vascular aunque no alcance el umbral de diámetro.');}
+    if(ok(V.aoAsc)){rows.push(['Aorta ascendente o raíz',f(V.aoAsc)+' mm'+(V.aoAsc>40?' · dilatada':'')]);
+      if(V.aoAsc>=55)msg.push('Aorta ascendente ≥55 mm: cirugía recomendada.');
+      else if(V.aoAsc>=50&&(c('ao_gen')||c('ao_bav')||V.aoGr>=3))msg.push('Aorta ascendente ≥50 mm con aortopatía hereditaria, válvula bicúspide o crecimiento rápido: valorar cirugía en un equipo de aorta.');
+      else if(V.aoAsc>=45&&c('ao_bav'))msg.push('Válvula bicúspide con aorta ≥45 mm: considerar sustituir la aorta si se interviene la válvula; seguimiento con TC o RM.');
+      else if(V.aoAsc>40)msg.push('Aorta ascendente dilatada: ecocardiograma al año y después cada 2-3 años; TC o RM si >45 mm o discrepancia entre técnicas.');}
+    if(c('ao_rep'))rows.push(['Antecedente','Aneurisma reparado']);if(c('ao_diss'))rows.push(['Antecedente','Disección aórtica']);
+    if(!ok(V.aoAbd)&&V.scr)msg.push('Indicado el cribado ecográfico de aneurisma de aorta abdominal ('+V.scrWhy.join('; ')+').');
+    if(rows.length||msg.length)h+=card('Aorta abdominal y torácica','ESC 2024 · ESVS 2024',kv(rows)+(msg.length?`<ul class="reasons">${msg.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')+((V.aaa||V.ascDil)?'<div class="note">Control estricto de la PA y del tabaco; evitar fluoroquinolonas en los aneurismas.</div>':''));}
+  if(V.terr.length)h+=card('Territorios vasculares afectados','',`<div>${chip(V.poly?'c3':'c2',V.poly?'Enfermedad polivascular ('+V.terr.length+' territorios)':'Un territorio')}</div><div class="note">${V.terr.join(', ')}.${V.poly?' La enfermedad en varios territorios es criterio de riesgo extremo cuando el riesgo ya es muy alto.':''}</div>`);
+  // Recomendación
+  const rec=[];
+  if(V.pad||(V.car>=50)||V.aaa){rec.push('cLDL <55 mg/dL y descenso >50 % desde el basal; PAS 120-129 mmHg si se tolera; abandono completo del tabaco.');
+    if(V.pad&&V.sympt)rec.push('Antiagregación simple con AAS o clopidogrel. Si el riesgo isquémico es alto y el hemorrágico bajo, valorar rivaroxabán 2,5 mg/12 h + AAS (en BIFIMED, rivaroxabán 2,5 mg no está financiado).');
+    else if(V.pad)rec.push('EAP asintomática: la antiagregación no está indicada de forma sistemática; sí en la enfermedad polivascular o tras revascularización.');
+    if(V.pad&&V.sympt&&!V.clti)rec.push('Ejercicio supervisado: ≥3 sesiones a la semana de 30-60 min durante ≥12 semanas; caminar hasta el dolor moderado. Cilostazol si persiste la claudicación y no hay insuficiencia cardiaca.');
+    if(V.pad&&S.dm)rec.push('Diabetes con EAP: revisión anual del pie, educación en cuidados y arGLP-1 o iSGLT2 con beneficio cardiovascular (precaución con canagliflozina si hay riesgo de amputación).');
+    if(V.car>=50&&!V.carSym)rec.push('Estenosis carotídea asintomática ≥50 %: AAS a dosis bajas si el riesgo hemorrágico es bajo.');}
+  if(rec.length)h+=card('Recomendación','ESC 2024',`<ul class="reasons">${rec.map(x=>`<li>${x}</li>`).join('')}</ul>`);
+  $('r_vasc').innerHTML=h;}
 
 // ===== Resumen del riesgo =====
 function renderResumen(S,R){const A=S.age;let h='';
@@ -1414,7 +1507,8 @@ function renderResumen(S,R){const A=S.age;let h='';
     if(Q&&ok(Q.iah))cm.push(['Apnea del sueño',Q.dx?'AOS '+Q.sev.toLowerCase()+' (IAH '+f(Q.iah,1)+')'+(Q.cpap?' · con CPAP':''):'No confirmada (IAH '+f(Q.iah,1)+')']);
     else if(Q&&Q.sbAny)cm.push(['Apnea del sueño','STOP-Bang '+Q.sb+'/8 · riesgo '+['bajo','intermedio','alto'][Q.sbRisk]]);
     if(H&&(H.type||H.risk!=null))cm.push(['Hígado graso',(H.type||'Esteatosis no evaluada')+(H.risk!=null?' · fibrosis: riesgo '+['bajo','intermedio','alto'][H.risk]+' ('+H.src+')':'')]);
-    if(cm.length)h+=card('Comorbilidades metabólicas','Obesidad · AOS · MASLD',kv(cm)); }
+    {const V=R.vasc;if(V&&(V.pad||V.car>=50||V.aaa||V.ascDil))cm.push(['Arterias y aorta',[V.pad?(V.sympt?'EAP sintomática':'EAP asintomática'):'',V.car>=50?'estenosis carotídea ≥50 %':'',V.aaa?'aneurisma de aorta abdominal '+f(V.aoAbd)+' mm':'',V.ascDil?'aorta ascendente '+f(V.aoAsc)+' mm':'',V.poly?'enfermedad polivascular':''].filter(Boolean).join(' · ')]);}
+    if(cm.length)h+=card('Comorbilidades metabólicas y vasculares','Obesidad · AOS · MASLD · arterias',kv(cm)); }
   // FA y fragilidad
   if((c('a_fa')||c('c_hcm'))&&R.cha)h+=card('Fibrilación auricular','CHA₂DS₂-VA',kv([['Puntuación',R.cha.pts+' / 9']])+`<div class="note">${R.cha.rec}</div>`);
   if(R.fr&&R.fr.state!=null)h+=card('Fragilidad','',kv([['Situación',['Robusto','Prefrágil','Frágil'][R.fr.state]],(R.fr.flags.length||R.fr.pre.length)?['Escalas',[...R.fr.flags,...R.fr.pre].join(', ')]:null]));
@@ -1430,6 +1524,11 @@ function renderResumen(S,R){const A=S.age;let h='';
   if(R.ckd&&ok(R.acr)&&R.acr>=30)pr.push('ERC con albuminuria: IECA o ARA-II a dosis máxima tolerada e iSGLT2; finerenona si hay DM2 y persiste la albuminuria.');
   if(R.aos&&R.aos.dx&&R.aos.iah>=15&&!R.aos.cpap)pr.push('Apnea del sueño con IAH ≥15/h sin CPAP: valorar el tratamiento.');
   if(R.aos&&!ok(R.aos.iah)&&R.aos.sbRisk===2)pr.push('STOP-Bang de riesgo alto: solicitar poligrafía respiratoria.');
+  if(R.vasc){const V=R.vasc;if(V.clti||V.cltiHemo.length)pr.push('Isquemia crónica que amenaza la extremidad: derivación preferente a cirugía vascular.');
+    if(V.carSym&&V.car>=50&&V.car<100)pr.push('Estenosis carotídea sintomática ≥50 %: valoración urgente para revascularización.');
+    if(V.aaaRep||V.aaaFast||V.aoAsc>=55)pr.push('Aneurisma de aorta en umbral de intervención: derivar a cirugía vascular o cardiaca.');
+    if(V.scr&&!ok(V.aoAbd))pr.push('Solicitar ecografía de cribado de aneurisma de aorta abdominal.');
+    if(V.padSusp&&!ok(V.itb))pr.push('Sospecha de EAP: medir el índice tobillo/brazo.');}
   if(R.hig&&R.hig.risk===2)pr.push('Riesgo alto de fibrosis hepática avanzada: derivar a hepatología.');
   else if(R.hig&&R.hig.needLsm)pr.push('FIB-4 indeterminado: solicitar elastografía hepática.');
   if(R.cha&&c('a_fa')&&R.cha.pts>=2)pr.push('Fibrilación auricular con CHA₂DS₂-VA ≥2: anticoagulación oral.');
@@ -1915,7 +2014,8 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
       if(O&&O.excess)cm.push({clinica:'obesidad clínica',probable:'obesidad (posible obesidad clínica)',preclinica:'obesidad preclínica'}[O.status]);
       if(Q&&Q.dx)cm.push('apnea obstructiva del sueño '+Q.sev.toLowerCase()+(Q.cpap?' con CPAP':''));
       if(H&&H.type)cm.push(bLc(H.type)+(H.risk!=null?' con riesgo '+['bajo','intermedio','alto'][H.risk]+' de fibrosis':''));
-      if(cm.length)P.push('Comorbilidades metabólicas: '+bJoin(cm)+'.');}
+      {const V=R.vasc;if(V){if(V.pad)cm.push(V.sympt?'EAP sintomática':'EAP asintomática');if(V.car>=50)cm.push('estenosis carotídea ≥50 %');if(V.aaa)cm.push('aneurisma de aorta abdominal ('+f(V.aoAbd)+' mm)');if(V.ascDil)cm.push('aorta ascendente dilatada ('+f(V.aoAsc)+' mm)');if(V.poly)cm.push('enfermedad polivascular');}}
+      if(cm.length)P.push('Comorbilidades metabólicas y vasculares: '+bJoin(cm)+'.');}
     {const sc=[...($('rsum')||document).querySelectorAll(':scope > section.res')].find(x=>/^Prioridades/.test(norm(x.querySelector('h2').childNodes[0].textContent)));
       const L=sc?[...sc.querySelectorAll('ul.reasons > li')].map(li=>norm(li.textContent)).filter(Boolean):[];
       if(L.length)P.push('Prioridades:\n'+L.map(x=>'- '+x).join('\n'));}
@@ -1991,6 +2091,14 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
     if(ix.length)P.push(bCap(bJoin(ix))+(H.risk!=null?`: riesgo ${['bajo','intermedio','alto'][H.risk]} de fibrosis avanzada (${H.src}).`:'.'));
     const nx=bRec('r_hig','Riesgo de fibrosis');if(nx)P.push(nx);
     if(!P.length)P.push('Sin datos de hígado graso.');break;}
+  case 'vasc':{const V=R.vasc;if(!V)break;
+    if(V.pad||V.padSusp||ok(V.itb))P.push((V.pad?(V.sympt?(V.clti?'Isquemia crónica que amenaza la extremidad':'Enfermedad arterial periférica sintomática'):'Enfermedad arterial periférica asintomática'):V.padSusp?'Sospecha de enfermedad arterial periférica':'Sin enfermedad arterial periférica por ITB')+(V.fo?` (Fontaine ${{'1':'I','2a':'IIa','2b':'IIb','3':'III','4':'IV'}[V.fo]})`:'')+(ok(V.itb)?`; ITB ${f(V.itb,2)}, ${V.itbCls}`:'')+(ok(V.tbi)?`; índice dedo-brazo ${f(V.tbi,2)}`:'')+'.');
+    if(V.car!=null)P.push(`Estenosis carotídea ${({0:'<50 %',50:'50-69 %',70:'70-99 %',100:'oclusiva'})[V.car]} ${V.carSym?'sintomática':'asintomática'}.`);
+    const ao=[ok(V.aoAbd)?`aorta abdominal ${f(V.aoAbd)} mm${V.aaa?' (aneurisma)':V.subaaa?' (subaneurismática)':''}`:'',ok(V.aoAsc)?`aorta ascendente ${f(V.aoAsc)} mm${V.ascDil?' (dilatada)':''}`:''].filter(Boolean);
+    if(ao.length)P.push(bCap(bJoin(ao))+'.');else if(V.scr)P.push('Cumple criterios de cribado ecográfico de aneurisma de aorta abdominal ('+V.scrWhy.join('; ')+').');
+    if(V.poly)P.push(`Enfermedad polivascular: ${bJoin(V.terr)}.`);
+    const rc=bRec('r_vasc','Recomendación');if(rc)P.push(rc);
+    if(!P.length)P.push('Sin datos de enfermedad arterial periférica ni aórtica.');break;}
   case 'life':{
     let a=S.smk===2?'Fumador activo':S.smk===1?'Exfumador':S.smk===0?'Nunca fumador':'';
     if(S.smk===2){const x=[ok(R.packs)?f(R.packs,1)+' paquetes-año':'',R.fag!=null?'Fagerström '+R.fag+'/10':'',R.hsi!=null?'HSI '+R.hsi+'/6 (dependencia '+(R.hsi<=2?'baja':R.hsi<=4?'moderada':'alta')+')':''].filter(Boolean);
