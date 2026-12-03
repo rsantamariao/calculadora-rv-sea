@@ -971,7 +971,8 @@ const CAT={
  'iSGLT2':['Empagliflozina','Dapagliflozina','Canagliflozina','Ertugliflozina'],
  'arGLP-1 y agonistas duales':['Semaglutida subcutánea','Semaglutida oral','Dulaglutida','Liraglutida','Tirzepatida'],
  'Insulinas':['Insulina glargina','Insulina degludec','Insulina detemir','Insulina NPH','Insulina rápida o ultrarrápida','Insulina premezclada'],
- 'Combinaciones antidiabéticas':['Metformina/empagliflozina','Metformina/dapagliflozina','Metformina/sitagliptina','Metformina/vildagliptina','Metformina/linagliptina','Metformina/alogliptina','Metformina/pioglitazona','Empagliflozina/linagliptina','Dapagliflozina/saxagliptina','Dapagliflozina/sitagliptina','Insulina degludec/liraglutida','Insulina glargina/lixisenatida'],
+ 'Combinaciones antidiabéticas':['Metformina/empagliflozina','Metformina/dapagliflozina','Metformina/canagliflozina','Metformina/ertugliflozina','Metformina/sitagliptina','Metformina/vildagliptina','Metformina/linagliptina','Metformina/alogliptina','Metformina/pioglitazona','Empagliflozina/linagliptina','Alogliptina/pioglitazona','Pioglitazona/glimepirida'],
+ 'Combinaciones antidiabéticas no comercializadas en España':['Metformina/saxagliptina','Dapagliflozina/saxagliptina','Insulina degludec/liraglutida','Insulina glargina/lixisenatida'],
  'Antiagregantes':['Ácido acetilsalicílico','Clopidogrel','Prasugrel','Ticagrelor','Ácido acetilsalicílico/clopidogrel'],
  'Anticoagulantes':['Acenocumarol','Warfarina','Apixabán','Rivaroxabán','Edoxabán','Dabigatrán','Heparina de bajo peso molecular'],
  'Antianginosos y antiarrítmicos':['Nitroglicerina','Mononitrato de isosorbida','Ranolazina','Ivabradina','Digoxina','Amiodarona','Dronedarona','Flecainida'],
@@ -1017,9 +1018,10 @@ const PR={
 'Insulina glargina':['100 U/mL pluma precargada','300 U/mL pluma precargada'],'Insulina degludec':['100 U/mL pluma precargada','200 U/mL pluma precargada'],'Insulina detemir':['100 U/mL pluma precargada'],'Insulina NPH':['100 U/mL pluma precargada'],
 'Insulina rápida o ultrarrápida':['Insulina aspart 100 U/mL pluma','Insulina lispro 100 U/mL pluma','Insulina lispro 200 U/mL pluma','Insulina glulisina 100 U/mL pluma','Insulina regular 100 U/mL'],
 'Insulina premezclada':['Aspart bifásica 30/70 pluma','Lispro 25/75 pluma','Lispro 50/50 pluma'],
-'Metformina/empagliflozina':['comprimidos','mg','850/5|1000/5|850/12,5|1000/12,5'],'Metformina/dapagliflozina':['comprimidos','mg','850/5|1000/5'],'Metformina/sitagliptina':['comprimidos','mg','1000/50'],
-'Metformina/vildagliptina':['comprimidos','mg','850/50|1000/50'],'Metformina/linagliptina':['comprimidos','mg','850/2,5|1000/2,5'],'Metformina/alogliptina':['comprimidos','mg','1000/12,5'],'Metformina/pioglitazona':['comprimidos','mg','850/15'],
-'Empagliflozina/linagliptina':['comprimidos','mg','10/5|25/5'],'Dapagliflozina/saxagliptina':['comprimidos','mg','10/5'],'Dapagliflozina/sitagliptina':['comprimidos','mg','10/100'],
+'Metformina/empagliflozina':['comprimidos','mg','1000/5|1000/12,5'],'Metformina/dapagliflozina':['comprimidos','mg','850/5|1000/5'],'Metformina/canagliflozina':['comprimidos','mg','850/50|1000/50|850/150|1000/150'],'Metformina/ertugliflozina':['comprimidos','mg','1000/2,5'],
+'Metformina/sitagliptina':['850/50 mg comprimidos','1000/50 mg comprimidos','500/50 mg comprimidos de liberación modificada','1000/50 mg comprimidos de liberación modificada','1000/100 mg comprimidos de liberación modificada'],
+'Metformina/vildagliptina':['comprimidos','mg','850/50|1000/50'],'Metformina/linagliptina':['comprimidos','mg','850/2,5|1000/2,5'],'Metformina/alogliptina':['comprimidos','mg','850/12,5|1000/12,5'],'Metformina/pioglitazona':['comprimidos','mg','850/15'],
+'Empagliflozina/linagliptina':['comprimidos','mg','10/5|25/5'],'Alogliptina/pioglitazona':['comprimidos','mg','12,5/30|25/30'],'Pioglitazona/glimepirida':['comprimidos','mg','30/2|30/4'],'Metformina/saxagliptina':['comprimidos','mg','850/2,5|1000/2,5'],'Dapagliflozina/saxagliptina':['comprimidos','mg','10/5'],
 'Insulina degludec/liraglutida':['100 U/mL + 3,6 mg/mL pluma precargada'],'Insulina glargina/lixisenatida':['100 U/mL + 33 µg/mL pluma precargada','100 U/mL + 50 µg/mL pluma precargada'],
 'Ácido acetilsalicílico':['comprimidos','mg','100|300'],'Clopidogrel':['comprimidos','mg','75'],'Prasugrel':['comprimidos','mg','5|10'],'Ticagrelor':['comprimidos','mg','60|90'],'Ácido acetilsalicílico/clopidogrel':['comprimidos','mg','100/75'],
 'Acenocumarol':['comprimidos','mg','1|4'],'Warfarina':['comprimidos','mg','1|3|5|10'],'Apixabán':['comprimidos','mg','2,5|5'],'Rivaroxabán':['comprimidos','mg','2,5|10|15|20'],'Edoxabán':['comprimidos','mg','15|30|60'],'Dabigatrán':['cápsulas','mg','75|110|150'],
@@ -1040,7 +1042,7 @@ function popPres(){const n=$('t_drug').value;const isF=n===FREE;$('t_freeBox').h
   $('t_pres').innerHTML=(isF?[]:presOf(n)).map(p2=>`<option>${p2}</option>`).join('')+'<option value="">Otra presentación (indícala en la pauta)</option>';}
 function popDrugs(){const q=($('t_q').value||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const l=DRUGS.filter(n=>!q||n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
-  const cur=$('t_drug').value;$('t_drug').innerHTML=l.length?l.map(n=>`<option${n===cur?' selected':''}>${n===FREE?'Otro fármaco (escribir nombre)':n}</option>`).join(''):'<option value="">Sin resultados</option>';
+  const cur=$('t_drug').value;$('t_drug').innerHTML=l.length?l.map(n=>`<option${n===cur?' selected':''}>${n===FREE?'Otro fármaco (escribir nombre)':n+(DRUGG[n]==='Combinaciones antidiabéticas no comercializadas en España'?' (no comercializado en España)':'')}</option>`).join(''):'<option value="">Sin resultados</option>';
   [...$('t_drug').options].forEach((o,i)=>{if(l[i])o.value=l[i];});popPres();}
 popDrugs();
 put('f_tto',[{t:'t',id:'t_other',l:'Otros tratamientos no cardiovasculares (texto libre)',ph:'p. ej. omeprazol 20 mg 1-0-0, paracetamol a demanda'}]);
@@ -2737,7 +2739,7 @@ const codeTxt=c=>c?c.split(/;\s*/).filter(Boolean).map(x=>CODES[x]||x).join('; '
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function popDrugsP(){const q=($('p_q').value||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const l=DRUGS.filter(n=>!q||n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));const cur=$('p_drug').value;
-  $('p_drug').innerHTML=l.length?l.map(n=>`<option${n===cur?' selected':''}>${n===FREE?'Otro fármaco (escribir nombre)':n}</option>`).join(''):'<option value="">Sin resultados</option>';
+  $('p_drug').innerHTML=l.length?l.map(n=>`<option${n===cur?' selected':''}>${n===FREE?'Otro fármaco (escribir nombre)':n+(DRUGG[n]==='Combinaciones antidiabéticas no comercializadas en España'?' (no comercializado en España)':'')}</option>`).join(''):'<option value="">Sin resultados</option>';
   [...$('p_drug').options].forEach((o,i)=>{if(l[i])o.value=l[i];});popPresP();}
 function popPresP(){const n=$('p_drug').value;const isF=n===FREE;$('p_freeBox').hidden=!isF;
   $('p_pres').innerHTML=(isF?[]:presOf(n)).map(p2=>`<option>${p2}</option>`).join('')+'<option value="">Otra presentación (indícala en la pauta)</option>';}
