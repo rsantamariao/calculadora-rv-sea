@@ -112,6 +112,8 @@ tr.hit td{background:var(--ok-soft)} tr.cur td{background:var(--accent-soft)}
 .pc p{margin:0;font-size:13.5px;line-height:1.6;max-width:75ch}
 .pchead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .pchead .lbl{margin:0;color:var(--accent)}
+.use{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink);background:var(--accent-soft);border-radius:6px;padding:7px 10px}
+.use strong{color:var(--accent)}
 .foot a,.res a{color:var(--accent);word-break:break-all}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:6px;font-weight:600;font-size:13px}
 textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;background:var(--sunken);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
@@ -200,11 +202,12 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <!-- Fragilidad -->
   <div class="panel" data-tab="frag" hidden>
     <div class="col">
-      <section class="card box"><h2>Escala Clínica de Fragilidad <span class="ref">CFS · Rockwood</span></h2><div class="grid" id="f_cfs"></div></section>
-      <section class="card box"><h2>Escala FRAIL <span class="ref">Morley</span></h2><div class="checks" id="f_frail"></div></section>
-      <section class="card box"><h2>Fenotipo de Fried</h2><div class="checks" id="f_fried"></div><div class="grid" id="f_fried_n"></div><p class="note">Lentitud y debilidad se marcan solas con la velocidad de marcha del SPPB (≤0,8 m/s) y la dinamometría (puntos de corte de Fried por sexo e IMC).</p></section>
-      <section class="card box"><h2>SPPB · batería corta de desempeño físico</h2><div class="grid" id="f_sppb"></div><div class="checks" id="f_sppb_cb"></div></section>
-      <section class="card box"><h2>Índice de Barthel</h2><div class="grid" id="f_barthel"></div></section>
+      <section class="card box"><h2>¿Qué escala elegir?</h2><p class="note">Para cribar en consulta basta una escala rápida (FRAIL o CFS). Si el cribado es positivo o se va a decidir la intensidad del tratamiento, confirma con una prueba objetiva (SPPB o fenotipo de Fried). El Barthel no mide fragilidad sino dependencia: complementa a las anteriores.</p></section>
+      <section class="card box"><h2>Escala Clínica de Fragilidad <span class="ref">CFS · Rockwood</span></h2><p class="use"><strong>Cuándo usarla:</strong> juicio clínico global en segundos, sin pruebas. Útil en hospitalización, urgencias y para decidir la intensidad terapéutica. Puntúa la situación de 2 semanas antes de la enfermedad aguda.</p><div class="grid" id="f_cfs"></div></section>
+      <section class="card box"><h2>Escala FRAIL <span class="ref">Morley</span></h2><p class="use"><strong>Cuándo usarla:</strong> cribado de primera línea en atención primaria o consulta externa. Cinco preguntas autorreferidas, menos de 2 minutos; se puede hacer por teléfono.</p><div class="checks" id="f_frail"></div></section>
+      <section class="card box"><h2>Fenotipo de Fried</h2><p class="use"><strong>Cuándo usarla:</strong> confirmar fragilidad física con criterios objetivos y en investigación (es la definición de referencia). Requiere dinamómetro y medir la velocidad de marcha.</p><div class="checks" id="f_fried"></div><div class="grid" id="f_fried_n"></div><p class="note">Lentitud y debilidad se marcan solas con la velocidad de marcha del SPPB (≤0,8 m/s) y la dinamometría (puntos de corte de Fried por sexo e IMC).</p></section>
+      <section class="card box"><h2>SPPB · batería corta de desempeño físico</h2><p class="use"><strong>Cuándo usarla:</strong> evaluar la función física con una prueba objetiva en mayores de 70 años autónomos. Predice discapacidad, caídas y hospitalización, y sirve para indicar y seguir un programa de ejercicio multicomponente. Unos 10 minutos.</p><div class="grid" id="f_sppb"></div><div class="checks" id="f_sppb_cb"></div></section>
+      <section class="card box"><h2>Índice de Barthel</h2><p class="use"><strong>Cuándo usarla:</strong> medir la dependencia en actividades básicas de la vida diaria cuando ya hay deterioro funcional. No detecta fragilidad incipiente; orienta sobre necesidades de cuidados y pronóstico.</p><div class="grid" id="f_barthel"></div></section>
     </div>
     <div class="col" id="r_frag"></div>
   </div>
