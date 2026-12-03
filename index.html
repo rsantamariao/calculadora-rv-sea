@@ -120,6 +120,9 @@ tr.hit td{background:var(--ok-soft)} tr.cur td{background:var(--accent-soft)}
 .comrow label.cb{flex:1 1 180px}
 .comrow input.dx{width:150px;flex:0 0 auto;font-size:12.5px;padding:4px 6px}
 @media (max-width:560px){.addrow{grid-template-columns:minmax(0,1fr)}.addrow input{width:100%!important}}
+.addrow3.presc{grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,.7fr) auto}
+@media (max-width:900px){.addrow3.presc{grid-template-columns:minmax(0,1fr)}}
+.fin a{color:var(--accent)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips .chip button{border:none;background:none;padding:0 0 0 4px;font-size:14px;line-height:1;color:inherit;cursor:pointer}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
@@ -269,6 +272,34 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
       <section class="card box"><h2>SQUED · disfunción eréctil <span class="ref">Anexo 2</span></h2><div class="grid" id="f_sq"></div></section>
     </div>
     <div class="col" id="r_q"></div>
+  </div>
+
+  <!-- Prescripción -->
+  <div class="panel one" data-tab="presc" hidden>
+    <section class="card box"><h2>Recomendaciones generales</h2>
+      <div class="checks">
+        <label class="cb"><input type="checkbox" id="p_g1" checked><span>Dieta pobre en sal y grasas</span></label>
+        <label class="cb"><input type="checkbox" id="p_g2" checked><span>Ejercicio moderado y bajar peso</span></label>
+        <label class="cb"><input type="checkbox" id="p_g3" checked><span>Abstinencia del tabaco</span></label>
+        <label class="cb"><input type="checkbox" id="p_g4" checked><span>Control de factores de riesgo vascular hasta la próxima revisión</span></label>
+      </div></section>
+    <section class="card box"><h2>Nuevos tratamientos <span class="ref">orden alfabético · incluye combinaciones</span></h2>
+      <div class="addrow3 presc">
+        <div class="fld"><label class="lbl" for="p_act">Acción</label><select id="p_act"><option>Iniciar</option><option>Añadir</option><option>Cambiar a</option><option>Ajustar dosis de</option><option>Suspender</option></select></div>
+        <div class="fld"><label class="lbl" for="p_q">Buscar</label><input type="text" id="p_q" placeholder="Escribe para filtrar"></div>
+        <div class="fld"><label class="lbl" for="p_drug">Fármaco o combinación (A-Z)</label><select id="p_drug"></select></div>
+        <div class="fld"><label class="lbl" for="p_pres">Presentación</label><select id="p_pres"></select></div>
+        <div class="fld"><label class="lbl" for="p_dose">Pauta</label><input type="text" id="p_dose" placeholder="p. ej. 1-0-0"></div>
+        <div class="fld" id="p_freeBox" hidden style="grid-column:1/-1"><label class="lbl" for="p_free">Nombre y presentación del fármaco</label><input type="text" id="p_free" placeholder="p. ej. Tamsulosina 0,4 mg cápsulas"></div>
+        <button type="button" class="primary" id="bAddPresc">Añadir</button>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Acción</th><th>Fármaco</th><th>Presentación</th><th>Pauta</th><th>Financiación</th><th></th></tr></thead><tbody id="prescList"></tbody></table></div></section>
+    <section class="card box"><h2>Texto de la prescripción</h2>
+      <div class="opts"><span class="note">Se actualiza con cada cambio.</span><div class="btns" style="margin-left:auto"><button type="button" class="primary" data-copyta="prescTxt">Copiar texto</button></div></div>
+      <textarea class="out" id="prescTxt" readonly spellcheck="false" aria-label="Texto de la prescripción"></textarea></section>
+    <section class="card box" id="finBox"><h2>Financiación y solicitud de visado</h2><div id="finInfo"></div>
+      <div class="opts"><span class="note">Texto de justificación para pegar en la solicitud de visado o aprobación del fármaco. Completa los campos entre corchetes.</span><div class="btns" style="margin-left:auto"><button type="button" class="primary" data-copyta="finTxt">Copiar justificación</button></div></div>
+      <textarea class="out" id="finTxt" readonly spellcheck="false" aria-label="Justificación para la financiación"></textarea></section>
   </div>
 
   <!-- Datos y resultados -->
@@ -712,8 +743,8 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.dataset&&t.dataset.rmtto!=null){TTO.splice(+t.dataset.rmtto,1);renderTto();render();}
   if(t.id==='bCopyAnt'){const tx=$('antTxt').value;const fb=()=>{$('antTxt').focus();$('antTxt').select();toast('Texto seleccionado: cópialo con Ctrl/Cmd + C');};try{navigator.clipboard.writeText(tx).then(()=>toast('Texto copiado'),fb);}catch(_){fb();}}
 });
-document.addEventListener('input',e=>{if(e.target.id==='t_q')popDrugs();},true);
-document.addEventListener('change',e=>{const id=e.target.id;if(id==='t_drug')popPres();syncFrom(id);},true);
+document.addEventListener('input',e=>{if(e.target.id==='t_q')popDrugs();if(e.target.id==='p_q')popDrugsP();},true);
+document.addEventListener('change',e=>{const id=e.target.id;if(id==='t_drug')popPres();if(id==='p_drug')popPresP();syncFrom(id);},true);
 function auditC(){const q=['au1','au2','au3'].map(s);if(q.some(x=>x===''))return null;const t=q.reduce((a,b)=>a+ +b,0);const cut=s('sex')==='f'?4:5;return {t,pos:t>=cut,cut};}
 function antSections(){const S=window.__S||{},R=window.__R||{};const lcf=x=>x.charAt(0).toLowerCase()+x.slice(1);
   const o={};
@@ -765,7 +796,7 @@ function renderAnt(){const o=antSections();
   const ta=$('antTxt');ta.value=antText(false);ta.rows=ta.value.split('\n').length+4;}
 
 // ===== Pestañas =====
-const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['rep','Datos y resultados']];
+const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados']];
 $('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" id="t-${t[0]}" aria-selected="false" data-t="${t[0]}">${t[1]}</button>`).join('');
 function showTab(name){if(!TABS.some(t=>t[0]===name))name='ant';
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.tab!==name);
@@ -932,7 +963,7 @@ function render(){
     `<div class="sum"><div class="k">KFRE 5 años</div><div class="v">${R.k4?pct((R.k8||R.k4).y5):'—'}</div><div class="s">${R.k4?(R.k8?'8 variables':'4 variables')+' · 2 años '+pct((R.k8||R.k4).y2):'Requiere FGe y CAC'}</div></div>`+(R.k4?(()=>{const kk=R.k8||R.k4,KK=kdigoKfre(kk,R.egfr,R.acr);const sm=KK.summary.charAt(0).toUpperCase()+KK.summary.slice(1);
       return `<div class="sum wide"><div class="widehead"><div class="k">Interpretación KFRE para atención primaria · KDIGO 2024</div><button type="button" data-copy="sumKfre">Copiar</button></div><div class="v">${sm}</div><div class="s" id="sumKfre">${kfrePCshort(S,R,kk,KK)}</div></div>`;})():'')
   ].join('');
-  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderAnt();renderFull();renderTabTexts();
+  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderAnt();renderFull();renderTabTexts();renderPresc();
 }
 const EQN={ckd21:'CKD-EPI 2021',ckd09:'CKD-EPI 2009',ekfc:'EKFC',crcys:'CKD-EPI cr-cis 2021',cys:'CKD-EPI cis 2012'};
 
@@ -1284,6 +1315,67 @@ function nodeLines(el,out,ind,opts){
   if(el.firstElementChild&&el.firstElementChild.classList.contains('lbl')&&el.querySelector('.big')){out.push(ind+norm(el.firstElementChild.textContent)+': '+norm(el.querySelector('.big').textContent));return;}
   [...el.childNodes].forEach(n=>nodeLines(n,out,ind,opts));}
 
+
+// ===== Prescripción =====
+let PRESC=[];
+const NOFIN={grp:'nofin',t:'No financiado por el SNS (verificar)'};
+const FIN={
+ 'Alirocumab':'ipcsk9','Evolocumab':'ipcsk9','Inclisirán':'ipcsk9',
+ 'Ácido bempedoico':'bemp','Ácido bempedoico/ezetimiba':'bemp','Icosapento de etilo':'icos',
+ 'Semaglutida subcutánea':'glp1','Semaglutida oral':'glp1','Dulaglutida':'glp1','Liraglutida':'glp1','Tirzepatida':'glp1','Insulina degludec/liraglutida':'glp1','Insulina glargina/lixisenatida':'glp1',
+ 'Semaglutida 2,4 mg':'nofin','Liraglutida 3 mg':'nofin','Orlistat':'nofin','Naltrexona/bupropión':'nofin',
+ 'Sacubitrilo/valsartán':'arni','Apixabán':'acod','Rivaroxabán':'acod','Edoxabán':'acod','Dabigatrán':'acod','Finerenona':'fine',
+ 'Vareniclina':'tab','Citisina':'tab'};
+const FINTXT={ipcsk9:'Visado de inspección (financiación restringida)',bemp:'Financiación restringida (verificar condiciones)',icos:'Financiación restringida o no financiado (verificar)',glp1:'Visado de inspección en DM2 (criterio de IMC)',nofin:'No financiado por el SNS (verificar)',arni:'Visado de inspección',acod:'Visado de inspección (FA no valvular, IPT)',fine:'Financiación restringida (verificar condiciones)',tab:'Financiación condicionada a programa de deshabituación (verificar)'};
+function popDrugsP(){const q=($('p_q').value||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const l=DRUGS.filter(n=>!q||n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));const cur=$('p_drug').value;
+  $('p_drug').innerHTML=l.length?l.map(n=>`<option${n===cur?' selected':''}>${n===FREE?'Otro fármaco (escribir nombre)':n}</option>`).join(''):'<option value="">Sin resultados</option>';
+  [...$('p_drug').options].forEach((o,i)=>{if(l[i])o.value=l[i];});popPresP();}
+function popPresP(){const n=$('p_drug').value;const isF=n===FREE;$('p_freeBox').hidden=!isF;
+  $('p_pres').innerHTML=(isF?[]:presOf(n)).map(p2=>`<option>${p2}</option>`).join('')+'<option value="">Otra presentación (indícala en la pauta)</option>';}
+popDrugsP();
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.id==='bAddPresc'){let n=$('p_drug').value;if(!n)return;if(n===FREE){n=$('p_free').value.trim();if(!n){toast('Escribe el nombre del fármaco');return;}}
+    PRESC.push({a:$('p_act').value,n,p:$('p_pres').value,d:$('p_dose').value.trim(),fin:FIN[n]||null});$('p_dose').value='';$('p_free').value='';render();}
+  if(t.dataset&&t.dataset.rmpresc!=null){PRESC.splice(+t.dataset.rmpresc,1);render();}});
+const lc1=x=>/^(AAS|HCTZ)/.test(x)?x:x.charAt(0).toLowerCase()+x.slice(1);
+function prescText(){const L=['Aconsejamos:'];
+  if(c('p_g1'))L.push('Dieta pobre en sal y grasas.');
+  if(c('p_g2'))L.push('Ejercicio moderado y bajar peso.');
+  if(c('p_g3'))L.push('Abstinencia del tabaco.');
+  PRESC.forEach(x=>L.push(`${x.a} ${lc1(x.n)}${x.p&&x.a!=='Suspender'?' '+x.p:''}${x.d&&x.a!=='Suspender'?', '+x.d:''}.`));
+  if(c('p_g4'))L.push('Control de factores de riesgo vascular hasta próxima revisión, ajustando el tratamiento si fuera preciso.');
+  return L.join('\n');}
+function finJust(x){const S=window.__S||{},R=window.__R||{};const sx=S.sex==='f'?'Mujer':'Varón';const age=ok(S.age)?f(S.age):'[edad]';
+  const cur=TTO.length?TTO.map(t=>lc1(t.n)+(t.p?' '+t.p:'')).join(', '):'[tratamiento actual]';
+  const lipCur=TTO.filter(t=>/statina|Ezetimiba|bempedoico|Alirocumab|Evolocumab|Inclisirán|Fenofibrato/i.test(t.n)).map(t=>lc1(t.n)+(t.p?' '+t.p:'')).join(', ')||(+s('regimen')>0?REGIMENS[+s('regimen')][0].toLowerCase():'[tratamiento hipolipemiante previo y dosis]');
+  const cat=R.cat!=null?CATN[R.cat].toLowerCase():'[categoría]';const why=R.why&&R.why.length?' ('+R.why.join('; ')+')':'';
+  const dg=x.n+(x.p?' '+x.p:'')+(x.d?', '+x.d:'');
+  const head=`Solicitud de financiación de ${lc1(dg)}. ${sx} de ${age} años con riesgo vascular ${cat}${why}.`;
+  const tail=' Se considera que cumple los criterios de financiación vigentes para este medicamento.';
+  switch(x.fin){
+   case 'ipcsk9':return head+` cLDL actual ${ok(R.ldl)?f(R.ldl)+' mg/dL':'[cLDL] mg/dL'} con ${lipCur}${R.ldl?'':''} a la dosis máxima tolerada [o: intolerancia a estatinas documentada: describir]. Objetivo de cLDL según Estándares SEA 2026: <${R.ldlT||'[objetivo]'} mg/dL${ok(R.ldl)&&ok(R.goal)?`; reducción adicional necesaria del ${f(Math.max(0,(1-R.goal/R.ldl)*100))} %`:''}.${R.pcsk?` Situación clínica: ${R.pcsk.name}; umbral SEA para iPCSK9 >${R.pcsk.th} mg/dL (${R.pcsk.yes?'cumple':'no cumple'}).`:''} Antecedentes: ${antSections().comL.join(', ')||'[antecedentes]'}.`+tail;
+   case 'bemp':return head+` cLDL actual ${ok(R.ldl)?f(R.ldl)+' mg/dL':'[cLDL]'} con ${lipCur}. Objetivo de cLDL <${R.ldlT||'[objetivo]'} mg/dL no alcanzado [indicar intolerancia o contraindicación a estatinas si procede].`+tail;
+   case 'icos':return head+` Triglicéridos ${ok(S.tg)?f(S.tg)+' mg/dL':'[TG]'} en tratamiento con estatina (${lipCur}); cLDL ${ok(R.ldl)?f(R.ldl)+' mg/dL':'[cLDL]'}.`+tail;
+   case 'glp1':return head+` Diabetes mellitus tipo 2${ok(R.dmYears)?' de '+f(R.dmYears)+' años de evolución':''}, HbA1c ${ok(S.a1c)?f(S.a1c,1)+' %':'[HbA1c] %'}, IMC ${ok(R.bmi)?f(R.bmi,1)+' kg/m²':'[IMC] kg/m²'}${ok(R.bmi)&&R.bmi<30?' [atención: IMC <30, revisar criterio de financiación]':''}. Tratamiento actual: ${cur}.`+tail;
+   case 'arni':return head+` Insuficiencia cardiaca con fracción de eyección reducida (FEVI [ ] %), clase funcional NYHA [ ], sintomática pese a tratamiento con ${cur} a dosis óptimas toleradas.`+tail;
+   case 'acod':return head+` Fibrilación auricular no valvular con CHA₂DS₂-VA ${R.cha?R.cha.pts:'[ ]'}; aclaramiento de creatinina (Cockcroft-Gault) ${ok(R.cg)?f(R.cg)+' mL/min':'[ ] mL/min'}. Motivo de elección de ACOD según IPT: [mal control con AVK (TRT <65 %) / contraindicación o intolerancia a AVK / antecedente de hemorragia intracraneal / imposibilidad de control del INR / otro].`+tail;
+   case 'fine':return head+` Enfermedad renal crónica asociada a diabetes tipo 2: FGe ${ok(R.egfr)?f(R.egfr)+' mL/min/1,73 m²':'[FGe]'}, CAC ${ok(R.acr)?f(R.acr)+' mg/g':'[CAC]'}, en tratamiento con IECA o ARA-II a dosis máxima tolerada; potasio [ ] mmol/L.`+tail;
+   case 'tab':return head+` Fumador de ${ok(v('cpd'))?f(v('cpd'))+' cigarrillos/día':'[ ] cigarrillos/día'}${R.fag!=null?', Fagerström '+R.fag+'/10':''}, con motivación para el abandono e incluido en programa de apoyo a la deshabituación.`+tail;
+   case 'nofin':return `${lc1(dg).replace(/^./,m=>m.toUpperCase())}: no financiado por el SNS (verificar). Informar al paciente del coste.`;}
+  return '';}
+function renderPresc(){
+  $('prescList').innerHTML=PRESC.length?PRESC.map((x,i)=>`<tr><td>${x.a}</td><td>${x.n}</td><td>${x.p||'—'}</td><td>${x.d||'—'}</td><td>${x.fin?chip(x.fin==='nofin'?'c2':'cw',FINTXT[x.fin]):chip('c0','Sin restricciones conocidas')}</td><td><button type="button" class="x" data-rmpresc="${i}">Quitar</button></td></tr>`).join(''):'<tr><td colspan="6" class="note">Sin tratamientos nuevos añadidos.</td></tr>';
+  const ta=$('prescTxt');ta.value=prescText();ta.rows=ta.value.split('\n').length+2;
+  const rs=PRESC.filter(x=>x.fin&&x.a!=='Suspender');
+  $('finBox').hidden=!rs.length;
+  $('finInfo').innerHTML=rs.length?`<div class="warn">Hay ${rs.length===1?'un fármaco':rs.length+' fármacos'} con financiación limitada: ${[...new Set(rs.map(x=>x.n))].join(', ')}. Antes de prescribir, consulta los criterios de financiación vigentes y, si procede, el informe de posicionamiento terapéutico.</div>
+    <ul class="reasons fin"><li><a href="https://www.sanidad.gob.es/profesionales/medicamentos.do" target="_blank" rel="noopener">BIFIMED · Buscador de la información sobre la situación de financiación de los medicamentos (Ministerio de Sanidad)</a></li>
+    <li><a href="https://cima.aemps.es/cima/publico/home.html" target="_blank" rel="noopener">CIMA · Centro de información de medicamentos (AEMPS)</a></li>
+    <li><a href="https://www.aemps.gob.es/medicamentos-de-uso-humano/informes-publicos/informes-de-posicionamiento-terapeutico/" target="_blank" rel="noopener">Informes de posicionamiento terapéutico (AEMPS)</a></li>
+    <li>Normativa y protocolos de visado de tu comunidad autónoma.</li></ul>`:'';
+  const ft=$('finTxt');ft.value=rs.map(finJust).filter(Boolean).join('\n\n');ft.rows=Math.max(6,Math.ceil(ft.value.length/120)+ft.value.split('\n').length+1);}
+
 // ===== Texto por pestaña =====
 const METHOD=/^(Variables:|Marcha:|cLDL: >330|Superficie corporal|El cLDL de referencia|CAD-RADS|Apixabán: reducir|Martin-Hopkins|Se requieren|Edad de una persona|Ecuación KFRE|Basada en el KFRE|Edad, HTA, DM|EKFC usa|Sin cociente|Usa edad, peso|Lentitud y debilidad|Las que modifican)/;
 function cardSplit(sec){const h2=sec.querySelector('h2');const ref=h2.querySelector('.ref');
@@ -1306,7 +1398,7 @@ function tabText(t){const name=(TABS.find(x=>x[0]===t)||[0,t])[1];const L=[name.
   L.push('','CÁLCULOS Y RESULTADOS');L.push(...(C.length?C:['  No hay datos suficientes para calcular.']));
   L.push('','INTERPRETACIÓN Y RECOMENDACIONES');L.push(...(Rc.length?Rc:['  Sin recomendaciones específicas con los datos actuales.']));
   return L.join('\n');}
-TABS.forEach(([t])=>{if(t==='rep'||t==='tto')return;const pan=document.querySelector(`.panel[data-tab="${t}"]`);if(!pan)return;
+TABS.forEach(([t])=>{if(t==='rep'||t==='tto'||t==='presc')return;const pan=document.querySelector(`.panel[data-tab="${t}"]`);if(!pan)return;
   const sc=document.createElement('section');sc.className='card box';sc.style.gridColumn='1/-1';
   sc.innerHTML=`<h2>Texto de esta pestaña <span class="ref">datos, cálculos y recomendaciones</span></h2><div class="opts"><span class="note">Se actualiza con cada cambio.</span><div class="btns" style="margin-left:auto"><button type="button" class="primary" data-copyta="tx_${t}">Copiar texto</button></div></div><textarea class="out" id="tx_${t}" readonly spellcheck="false" aria-label="Texto de la pestaña"></textarea>`;
   pan.appendChild(sc);});
@@ -1478,9 +1570,9 @@ const EXAMPLE={age:58,sex:'m',wt:88,ht:172,region:'low',smk:'2',sbp:148,dbp:88,t
   cr:1.45,crU:'mg',cys:1.3,acr:120,acrU:'mgg',eqSel:'auto',kfreReg:'non',ca:9.4,phos:3.8,alb:4.1,hco3:24,
   glu:108,waist:104,cpd:20,yrs:35,fa1:'2',fa4:'1',beer:5,wine:7,a_smkT:'cigarrillos',a_stage:'con',a_quitTry:'1',a_alc:'hab',au1:'3',au2:'0',au3:'1',
   __tto:[{g:'Combinaciones antihipertensivas',n:'Enalapril/hidroclorotiazida',p:'20/12,5 mg comprimidos',d:'1-0-0'}],sbpSt:140,dbpSt:86,csc:180,m_sed:true};
-function fill(o){document.querySelectorAll('input,select').forEach(e=>{if(!e.id||e.id==='rep'||e.id.startsWith('o_'))return;
+function fill(o){document.querySelectorAll('input,select').forEach(e=>{if(!e.id||e.id==='rep'||e.id.startsWith('o_')||/^p_g\d$/.test(e.id)||e.id==='p_act')return;
   if(e.type==='checkbox')e.checked=!!o[e.id];else if(e.tagName==='SELECT'){if(e.id==='t_drug')return;e.value=o[e.id]!=null?String(o[e.id]):e.options[0].value;}else e.value=o[e.id]!=null?o[e.id]:'';});
-  popDrugs();COM=(o.__com||[]).slice();TTO=(o.__tto||[]).map(x=>({...x}));SYNC.forEach(([x,y])=>syncPair(y,x));renderCom();renderTto();render();}
+  popDrugs();COM=(o.__com||[]).slice();TTO=(o.__tto||[]).map(x=>({...x}));PRESC=[];popDrugsP();SYNC.forEach(([x,y])=>syncPair(y,x));renderCom();renderTto();render();}
 $('bEx').addEventListener('click',()=>{fill(EXAMPLE);toast('Ejemplo cargado')});
 $('bClr').addEventListener('click',()=>{fill({sex:'m',region:'low',smk:'0',regimen:'0',dm:'0',lpaU:'mg',crU:'mg',acrU:'mgg',eqSel:'auto',kfreReg:'non'});toast('Datos vaciados')});
 document.addEventListener('input',e=>{if(e.target.id!=='rep'&&e.target.id!=='full')render();});
