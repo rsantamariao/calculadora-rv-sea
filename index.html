@@ -380,7 +380,12 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
 
   <!-- Prescripción -->
   <div class="panel one" data-tab="presc" hidden>
-    <section class="card box"><h2>Recomendaciones generales</h2>
+    <section class="card box"><h2>Tipo de informe</h2>
+      <div class="grid"><div class="fld"><label class="lbl" for="p_tipo">Destino del paciente</label><select id="p_tipo"><option value="rev">Seguimiento: control hasta la próxima revisión</option><option value="alta">Alta de la consulta</option></select></div></div>
+      <p class="note" id="p_tipoNote">El texto termina con el control de factores de riesgo hasta la próxima revisión.</p></section>
+    <section class="card box" id="p_altaBox" hidden><h2>Recomendaciones del alta <span class="ref">plantilla habitual</span></h2><p class="note">Desmarca las que no procedan. Los cambios de tratamiento se insertan tras «Ajustar fármacos a función renal» y el texto termina con «ALTA EN NUESTRA CONSULTA.»</p>
+      <div class="checks" style="grid-template-columns:minmax(0,1fr)"><label class="cb"><input type="checkbox" id="pa_1" checked><span>Dieta pobre en sal y grasas</span></label><label class="cb"><input type="checkbox" id="pa_2" checked><span>Ejercicio moderado y mantener peso ideal</span></label><label class="cb"><input type="checkbox" id="pa_3" checked><span>Abstinencia del tabaco</span></label><label class="cb"><input type="checkbox" id="pa_4" checked><span>Hidratación adecuada</span></label><label class="cb"><input type="checkbox" id="pa_5" checked><span>Ajuste de dosis de diuréticos según la clínica de sobrecarga de volumen</span></label><label class="cb"><input type="checkbox" id="pa_6" checked><span>Evitar fármacos nefrotóxicos en la medida de lo posible</span></label><label class="cb"><input type="checkbox" id="pa_7" checked><span>Ajustar fármacos a función renal</span></label><label class="cb"><input type="checkbox" id="pa_8" checked><span>Control de factores de riesgo vascular por Atención Primaria, ajustando el tratamiento si fuera preciso</span></label><label class="cb"><input type="checkbox" id="pa_9" checked><span>Controles periódicos de función renal en Atención Primaria, con creatinina sérica, sedimento urinario y cociente albúmina / creatinina en orina. En caso de deterioro progresivo de la función renal, alteración del sedimento urinario o cociente albúmina / creatinina en orina > 300 mg/g, reenviar</span></label></div></section>
+    <section class="card box" id="p_revBox"><h2>Recomendaciones generales</h2>
       <div class="checks">
         <label class="cb"><input type="checkbox" id="p_g1" checked><span>Dieta pobre en sal y grasas</span></label>
         <label class="cb"><input type="checkbox" id="p_g2" checked><span>Ejercicio moderado y bajar peso</span></label>
@@ -1966,11 +1971,15 @@ document.addEventListener('click',e=>{const t=e.target;
     PRESC.push({a:$('p_act').value,n,p:$('p_pres').value,d:$('p_dose').value.trim(),fin:finOf(n,$('p_pres').value)});$('p_dose').value='';$('p_free').value='';render();}
   if(t.dataset&&t.dataset.rmpresc!=null){PRESC.splice(+t.dataset.rmpresc,1);render();}});
 const lc1=x=>/^(AAS|HCTZ)/.test(x)?x:x.charAt(0).toLowerCase()+x.slice(1);
+const ALTA_TXT=["Dieta pobre en sal y grasas.", "Ejercicio moderado y mantener peso ideal.", "Abstinencia del tabaco.", "Hidratación adecuada.", "Ajuste de dosis de diuréticos según la clínica de sobrecarga de volumen.", "Evitar fármacos nefrotóxicos en la medida de lo posible.", "Ajustar fármacos a función renal.", "Control de factores de riesgo vascular por Atención Primaria, ajustando el tratamiento si fuera preciso.", "Controles periódicos de función renal en Atención Primaria, con creatinina sérica, sedimento urinario y cociente albúmina / creatinina en orina. En caso de deterioro progresivo de la función renal, alteración del sedimento urinario o cociente albúmina / creatinina en orina > 300 mg/g, reenviar."];const ALTA_POST=7;
 function prescText(){const L=['Aconsejamos:'];
+  const tx=x=>`${x.a} ${lc1(x.n)}${x.p&&x.a!=='Suspender'?' '+x.p:''}${x.d&&x.a!=='Suspender'?', '+x.d:''}.`;
+  if(s('p_tipo')==='alta'){const B=[];ALTA_TXT.forEach((t,i)=>{if(i===ALTA_POST)PRESC.forEach(x=>B.push(tx(x)));if(c('pa_'+(i+1)))B.push(t);});
+    L.push(...B.map(x=>'* '+x),'','ALTA EN NUESTRA CONSULTA.');return L.join('\n');}
   if(c('p_g1'))L.push('Dieta pobre en sal y grasas.');
   if(c('p_g2'))L.push('Ejercicio moderado y bajar peso.');
   if(c('p_g3'))L.push('Abstinencia del tabaco.');
-  PRESC.forEach(x=>L.push(`${x.a} ${lc1(x.n)}${x.p&&x.a!=='Suspender'?' '+x.p:''}${x.d&&x.a!=='Suspender'?', '+x.d:''}.`));
+  PRESC.forEach(x=>L.push(tx(x)));
   if(c('p_g4'))L.push('Control de factores de riesgo vascular hasta próxima revisión, ajustando el tratamiento si fuera preciso.');
   return L.join('\n');}
 function finJust(x){const F=x.fin;const S=window.__S||{},R=window.__R||{};const sx=S.sex==='f'?'Mujer':'Varón';const age=ok(S.age)?f(S.age):'[edad]';
@@ -1994,7 +2003,7 @@ function finJust(x){const F=x.fin;const S=window.__S||{},R=window.__R||{};const 
    case 'fine':return head+` Enfermedad renal crónica asociada a diabetes tipo 2: FGe ${ok(R.egfr)?f(R.egfr)+' mL/min/1,73 m²':'[FGe]'}${ok(R.egfr)&&R.egfr<25?' [atención: FGe <25]':''}, CAC ${ok(R.acr)?f(R.acr)+' mg/g':'[CAC]'}${ok(R.acr)&&R.acr<30?' [atención: CAC <30 mg/g]':''}, en tratamiento con IECA o ARA-II a dosis máxima tolerada; potasio [ ] mmol/L.`+bif+tail;
    case 'nofin':return `${lc1(dg).replace(/^./,m=>m.toUpperCase())}: situación en BIFIMED «${F.v.sit}»${F.v.baja?' desde '+F.v.baja:''}${F.inds.length?'. '+F.inds.map(i=>i.i.slice(0,90)+'…: '+(i.r||i.s)).join('; '):''}. Informar al paciente de que no está financiado por el SNS.`;
    default:return head+` Indicación: [describir]. Tratamiento actual: ${cur}.`+bif+tail;}}
-function renderPresc(){
+function renderPresc(){{const al=s('p_tipo')==='alta';$('p_altaBox').hidden=!al;$('p_revBox').hidden=al;$('p_tipoNote').textContent=al?'Alta: plantilla de recomendaciones de la consulta, cambios de tratamiento y «ALTA EN NUESTRA CONSULTA.»':'El texto termina con el control de factores de riesgo hasta la próxima revisión.';}
   $('prescList').innerHTML=PRESC.length?PRESC.map((x,i)=>{const F=x.fin;const L=F?FINLBL[F.lvl]:['cn','Sin datos de BIFIMED en la herramienta'];return `<tr><td>${x.a}</td><td>${x.n}</td><td>${x.p||'—'}</td><td>${x.d||'—'}</td><td>${chip(L[0],L[1])}</td><td><button type="button" class="x" data-rmpresc="${i}">Quitar</button></td></tr>`;}).join(''):'<tr><td colspan="6" class="note">Sin tratamientos nuevos añadidos.</td></tr>';
   const ta=$('prescTxt');ta.value=prescText();ta.rows=ta.value.split('\n').length+2;
   const rs=PRESC.filter(x=>x.fin&&x.a!=='Suspender');
@@ -2388,7 +2397,7 @@ const EXAMPLE={age:58,sex:'m',wt:88,ht:172,region:'low',smk:'2',sbp:148,dbp:88,t
   cr:1.45,crU:'mg',cys:1.3,acr:120,acrU:'mgg',eqSel:'ckd09',kfreReg:'non',ca:9.4,phos:3.8,alb:4.1,hco3:24,
   glu:108,waist:104,cpd:20,yrs:35,fa1:'2',fa4:'1',beer:5,wine:7,a_smkT:'cigarrillos',a_stage:'con',a_quitTry:'1',a_alc:'hab',au1:'3',au2:'0',au3:'1',
   __tto:[{g:'Combinaciones antihipertensivas',n:'Enalapril/hidroclorotiazida',p:'20/12,5 mg comprimidos',d:'1-0-0'}],sbpSt:140,dbpSt:86,csc:180,m_sed:true};
-function fill(o){document.querySelectorAll('input,select').forEach(e=>{if(!e.id||e.id==='rep'||e.id.startsWith('o_')||/^p_g\d$/.test(e.id)||e.id==='p_act')return;
+function fill(o){document.querySelectorAll('input,select').forEach(e=>{if(!e.id||e.id==='rep'||e.id.startsWith('o_')||/^p_g\d$/.test(e.id)||/^pa_\d$/.test(e.id)||e.id==='p_tipo'||e.id==='p_act')return;
   if(e.type==='checkbox')e.checked=!!o[e.id];else if(e.tagName==='SELECT'){if(e.id==='t_drug')return;e.value=o[e.id]!=null?String(o[e.id]):e.options[0].value;}else e.value=o[e.id]!=null?o[e.id]:'';});
   popDrugs();COM=(o.__com||[]).slice();TTO=(o.__tto||[]).map(x=>({...x}));PRESC=[];popDrugsP();SYNC.forEach(([x,y])=>syncPair(y,x));renderCom();renderTto();render();}
 $('bEx').addEventListener('click',()=>{fill(EXAMPLE);toast('Ejemplo cargado')});
