@@ -1844,8 +1844,22 @@ const LB_UNITDEF={crU:'mg',acrU:'mgg',lpaU:'mg'};
 function lbClearTargets(){[...new Set(LBF.map(F=>F[5]).filter(Boolean))].forEach(id=>{if($(id))$(id).value='';});Object.entries(LB_UNITDEF).forEach(([id,v])=>{if($(id))$(id).value=v;});}
 function lbApply(){let n=0;LABROWS.forEach(r=>{if(!r.on||!r.target)return;const sv=String(r.val).trim();if(!/^-?\d+(?:[.,]\d+)?$/.test(sv))return;const x=parseFloat(sv.replace(',','.'));if(isNaN(x))return;const el=$(r.target);if(!el)return;el.value=Math.round(x*100)/100;if(r.set)Object.entries(r.set).forEach(([id,v])=>{if($(id))$(id).value=v;});n++;});
   render();return n;}
+const LB_RATIO=[['rglu','gluo','Glucosa/creatinina','mg/g'],['rurea','ureao','Urea/creatinina','mg/mg'],['ruric','uricoo','Ácido úrico/creatinina','mg/g'],['rna','nao','Sodio/creatinina','mEq/g'],['rk','ko','Potasio/creatinina','mEq/g'],['rcl','clo','Cloro/creatinina','mEq/g'],['rca','cao','Calcio/creatinina','mg/g'],['rp','po','Fósforo/creatinina','mg/g'],['rmg','mgo','Magnesio/creatinina','mg/g']];
 function lbText(){const fe=$('lb_fecha').value.trim();const L=['ANALÍTICA'+(fe?' ('+fe+')':'')+':'];
-  LBG.forEach(g=>{const rs=LABROWS.filter(r=>r.g===g&&r.val!=='');if(!rs.length)return;L.push(`- ${g}: `+rs.map(r=>`${r.label} ${r.val}${r.unit&&r.num?' '+r.unit:''}${r.flag?' '+r.flag:''}${r.ref?' ('+r.ref+')':''}`).join(', '));});
+  const item=(r,lab)=>`${lab||r.label} ${r.val}${r.unit&&r.num?' '+r.unit:''}${r.ref?' ('+r.ref+')':''}`;
+  const get=k=>LABROWS.find(r=>r.k===k&&r.val!=='');const nv=r=>r&&r.num?parseFloat(String(r.val).replace(',','.')):NaN;
+  const fmt=x=>String(Math.round(x*100)/100).replace('.',',');
+  LBG.forEach(g=>{
+    if(g==='Orina'){const ucr=nv(get('cro'));
+      // Albuminuria y proteinuria: línea propia
+      const ap=[];[['acr','albo','Albúmina/creatinina'],['upcr','proto','Proteínas/creatinina']].forEach(([rk,ck,lab])=>{const r=get(rk);if(r)ap.push(item(r,lab));else{const x=nv(get(ck));if(ok(x)&&ucr>0)ap.push(`${lab} ${Math.round(x/ucr*1000)} mg/g (calculado)`);}});
+      if(ap.length)L.push('- Orina, albuminuria y proteinuria: '+ap.join(', '));
+      // Resto de cocientes con creatinina (del informe o calculados si falta el cociente)
+      const rs=[];LB_RATIO.forEach(([rk,ck,lab,u])=>{const r=get(rk);if(r){rs.push(item(r,lab));return;}const x=nv(get(ck));if(!ok(x)||!(ucr>0))return;
+        const val=u==='mEq/g'?x/(ucr/100):u==='mg/mg'?x/ucr:x/ucr*1000;rs.push(`${lab} ${u==='mg/mg'?fmt(val):String(Math.round(val))} ${u} (calculado)`);});
+      if(rs.length)L.push('- Orina, cocientes con creatinina: '+rs.join(', '));
+      return;}
+    const rs=LABROWS.filter(r=>r.g===g&&r.val!=='');if(!rs.length)return;L.push(`- ${g}: `+rs.map(r=>item(r)).join(', '));});
   return LABROWS.length?L.join('\n'):'';}
 const TGT={cr:'Datos clínicos › Creatinina',cys:'Datos clínicos › Cistatina C',acr:'Datos clínicos › CAC',tc:'Datos clínicos › Colesterol total',hdl:'Datos clínicos › cHDL',ldl:'Datos clínicos › cLDL directo',tg:'Datos clínicos › Triglicéridos',lpa:'Datos clínicos › Lp(a)',apob:'Datos clínicos › Apo B',apoa1:'Datos clínicos › Apo A1',glu:'Datos clínicos › Glucemia',a1c:'Datos clínicos › HbA1c',ast:'Datos clínicos › AST',alt:'Datos clínicos › ALT',ggt:'Datos clínicos › GGT',plt:'Datos clínicos › Plaquetas',alb:'Datos clínicos › Albúmina',ca:'Datos clínicos › Calcio',phos:'Datos clínicos › Fósforo',hco3:'Datos clínicos › Bicarbonato',s_na:'Datos clínicos › Sodio',s_k:'Datos clínicos › Potasio',s_cl:'Datos clínicos › Cloro',s_urea:'Datos clínicos › Urea',s_uric:'Datos clínicos › Ácido úrico',s_mg:'Datos clínicos › Magnesio',s_osm:'Datos clínicos › Osmolalidad',u_cr:'Orina › Creatinina',u_na:'Orina › Sodio',u_k:'Orina › Potasio',u_cl:'Orina › Cloro',u_urea:'Orina › Urea',u_uric:'Orina › Ácido úrico',u_ca:'Orina › Calcio',u_p:'Orina › Fósforo',u_mg:'Orina › Magnesio',u_glu:'Orina › Glucosa',u_alb:'Orina › Albúmina',u_prot:'Orina › Proteínas',u_osm:'Orina › Osmolalidad',u_ph:'Orina › pH'};
 function renderLab(){const tb=$('lb_rows');
