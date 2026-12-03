@@ -153,8 +153,8 @@ tr.hit td{background:var(--ok-soft)} tr.cur td{background:var(--accent-soft)}
 .bif{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;gap:6px;margin-top:8px}
 .bifh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bif .kv > :nth-child(even){font-family:var(--body);text-align:left}
-#rsum .kv,#globIn .kv,#r_ob .kv,#r_aos .kv,#r_hig .kv,#r_vasc .kv,#vascIn .kv,#r_cv .kv,#cvIn .kv,#r_ecg .kv,#obIn .kv,#aosIn .kv,#higIn .kv{grid-template-columns:minmax(110px,38%) minmax(0,1fr)}
-#rsum .kv > :nth-child(even),#globIn .kv > :nth-child(even),#r_ob .kv > :nth-child(even),#r_aos .kv > :nth-child(even),#r_hig .kv > :nth-child(even),#r_vasc .kv > :nth-child(even),#vascIn .kv > :nth-child(even),#r_cv .kv > :nth-child(even),#cvIn .kv > :nth-child(even),#r_ecg .kv > :nth-child(even),#obIn .kv > :nth-child(even),#aosIn .kv > :nth-child(even),#higIn .kv > :nth-child(even){font-family:var(--body);text-align:left}
+#rsum .kv,#globIn .kv,#r_ob .kv,#r_aos .kv,#r_hig .kv,#r_vasc .kv,#vascIn .kv,#r_cv .kv,#cvIn .kv,#r_ecg .kv,#r_uri .kv,#uriIn .kv,#obIn .kv,#aosIn .kv,#higIn .kv{grid-template-columns:minmax(110px,38%) minmax(0,1fr)}
+#rsum .kv > :nth-child(even),#globIn .kv > :nth-child(even),#r_ob .kv > :nth-child(even),#r_aos .kv > :nth-child(even),#r_hig .kv > :nth-child(even),#r_vasc .kv > :nth-child(even),#vascIn .kv > :nth-child(even),#r_cv .kv > :nth-child(even),#cvIn .kv > :nth-child(even),#r_ecg .kv > :nth-child(even),#r_uri .kv > :nth-child(even),#uriIn .kv > :nth-child(even),#obIn .kv > :nth-child(even),#aosIn .kv > :nth-child(even),#higIn .kv > :nth-child(even){font-family:var(--body);text-align:left}
 #rsum td{vertical-align:top}
 .bif .kv{grid-template-columns:minmax(140px,230px) minmax(0,1fr)}
 .bift{font-size:12.5px}.bift td{min-width:160px}
@@ -261,6 +261,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
       <section class="card box"><h2>Metabolismo glucídico <span class="ref">Tabla 16</span></h2><p class="note" id="dmNote"></p><div class="grid" id="d_glu"></div></section>
       <section class="card box"><h2>Función renal</h2><div class="grid" id="d_ren"></div><h3>Bioquímica adicional (KFRE de 8 variables; la albúmina también para el NFS)</h3><div class="grid" id="d_kfre"></div></section>
       <section class="card box"><h2>Perfil hepático y hemograma <span class="ref">FIB-4 · NFS · FLI</span></h2><div class="grid" id="d_hep"></div></section>
+      <section class="card box"><h2>Iones y otros parámetros en sangre <span class="ref">para los cálculos en orina</span></h2><div class="grid" id="d_ion"></div></section>
     </div>
     <div class="col">
       <section class="card box"><h2>Lesión de órgano diana, imagen y enfermedad vascular <span class="ref">Tablas 5 y 7</span></h2><div class="grid" id="d_img"></div><div class="checks" id="d_img_cb"></div><p class="note">Cardiopatía isquémica, ictus y EAP se marcan en Antecedentes.</p></section>
@@ -368,6 +369,16 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
       <section class="card box"><h2>Morfología y repolarización</h2><div class="grid" id="f_ecg3"></div><div class="checks" id="f_ecg_cb"></div></section>
     </div>
     <div class="col" id="r_ecg"></div>
+  </div>
+
+  <!-- Cálculos en orina -->
+  <div class="panel" data-tab="uri" hidden>
+    <div class="col">
+      <section class="card box"><h2>Datos de sangre usados</h2><div id="uriIn"></div><p class="note">Creatinina, calcio, fósforo, bicarbonato e iones en sangre se introducen en <a href="#datos">Datos clínicos</a>. Todos los valores pueden llegar desde <a href="#lab">Importar analítica</a>.</p></section>
+      <section class="card box"><h2>Bioquímica de orina <span class="ref">muestra aislada o de 24 h</span></h2><div class="grid" id="f_uri"></div></section>
+      <section class="card box"><h2>Orina de 24 horas y contexto</h2><div class="grid" id="f_u24"></div><div class="checks" id="f_u24_cb"></div><div id="uriDiu" class="note"></div></section>
+    </div>
+    <div class="col" id="r_uri"></div>
   </div>
 
   <!-- 5 Tabaco y estilo de vida -->
@@ -599,6 +610,11 @@ const SCL={
  qtc:['Corregir el QT por la frecuencia cardiaca.','Antes y durante tratamientos que alargan el QT, con alteraciones iónicas, síncope o sospecha de canalopatía.','Fridericia (QT/RR^⅓) es la preferida; Bazett sobrecorrige con FC alta. Prolongado ≥450 ms (V) o ≥460 ms (M); ≥500 ms alto riesgo de torsade de pointes; ≤360 ms corto. Síndrome de QT largo: ≥480 ms, o ≥460 ms con síncope (ESC 2022).'],
  hvi:['Detectar la hipertrofia ventricular izquierda y los crecimientos de cavidades por criterios de voltaje.','HTA y riesgo vascular: la HVI es lesión de órgano diana y modifica la categoría de riesgo.','HVI: Sokolow-Lyon ≥35 mm; R en aVL ≥11 mm; Cornell >28 mm (V) o >20 mm (M); producto de Cornell >2.440 mm·ms; Peguero-Lo Presti ≥28 mm (V) o ≥23 mm (M). Son específicos pero poco sensibles. VD: RV1 + SV5/V6 >10,5 mm. AI: P ≥120 ms o fuerza terminal en V1 ≥40 mm·ms. AD: P en II ≥2,5 mm.'],
  cond:['Clasificar el ritmo, los trastornos de la conducción y el eje.','Todo ECG; especialmente con bradicardia, síncope o tratamiento bradicardizante.','Bloqueo AV de 1.er grado: PR >200 ms. Bloqueo de rama completo: QRS ≥120 ms. Hemibloqueo anterior: eje −45° a −90°; posterior: eje ≥+90° sin crecimiento derecho. Mobitz II, 2:1, avanzado o completo: indicación de marcapasos (ESC 2021).'],
+ fe:['Valorar el manejo renal de cada soluto: qué fracción de lo filtrado se excreta.','Fracaso renal agudo (FENa, FEurea), alteraciones del sodio (FE úrico), potasio, fosfato, magnesio y calcio.','FENa <1 % prerrenal, >2-3 % NTA (no valorable con diuréticos); FEurea ≤35 % prerrenal; FE úrico >12 % SIADH o pérdida de sal; FEPO₄ >5 % con hipofosfatemia = pérdida renal; FEMg >4 % con hipomagnesemia = pérdida renal; CCCR <0,01 hipercalcemia hipocalciúrica familiar. Siempre en el contexto clínico.'],
+ tmp:['Medir la capacidad tubular máxima de reabsorción de fosfato, independiente del filtrado.','Hipofosfatemia o sospecha de pérdida renal de fosfato (FGF23, hiperparatiroidismo, Fanconi); en ayunas, segunda orina de la mañana.','TmP/FG normal en el adulto 2,5-4,2 mg/dL (0,80-1,35 mmol/L); bajo indica pérdida renal de fosfato.'],
+ uag:['Estimar indirectamente la amoniuria en la acidosis metabólica hiperclorémica.','Acidosis metabólica con anión gap plasmático normal.','Anión gap urinario (Na + K − Cl) negativo: amoniuria adecuada, causa digestiva; positivo: defecto de acidificación distal (ATR). No es válido con cetonuria, aniones no medidos o Na urinario <20 mEq/L; el gap osmolal urinario (>100 adecuado) es una alternativa.'],
+ prot:['Cuantificar la proteinuria y la albuminuria en muestra aislada.','Cribado y seguimiento de la ERC, la diabetes y la HTA; respuesta a tratamientos antiproteinúricos.','CAC: A1 <30, A2 30-300, A3 >300 mg/g (>2.200 ≈ rango nefrótico). Proteínas/creatinina: <150 normal, 150-500 moderada, >500 grave, ≥3.500 mg/g rango nefrótico. Un cociente albúmina/proteínas <40 % sugiere proteinuria no glomerular.'],
+ o24:['Calcular aclaramientos y excreciones diarias con la orina de 24 h.','Valoración nutricional y de la ingesta de sal, litiasis, ERC avanzada y confirmación de la proteinuria.','Validar la recogida por la creatinina eliminada (20-25 mg/kg en varones, 15-20 en mujeres). Sal = sodio (mmol) × 0,0585 g. Ingesta proteica (Maroni) = 6,25 × (nitrógeno ureico urinario + 0,031 × peso). Hipercalciuria >4 mg/kg/día.'],
  score2:['Estimar el riesgo a 10 años de eventos cardiovasculares mortales y no mortales (SCORE2 de 40 a 69 años; SCORE2-OP desde 70; SCORE2-Diabetes en DM2 de 40 a 69).','Prevención primaria sin enfermedad vascular establecida, ERC moderada-grave ni HF, que ya clasifican el riesgo por sí mismas.','Por edad (tabla 6): <50 años, <2,5 % bajo-moderado, 2,5-7,5 % alto y ≥7,5 % muy alto; 50-69 años, <5 %, 5-10 % y ≥10 %; ≥70 años, <7,5 %, 7,5-15 % y ≥15 %. La Lp(a) elevada multiplica el riesgo (tabla 8).'],
  vage:['Expresar el riesgo como la edad de una persona con factores de riesgo óptimos y el mismo riesgo.','Adultos jóvenes con riesgo absoluto bajo, para comunicar el riesgo y motivar cambios.','Edad vascular mayor que la cronológica: envejecimiento vascular acelerado; la diferencia en años es el margen de mejora.'],
  kfre:['Estimar la probabilidad de fallo renal (diálisis o trasplante) a 2 y 5 años.','ERC G3-G5 (FGe <60 mL/min/1,73 m²) con cociente albúmina/creatinina.','5 años ≥3-5 %: derivar a nefrología; 2 años >10 %: atención multidisciplinar; 2 años >40 %: preparar el tratamiento renal sustitutivo (KDIGO 2024).'],
@@ -609,7 +625,7 @@ const SCL={
 const sclHTML=k=>{const x=SCL[k];return x?`<div class="scl"><p><strong>Objetivo:</strong> ${x[0]}</p><p><strong>Cuándo usarla:</strong> ${x[1]}</p><p><strong>Interpretación:</strong> ${x[2]}</p></div>`:'';};
 const sclD=k=>SCL[k]?`<details class="expl scld"><summary>Objetivo, cuándo usarla e interpretación</summary>${sclHTML(k)}</details>`:'';
 document.querySelectorAll('[data-scl]').forEach(el=>{el.outerHTML=sclD(el.dataset.scl);});
-const CARDSCL={'Riesgo a 10 años de eventos CV fatales y no fatales':'score2','Edad vascular':'vage','Riesgo de fallo renal (KFRE)':'kfre','Distribución y composición corporal':'comp','Índices de esteatosis':'steat','Riesgo de fibrosis':'fib','Índice de masa corporal':'imc','Filtrado glomerular estimado':'fge','Pronóstico KDIGO y riesgo vascular':'kdigo','Calcio score coronario':'csc','Presión arterial':'pa','Síndrome metabólico':'sm','Índice tobillo/brazo':'itb','Enfermedad arterial periférica':'eap','Enfermedad carotídea':'carot','Aorta abdominal y torácica':'aorta','ABCD²':'abcd2','RoPE':'rope','Intervalos y QTc':'qtc','Hipertrofia y crecimiento de cavidades':'hvi','Ritmo, conducción y eje':'cond'};
+const CARDSCL={'Riesgo a 10 años de eventos CV fatales y no fatales':'score2','Edad vascular':'vage','Riesgo de fallo renal (KFRE)':'kfre','Distribución y composición corporal':'comp','Índices de esteatosis':'steat','Riesgo de fibrosis':'fib','Índice de masa corporal':'imc','Filtrado glomerular estimado':'fge','Pronóstico KDIGO y riesgo vascular':'kdigo','Calcio score coronario':'csc','Presión arterial':'pa','Síndrome metabólico':'sm','Índice tobillo/brazo':'itb','Enfermedad arterial periférica':'eap','Enfermedad carotídea':'carot','Aorta abdominal y torácica':'aorta','ABCD²':'abcd2','RoPE':'rope','Intervalos y QTc':'qtc','Hipertrofia y crecimiento de cavidades':'hvi','Ritmo, conducción y eje':'cond','Excreciones fraccionales':'fe','Reabsorción tubular de fosfato':'tmp','Equilibrio ácido-base y osmolalidad urinaria':'uag','Proteinuria y albuminuria':'prot','Orina de 24 horas':'o24'};
 const REG=[];
 function put(id,arr,tab){const el=$(id);el.innerHTML=arr.map(fld).join('');
   const sec=el.closest('section');let title='Paciente';
@@ -759,6 +775,18 @@ put('f_ecg2',[
 ],'ecg');
 put('f_ecg3',[{t:'s',id:'ecg_morf',l:'Morfología del QRS ancho',o:[['','—'],['brd','Bloqueo de rama derecha'],['bri','Bloqueo de rama izquierda'],['inesp','Trastorno inespecífico de la conducción']]}],'ecg');
 put('f_ecg_cb',[{t:'c',id:'ecg_q',l:'Ondas Q patológicas'},{t:'c',id:'ecg_ste',l:'Elevación del ST'},{t:'c',id:'ecg_std',l:'Descenso del ST'},{t:'c',id:'ecg_tneg',l:'Ondas T negativas'},{t:'c',id:'ecg_strain',l:'Patrón de sobrecarga (ST-T en V5-V6)'},{t:'c',id:'ecg_lowv',l:'Bajo voltaje (<5 mm en miembros o <10 mm en precordiales)'},{t:'c',id:'ecg_delta',l:'Onda delta (preexcitación)'},{t:'c',id:'ecg_brug',l:'Patrón de Brugada tipo 1'}],'ecg');
+put('d_ion',[
+  {id:'s_na',l:'Sodio',u:'mEq/L'},{id:'s_k',l:'Potasio',u:'mEq/L'},{id:'s_cl',l:'Cloro',u:'mEq/L'},
+  {id:'s_urea',l:'Urea',u:'mg/dL'},{id:'s_uric',l:'Ácido úrico',u:'mg/dL'},{id:'s_mg',l:'Magnesio',u:'mg/dL'},{id:'s_osm',l:'Osmolalidad plasmática',u:'mOsm/kg'}
+],'uri');
+put('f_uri',[
+  {id:'u_cr',l:'Creatinina',u:'mg/dL'},{id:'u_na',l:'Sodio',u:'mEq/L'},{id:'u_k',l:'Potasio',u:'mEq/L'},{id:'u_cl',l:'Cloro',u:'mEq/L'},
+  {id:'u_urea',l:'Urea',u:'mg/dL'},{id:'u_uric',l:'Ácido úrico',u:'mg/dL'},{id:'u_ca',l:'Calcio',u:'mg/dL'},{id:'u_p',l:'Fósforo',u:'mg/dL'},
+  {id:'u_mg',l:'Magnesio',u:'mg/dL'},{id:'u_glu',l:'Glucosa',u:'mg/dL'},{id:'u_alb',l:'Albúmina',u:'mg/dL'},{id:'u_prot',l:'Proteínas',u:'mg/dL'},
+  {id:'u_osm',l:'Osmolalidad medida',u:'mOsm/kg'},{id:'u_ph',l:'pH',u:''}
+],'uri');
+put('f_u24',[{id:'u_vol',l:'Diuresis de 24 h',u:'mL',ph:'si es orina de 24 h'}],'uri');
+put('f_u24_cb',[{t:'c',id:'u_is24',l:'Las concentraciones son de orina de 24 h'},{t:'c',id:'u_aki',l:'Contexto de fracaso renal agudo u oliguria'},{t:'c',id:'u_diur',l:'Diurético en las últimas 24-48 h'}],'uri');
 put('f_renal',[
   {t:'s',id:'eqSel',l:'FGe para clasificar',o:[['ckd09','CKD-EPI 2009 (por defecto)'],['auto','Automático: cr-cis 2021 si hay cistatina C; si no, CKD-EPI 2021'],['ckd21','CKD-EPI 2021'],['ekfc','EKFC'],['crcys','CKD-EPI cr-cis 2021'],['cys','CKD-EPI cistatina 2012']]},
   {t:'s',id:'kfreReg',l:'Calibración KFRE',o:[['non','Fuera de Norteamérica'],['na','Norteamérica']]}
@@ -1060,7 +1088,7 @@ function renderAnt(){const o=antSections();
   const ta=$('antTxt');ta.value=antText(false);ta.rows=ta.value.split('\n').length+4;}
 
 // ===== Pestañas =====
-const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['lab','Importar analítica'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['vasc','Arteriopatía periférica y aorta'],['cv','Patología cerebrovascular'],['ecg','ECG'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados'],['bib','Bibliografía']];
+const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['lab','Importar analítica'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['uri','Cálculos en orina'],['lip','Lípidos'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['vasc','Arteriopatía periférica y aorta'],['cv','Patología cerebrovascular'],['ecg','ECG'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados'],['bib','Bibliografía']];
 const TGRP={ant:'Paciente',resumen:'Evaluación',presc:'Plan y documentos'};
 $('tabs').innerHTML=TABS.map((t,i)=>(TGRP[t[0]]?`<div class="grp">${TGRP[t[0]]}</div>`:'')+`<button type="button" role="tab" id="t-${t[0]}" aria-selected="false" data-t="${t[0]}"><span class="n">${i+1}</span><span>${t[1]}</span></button>`).join('');
 function showTab(name){if(!TABS.some(t=>t[0]===name))name='ant';
@@ -1104,7 +1132,7 @@ function compute(){
   const lpaRaw=v('lpa');R.lpaMg=ok(lpaRaw)?(s('lpaU')==='nmol'?lpaRaw/2:lpaRaw):NaN;R.lpaNmol=ok(lpaRaw)?(s('lpaU')==='nmol'?lpaRaw:lpaRaw*2):NaN;
   // Renal
   let cr=v('cr');if(ok(cr)&&s('crU')==='umol')cr=cr/CREAT;R.cr=cr;
-  const cys=v('cys');let acr=v('acr');if(ok(acr)&&s('acrU')==='mgmmol')acr=acr*8.84;R.acr=acr;
+  const cys=v('cys');let acr=v('acr');if(ok(acr)&&s('acrU')==='mgmmol')acr=acr*8.84;R.acrFromUrine=false;if(!ok(acr)&&ok(v('u_alb'))&&v('u_cr')>0){acr=v('u_alb')/v('u_cr')*1000;R.acrFromUrine=true;}R.acr=acr;
   const A=S.age,X=S.sex;
   R.eq={};
   if(ok(cr)&&ok(A)){R.eq.ckd21=ckdepi21(cr,A,X);R.eq.ckd09=ckdepi09(cr,A,X);R.eq.ekfc=ekfc(cr,A,X);if(ok(S.wt))R.cg=cockcroft(cr,A,X,S.wt);}
@@ -1239,7 +1267,7 @@ function render(){
     `<div class="sum"><div class="k">KFRE 5 años</div><div class="v">${R.k4?pct((R.k8||R.k4).y5):'—'}</div><div class="s">${R.k4?(R.k8?'8 variables':'4 variables')+' · 2 años '+pct((R.k8||R.k4).y2):'Requiere FGe y CAC'}</div></div>`+(R.k4?(()=>{const kk=R.k8||R.k4,KK=kdigoKfre(kk,R.egfr,R.acr);const sm=KK.summary.charAt(0).toUpperCase()+KK.summary.slice(1);
       return `<div class="sum wide"><div class="widehead"><div class="k">Interpretación KFRE para atención primaria · KDIGO 2024</div><button type="button" data-copy="sumKfre">Copiar</button></div><div class="v">${sm}</div><div class="s" id="sumKfre">${kfrePCshort(S,R,kk,KK)}</div></div>`;})():'')
   ].join('');
-  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderOb(S,R);renderAos(S,R);renderHig(S,R);renderVasc(S,R);renderCv(S,R);renderEcg(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
+  renderGlobal(S,R);renderRenal(S,R);renderUri(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderOb(S,R);renderAos(S,R);renderHig(S,R);renderVasc(S,R);renderCv(S,R);renderEcg(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
 }
 const EQN={ckd21:'CKD-EPI 2021',ckd09:'CKD-EPI 2009',ekfc:'EKFC',crcys:'CKD-EPI cr-cis 2021',cys:'CKD-EPI cis 2012'};
 
@@ -1465,6 +1493,14 @@ const BIB=[
   ['Wang Y, Wang Y, Zhao X, et al. Clopidogrel with aspirin in acute minor stroke or transient ischemic attack. N Engl J Med. 2013;369:11-9.','Ensayo CHANCE: AAS + clopidogrel 21 días reduce la recurrencia tras ictus menor o AIT de alto riesgo.','10.1056/NEJMoa1215340'],
   ['Johnston SC, Easton JD, Farrant M, et al. Clopidogrel and aspirin in acute ischemic stroke and high-risk TIA. N Engl J Med. 2018;379:215-25.','Ensayo POINT: confirma el beneficio de la doble antiagregación precoz, con más hemorragias si se prolonga 90 días.','10.1056/NEJMoa1800410'],
   ['Fischer U, Koga M, Strbian D, et al. Early versus later anticoagulation for stroke with atrial fibrillation. N Engl J Med. 2023;388:2411-21.','Ensayo ELAN: iniciar el ACOD de forma precoz tras un ictus con FA es al menos tan seguro como hacerlo tarde.','10.1056/NEJMoa2303048']]],
+ ['Cálculos en orina',[
+  ['Espinel CH. The FENa test. Use in the differential diagnosis of acute renal failure. JAMA. 1976;236:579-81.','Excreción fraccional de sodio: <1 % en la azoemia prerrenal y >3 % en la necrosis tubular aguda.','10.1001/jama.236.6.579'],
+  ['Carvounis CP, Nisar S, Guro-Razuman S. Significance of the fractional excretion of urea in the differential diagnosis of acute renal failure. Kidney Int. 2002;62:2223-9.','FEurea ≤35 % identifica la azoemia prerrenal también en pacientes con diuréticos.','10.1046/j.1523-1755.2002.00683.x'],
+  ['Batlle DC, Hizon M, Cohen E, et al. The use of the urinary anion gap in the diagnosis of hyperchloremic metabolic acidosis. N Engl J Med. 1988;318:594-9.','Anión gap urinario negativo en la diarrea y positivo en los defectos de acidificación distal.','10.1056/NEJM198803103181002'],
+  ['Walton RJ, Bijvoet OL. Nomogram for derivation of renal threshold phosphate concentration. Lancet. 1975;2:309-10.','Cálculo del TmP/FG a partir de la reabsorción tubular de fosfato.','10.1016/s0140-6736(75)92736-1'],
+  ['Payne RB. Renal tubular reabsorption of phosphate (TmP/GFR): indications and interpretation. Ann Clin Biochem. 1998;35:201-6.','Indicaciones, fórmula algebraica y valores de referencia del TmP/FG.','10.1177/000456329803500203'],
+  ['Lin SH, Lin YF, Chen DT, et al. Laboratory tests to determine the cause of hypokalemia and paralysis. Arch Intern Med. 2004;164:1561-6.','El cociente potasio/creatinina en orina aislada distingue la pérdida renal de potasio del paso intracelular.','10.1001/archinte.164.14.1561'],
+  ['Maroni BJ, Steinman TI, Mitch WE. A method for estimating nitrogen intake of patients with chronic renal failure. Kidney Int. 1985;27:58-65.','Estimación de la ingesta proteica a partir del nitrógeno ureico urinario y el peso.','10.1038/ki.1985.10']]],
  ['Electrocardiograma',[
   ['Surawicz B, Childers R, Deal BJ, et al. AHA/ACCF/HRS recommendations for the standardization and interpretation of the electrocardiogram: part III: intraventricular conduction disturbances. Circulation. 2009;119:e235-40.','Definiciones de bloqueos de rama, hemibloqueos y trastornos inespecíficos de la conducción.','10.1161/CIRCULATIONAHA.108.191095'],
   ['Rautaharju PM, Surawicz B, Gettes LS, et al. AHA/ACCF/HRS recommendations for the standardization and interpretation of the electrocardiogram: part IV: the ST segment, T and U waves, and the QT interval. Circulation. 2009;119:e241-50.','Repolarización y QT: corrección por frecuencia y límites de QTc prolongado y corto.','10.1161/CIRCULATIONAHA.108.191096'],
@@ -1696,25 +1732,44 @@ const LBF=[
  ['acr','Cociente albúmina/creatinina','Orina',/(cociente|indice|ratio|relacion).{0,25}albumin.{0,20}creatinin|albumin\w*\s*\/\s*creatinin|microalbumin\w*\s*\/\s*creatinin|\bcac\b|\bacr\b/,null,'acr','mg/g',(v,u)=>({v,set:{acrU:mm(u,/mmol/i)?'mgmmol':'mgg'},u:mm(u,/mmol/i)?'mg/mmol':'mg/g'})],
  ['upcr','Cociente proteínas/creatinina','Orina',/(cociente|indice|relacion).{0,25}protein.{0,20}creatinin|protein\w*\s*\/\s*creatinin/,null,null,'mg/g'],
  ['sed','Sedimento urinario','Orina',/sedimento/,null,null,''],
- ['cro','Creatinina (orina)','Orina',/creatinin\w*.*orina|orina.*creatinin/,/\/|cociente|indice|aclaramiento/,null,'mg/dL'],
- ['albo','Albúmina (orina)','Orina',/albumin\w*.*orina|orina.*albumin|microalbumin/,/\/|cociente|indice|ratio/,null,'mg/dL'],
- ['proto','Proteínas (orina)','Orina',/protein\w*.*orina|orina.*protein/,/\/|cociente|indice/,null,'mg/dL'],
- ['nao','Sodio (orina)','Orina',/sodio.*orina/,/\//,null,'mEq/L'],
- ['ko','Potasio (orina)','Orina',/potasio.*orina/,/\//,null,'mEq/L'],
+ ['cro','Creatinina (orina)','Orina',/creatinin\w*.*orina|orina.*creatinin/,/\/|cociente|indice|aclaramiento/,'u_cr','mg/dL',(v,u)=>mm(u,/[µu]mol/i)?{v:v/88.4,u:'mg/dL'}:mm(u,/mmol/i)?{v:v*11.31,u:'mg/dL'}:{v,u:'mg/dL'}],
+ ['albo','Albúmina (orina)','Orina',/albumin\w*.*orina|orina.*albumin|microalbumin/,/\/|cociente|indice|ratio/,'u_alb','mg/dL',(v,u)=>mm(u,/mg\/l/i)&&!mm(u,/dl/i)?{v:v/10,u:'mg/dL'}:{v,u:'mg/dL'}],
+ ['proto','Proteínas (orina)','Orina',/protein\w*.*orina|orina.*protein/,/\/|cociente|indice/,'u_prot','mg/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl|mg/i)?{v:v*100,u:'mg/dL'}:mm(u,/mg\/l/i)?{v:v/10,u:'mg/dL'}:{v,u:'mg/dL'}],
+ ['nao','Sodio (orina)','Orina',/sodio.*orina/,/\//,'u_na','mEq/L'],
+ ['ko','Potasio (orina)','Orina',/potasio.*orina/,/\//,'u_k','mEq/L'],
+ ['clo','Cloro (orina)','Orina',/(cloro|cloruro).*orina/,/\//,'u_cl','mEq/L'],
+ ['ureao','Urea (orina)','Orina',/\burea.*orina/,/\//,'u_urea','mg/dL',(v,u)=>mm(u,/mmol/i)?{v:v*6.006,u:'mg/dL'}:mm(u,/g\/l/i)&&!mm(u,/mg/i)?{v:v*100,u:'mg/dL'}:{v,u:'mg/dL'}],
+ ['uricoo','Ácido úrico (orina)','Orina',/(acido urico|urato).*orina/,/\//,'u_uric','mg/dL',(v,u)=>mm(u,/[µu]mol/i)?{v:v/59.48,u:'mg/dL'}:mm(u,/mmol/i)?{v:v*16.81,u:'mg/dL'}:{v,u:'mg/dL'}],
+ ['cao','Calcio (orina)','Orina',/calcio.*orina/,/\//,'u_ca','mg/dL',(v,u)=>mm(u,/mmol/i)?{v:v*4.008,u:'mg/dL'}:{v,u:'mg/dL'}],
+ ['po','Fósforo (orina)','Orina',/(fosforo|fosfato).*orina/,/\//,'u_p','mg/dL',(v,u)=>mm(u,/mmol/i)?{v:v*3.097,u:'mg/dL'}:{v,u:'mg/dL'}],
+ ['mgo','Magnesio (orina)','Orina',/magnesio.*orina/,/\//,'u_mg','mg/dL',(v,u)=>mm(u,/mmol/i)?{v:v*2.43,u:'mg/dL'}:{v,u:'mg/dL'}],
+ ['gluo','Glucosa (orina)','Orina',/(glucosa|glucosuria).*orina|^glucosuria/,/\//,'u_glu','mg/dL',(v,u)=>mm(u,/mmol/i)?{v:v*18,u:'mg/dL'}:{v,u:'mg/dL'}],
+ ['osmo','Osmolalidad (orina)','Orina',/osmol\w*.*orina/,null,'u_osm','mOsm/kg'],
+ ['phu','pH (orina)','Orina',/^ph.*orina|ph urinario/,null,'u_ph',''],
+ ['rglu','Glucosa/creatinina (orina)','Orina',/glucosa\s*\/\s*creatinin/,null,null,'mg/g'],
+ ['rurea','Urea/creatinina (orina)','Orina',/urea\s*\/\s*creatinin/,null,null,'mg/mg'],
+ ['ruric','Ácido úrico/creatinina (orina)','Orina',/(urico|urato)\s*\/\s*creatinin/,null,null,'mg/g'],
+ ['rna','Sodio/creatinina (orina)','Orina',/sodio\s*\/\s*creatinin/,null,null,'mEq/g'],
+ ['rk','Potasio/creatinina (orina)','Orina',/potasio\s*\/\s*creatinin/,null,null,'mEq/g'],
+ ['rcl','Cloro/creatinina (orina)','Orina',/(cloro|cloruro)\s*\/\s*creatinin/,null,null,'mEq/g'],
+ ['rca','Calcio/creatinina (orina)','Orina',/calcio\s*\/\s*creatinin/,null,null,'mg/g'],
+ ['rp','Fósforo/creatinina (orina)','Orina',/(fosforo|fosfato)\s*\/\s*creatinin/,null,null,'mg/g'],
+ ['rmg','Magnesio/creatinina (orina)','Orina',/magnesio\s*\/\s*creatinin/,null,null,'mg/g'],
  ['cys','Cistatina C','Función renal',/cistatina/,/orina/,'cys','mg/L'],
  ['egfrl','FGe del laboratorio','Función renal',/filtrado glomerular|\bfge\b|\begfr\b|ckd-?epi|mdrd/,/orina/,null,'mL/min/1,73 m²'],
  ['cr','Creatinina','Función renal',/creatinin/,/orina|aclaramiento|cociente|indice|\/|ratio|relacion/,'cr','mg/dL',(v,u)=>mm(u,/[µu]mol/i)||v>30?{v,set:{crU:'umol'},u:'µmol/L'}:{v,set:{crU:'mg'},u:'mg/dL'}],
- ['urea','Urea','Función renal',/\burea\b|\bbun\b/,/orina/,null,'mg/dL'],
- ['urico','Ácido úrico','Bioquímica',/acido urico|\burato/,/orina/,null,'mg/dL'],
- ['na','Sodio','Bioquímica',/\bsodio\b/,/orina/,null,'mmol/L'],
- ['k','Potasio','Bioquímica',/\bpotasio\b/,/orina/,null,'mmol/L'],
- ['cl','Cloro','Bioquímica',/\bcloro\b|\bcloruro/,/orina/,null,'mmol/L'],
+ ['urea','Urea','Función renal',/\burea\b|\bbun\b/,/orina/,'s_urea','mg/dL',(v,u)=>mm(u,/mmol/i)?{v:v*6.006,u:'mg/dL'}:{v,u:'mg/dL'}],
+ ['urico','Ácido úrico','Bioquímica',/acido urico|\burato/,/orina/,'s_uric','mg/dL',(v,u)=>mm(u,/[µu]mol/i)?{v:v/59.48,u:'mg/dL'}:{v,u:'mg/dL'}],
+ ['na','Sodio','Bioquímica',/\bsodio\b/,/orina/,'s_na','mmol/L'],
+ ['k','Potasio','Bioquímica',/\bpotasio\b/,/orina/,'s_k','mmol/L'],
+ ['cl','Cloro','Bioquímica',/\bcloro\b|\bcloruro/,/orina/,'s_cl','mmol/L'],
  ['hco3','Bicarbonato','Bioquímica',/bicarbonato|\bhco3/,/orina/,'hco3','mmol/L'],
  ['caco','Calcio corregido','Bioquímica',/calcio.{0,25}corregido/,/orina/,null,'mg/dL'],
  ['cai','Calcio iónico','Bioquímica',/calcio ionic|calcio i[oó]n/,/orina/,null,'mmol/L'],
  ['ca','Calcio','Bioquímica',/\bcalcio\b/,/orina|corregido|ionic/,'ca','mg/dL',(v,u)=>mm(u,/mmol/i)||v<4?{v:v*4.008,u:'mg/dL'}:{v,u:'mg/dL'}],
  ['phos','Fósforo','Bioquímica',/fosforo|\bfosfato\b/,/orina|fosfatasa/,'phos','mg/dL',(v,u)=>mm(u,/mmol/i)||v<1.8&&mm(u,/mol/i)?{v:v*3.097,u:'mg/dL'}:{v,u:'mg/dL'}],
- ['mg','Magnesio','Bioquímica',/magnesio/,/orina/,null,'mg/dL'],
+ ['mg','Magnesio','Bioquímica',/magnesio/,/orina/,'s_mg','mg/dL',(v,u)=>mm(u,/mmol/i)?{v:v*2.43,u:'mg/dL'}:{v,u:'mg/dL'}],
+ ['osms','Osmolalidad plasmática','Bioquímica',/osmolal/,/orina/,'s_osm','mOsm/kg'],
  ['pt','Proteínas totales','Bioquímica',/proteinas totales/,/orina/,null,'g/dL'],
  ['alb','Albúmina','Bioquímica',/albumin/,/orina|cociente|\/|ratio|relacion|microalb/,'alb','g/dL',(v,u)=>mm(u,/g\/l/i)&&!mm(u,/dl/i)||v>10?{v:v/10,u:'g/dL'}:{v,u:'g/dL'}],
  ['glu','Glucosa','Metabolismo glucídico',/glucosa|glucemia/,/orina|tolerancia|2 ?h/,'glu','mg/dL',(v,u)=>mm(u,/mmol/i)?{v:v*18,u:'mg/dL'}:{v,u:'mg/dL'}],
@@ -1792,7 +1847,7 @@ function lbApply(){let n=0;LABROWS.forEach(r=>{if(!r.on||!r.target)return;const 
 function lbText(){const fe=$('lb_fecha').value.trim();const L=['ANALÍTICA'+(fe?' ('+fe+')':'')+':'];
   LBG.forEach(g=>{const rs=LABROWS.filter(r=>r.g===g&&r.val!=='');if(!rs.length)return;L.push(`- ${g}: `+rs.map(r=>`${r.label} ${r.val}${r.unit&&r.num?' '+r.unit:''}${r.flag?' '+r.flag:''}${r.ref?' ('+r.ref+')':''}`).join(', '));});
   return LABROWS.length?L.join('\n'):'';}
-const TGT={cr:'Datos clínicos › Creatinina',cys:'Datos clínicos › Cistatina C',acr:'Datos clínicos › CAC',tc:'Datos clínicos › Colesterol total',hdl:'Datos clínicos › cHDL',ldl:'Datos clínicos › cLDL directo',tg:'Datos clínicos › Triglicéridos',lpa:'Datos clínicos › Lp(a)',apob:'Datos clínicos › Apo B',apoa1:'Datos clínicos › Apo A1',glu:'Datos clínicos › Glucemia',a1c:'Datos clínicos › HbA1c',ast:'Datos clínicos › AST',alt:'Datos clínicos › ALT',ggt:'Datos clínicos › GGT',plt:'Datos clínicos › Plaquetas',alb:'Datos clínicos › Albúmina',ca:'Datos clínicos › Calcio',phos:'Datos clínicos › Fósforo',hco3:'Datos clínicos › Bicarbonato'};
+const TGT={cr:'Datos clínicos › Creatinina',cys:'Datos clínicos › Cistatina C',acr:'Datos clínicos › CAC',tc:'Datos clínicos › Colesterol total',hdl:'Datos clínicos › cHDL',ldl:'Datos clínicos › cLDL directo',tg:'Datos clínicos › Triglicéridos',lpa:'Datos clínicos › Lp(a)',apob:'Datos clínicos › Apo B',apoa1:'Datos clínicos › Apo A1',glu:'Datos clínicos › Glucemia',a1c:'Datos clínicos › HbA1c',ast:'Datos clínicos › AST',alt:'Datos clínicos › ALT',ggt:'Datos clínicos › GGT',plt:'Datos clínicos › Plaquetas',alb:'Datos clínicos › Albúmina',ca:'Datos clínicos › Calcio',phos:'Datos clínicos › Fósforo',hco3:'Datos clínicos › Bicarbonato',s_na:'Datos clínicos › Sodio',s_k:'Datos clínicos › Potasio',s_cl:'Datos clínicos › Cloro',s_urea:'Datos clínicos › Urea',s_uric:'Datos clínicos › Ácido úrico',s_mg:'Datos clínicos › Magnesio',s_osm:'Datos clínicos › Osmolalidad',u_cr:'Orina › Creatinina',u_na:'Orina › Sodio',u_k:'Orina › Potasio',u_cl:'Orina › Cloro',u_urea:'Orina › Urea',u_uric:'Orina › Ácido úrico',u_ca:'Orina › Calcio',u_p:'Orina › Fósforo',u_mg:'Orina › Magnesio',u_glu:'Orina › Glucosa',u_alb:'Orina › Albúmina',u_prot:'Orina › Proteínas',u_osm:'Orina › Osmolalidad',u_ph:'Orina › pH'};
 function renderLab(){const tb=$('lb_rows');
   tb.innerHTML=LABROWS.length?LABROWS.map((r,i)=>`<tr class="${r.on||!r.target?'':'off'}"><td>${r.target?`<input type="checkbox" data-lbon="${i}" ${r.on?'checked':''} aria-label="Aplicar ${r.label}">`:''}</td><td>${r.label}</td><td><input type="text" data-lbv="${i}" value="${String(r.val).replace(/"/g,'&quot;')}" aria-label="Valor de ${r.label}"></td><td>${r.unit||''}</td><td>${r.ref?r.ref:''}${r.flag?' '+chip(r.flag==='↑'?'c2':'c1',r.flag):''}</td><td>${r.target?(r.num?TGT[r.target]||r.target:'<span class="note">sin valor numérico: no se aplica</span>'):'<span class="note">solo texto</span>'}</td><td>${r.src==='manual'?chip('cw','Manual'):chip('cn','Informe')}</td><td><button type="button" data-lbdel="${i}" aria-label="Quitar ${r.label}">✕</button></td></tr>`).join(''):'<tr><td colspan="8" class="note">Sin valores. Pega un informe y pulsa «Procesar», o añade valores manualmente.</td></tr>';
   const nT=LABROWS.filter(r=>r.on&&r.target&&r.num).length;
@@ -1814,6 +1869,82 @@ $('lb_rows').addEventListener('change',e=>{const t=e.target;if(t.dataset.lbon!=n
 $('lb_rows').addEventListener('click',e=>{const b=e.target.closest('[data-lbdel]');if(!b)return;LABROWS.splice(+b.dataset.lbdel,1);renderLab();});
 $('lb_fecha').addEventListener('input',()=>{const o=$('lb_out');o.value=lbText();});
 renderLab();
+
+// ===== Cálculos en orina =====
+const DIURDRUG=/furosemida|torasemida|bumetanida|hidroclorotiazida|clortalidona|indapamida|espironolactona|eplerenona|amilorida|acetazolamida/i;
+function renderUri(S,R){const U=id=>v(id),sc=R.cr;let h='';R.uriB=[];const fx=x=>f(x,x<10?2:1);
+  const sna=U('s_na'),sk=U('s_k'),scl=U('s_cl'),surea=U('s_urea'),suric=U('s_uric'),smg=U('s_mg'),sosm=U('s_osm'),sca=v('ca'),sp=v('phos'),hco3=v('hco3'),sglu=v('glu');
+  const ucr=U('u_cr'),una=U('u_na'),uk=U('u_k'),ucl=U('u_cl'),uurea=U('u_urea'),uuric=U('u_uric'),uca=U('u_ca'),up=U('u_p'),umg=U('u_mg'),uglu=U('u_glu'),ualb=U('u_alb'),uprot=U('u_prot'),uosm=U('u_osm'),uph=U('u_ph');
+  const diur=c('u_diur')||(typeof TTO!=='undefined'&&TTO.some(t=>DIURDRUG.test(t.n)));
+  $('uriIn').innerHTML=kv([['Creatinina',ok(sc)?f(sc,2)+' mg/dL':'—'],['Na · K · Cl',[sna,sk,scl].map(x=>ok(x)?f(x,1):'—').join(' · ')+' mEq/L'],['Urea · úrico',(ok(surea)?f(surea):'—')+' · '+(ok(suric)?f(suric,1):'—')+' mg/dL'],['Ca · P · Mg',[sca,sp,smg].map(x=>ok(x)?f(x,1):'—').join(' · ')+' mg/dL'],['Bicarbonato · glucosa',(ok(hco3)?f(hco3,1)+' mEq/L':'—')+' · '+(ok(sglu)?f(sglu)+' mg/dL':'—')]]);
+  $('uriDiu').innerHTML=typeof TTO!=='undefined'&&TTO.some(t=>DIURDRUG.test(t.n))?'Hay un diurético en el tratamiento actual: la FENa pierde valor; usa la FEurea.':'';
+  const any=[ucr,una,uk,ucl,uurea,uuric,uca,up,umg,uglu,ualb,uprot,uosm].some(ok);
+  if(!any){$('r_uri').innerHTML=card('Cálculos en orina','','<div class="note">Introduce la bioquímica de orina (o impórtala desde Importar analítica). La creatinina en orina es necesaria para casi todos los cálculos.</div>');return;}
+  // Proteinuria
+  {const acr=ok(ualb)&&ucr>0?ualb/ucr*1000:NaN,upcr=ok(uprot)&&ucr>0?uprot/ucr*1000:NaN;const rows=[];
+    if(ok(acr))rows.push(['Albúmina/creatinina',f(acr)+' mg/g · '+(acr<30?'A1':acr<=300?'A2':'A3')+(acr>2200?' · rango nefrótico':'')]);
+    if(ok(upcr))rows.push(['Proteínas/creatinina',f(upcr)+' mg/g · '+(upcr<150?'normal':upcr<500?'moderada':upcr<3500?'grave':'rango nefrótico (≥3,5 g/g)')]);
+    if(ok(upcr))rows.push(['Proteinuria estimada',f(upcr/1000,2)+' g/día (equivalencia aproximada)']);
+    if(ok(acr)&&ok(upcr)&&upcr>0)rows.push(['Albúmina/proteínas',f(acr/upcr*100)+' %'+(acr/upcr<0.4?' · predominio no albumínico (tubular o de cadenas ligeras)':' · predominio glomerular')]);
+    if(rows.length)R.uriB.push('Proteinuria: '+rows.map(r=>r[0].charAt(0).toLowerCase()+r[0].slice(1)+' '+r[1]).join('; ')+'.');
+    if(rows.length)h+=card('Proteinuria y albuminuria','KDIGO 2024',kv(rows)+(R.acrFromUrine?'<div class="note">El cociente albúmina/creatinina calculado aquí se usa en la clasificación KDIGO y el KFRE porque no se introdujo el CAC en Datos clínicos.</div>':''));}
+  // Excreciones fraccionales
+  const fe=(ux,sx,k=1)=>ok(ux)&&ok(sx)&&sx>0&&ucr>0&&ok(sc)?ux*sc/(k*sx*ucr)*100:NaN;
+  const FE={na:fe(una,sna),urea:fe(uurea,surea),uric:fe(uuric,suric),k:fe(uk,sk),cl:fe(ucl,scl),p:fe(up,sp),ca:fe(uca,sca),mg:fe(umg,smg,0.7)};
+  const fr=[];
+  if(ok(FE.na))fr.push(['FENa',fx(FE.na)+' %',c('u_aki')?(FE.na<1?'<1 %: patrón prerrenal'+(diur?' (con diurético puede salir alta; ver FEurea)':''):FE.na>2?'>2 %: lesión tubular (NTA), diuréticos o nefropatía con pérdida de sal':'1-2 %: indeterminado'):'Interpretable en el FRA oligúrico (<1 % prerrenal; >2-3 % NTA).']);
+  if(ok(FE.urea))fr.push(['FEurea',fx(FE.urea)+' %',FE.urea<=35?'≤35 %: patrón prerrenal, válido aunque haya diuréticos':FE.urea>50?'>50 %: lesión tubular':'35-50 %: indeterminado']);
+  if(ok(FE.uric))fr.push(['FE ácido úrico',fx(FE.uric)+' %',FE.uric<4?'<4 %: hipovolemia o reabsorción aumentada':FE.uric>12?'>12 %: SIADH, pérdida renal de sal, uricosúricos o disfunción tubular proximal':'4-12 %: normal']);
+  if(ok(FE.k))fr.push(['FEK',fx(FE.k)+' %',ok(sk)&&sk>5?(FE.k<10?'Con hiperpotasemia, <10 % indica excreción renal insuficiente (hipoaldosteronismo, fármacos, ERC)':'Con hiperpotasemia, excreción renal adecuada'):ok(sk)&&sk<3.5?(FE.k>6.5?'Con hipopotasemia, >6,5 % sugiere pérdida renal':'Con hipopotasemia, excreción baja: pérdida extrarrenal o paso intracelular'):'Normal 10-20 % con FG normal; aumenta en la ERC']);
+  if(ok(FE.cl))fr.push(['FECl',fx(FE.cl)+' %',ok(hco3)&&hco3>28?(ucl<20?'Alcalosis con cloro en orina <20 mEq/L: respondedora a cloro (vómitos, diuréticos previos)':'Alcalosis con cloro en orina ≥20 mEq/L: resistente a cloro (diuréticos activos, hiperaldosteronismo, Bartter/Gitelman)'):'Orientativa; el cloro urinario es más útil en la alcalosis metabólica']);
+  if(ok(FE.p))fr.push(['FE fosfato',fx(FE.p)+' %',ok(sp)&&sp<2.5?(FE.p>5?'Hipofosfatemia con FEPO₄ >5 %: pérdida renal (hiperparatiroidismo, FGF23, Fanconi, fármacos)':'Hipofosfatemia con FEPO₄ <5 %: causa extrarrenal o redistribución'):'Normal 5-20 %; aumenta de forma adaptativa en la ERC']);
+  if(ok(FE.mg))fr.push(['FEMg',fx(FE.mg)+' %',ok(smg)&&smg<1.7?(FE.mg>4?'Hipomagnesemia con FEMg >4 %: pérdida renal (IBP, diuréticos, calcineurínicos, platino)':FE.mg<2?'Hipomagnesemia con FEMg <2 %: causa extrarrenal (digestiva)':'2-4 %: indeterminado'):'Valorar con hipomagnesemia: <2 % extrarrenal, >4 % renal']);
+  if(ok(FE.ca)){const cccr=FE.ca/100;fr.push(['FECa (CCCR)',fx(FE.ca)+' % · '+f(cccr,3),ok(sca)&&sca>10.4?(cccr<0.01?'Hipercalcemia con CCCR <0,01: sugiere hipercalcemia hipocalciúrica familiar':cccr>0.02?'Hipercalcemia con CCCR >0,02: compatible con hiperparatiroidismo primario':'0,01-0,02: zona intermedia'):'CCCR: <0,01 orienta a hipercalcemia hipocalciúrica familiar; >0,02 a hiperparatiroidismo primario']);}
+  if(fr.length){const sp2=fr.filter(r=>/^(<|>|≤|Con |Hipo|Hiper|Alcalosis)/.test(r[2])||/^[<>≤]/.test(r[2])).map(r=>r[0]+': '+r[2].charAt(0).toLowerCase()+r[2].slice(1));R.uriB.push('Excreciones fraccionales: '+fr.map(r=>r[0]+' '+r[1]).join(', ')+'.'+(sp2.length?' '+sp2.join('. ')+'.':'')+(diur&&ok(FE.na)?' Con diurético, la FENa no es valorable.':''));}
+  if(fr.length)h+=card('Excreciones fraccionales','',`<div class="scroll"><table><thead><tr><th>Índice</th><th>Valor</th><th>Interpretación</th></tr></thead><tbody>${fr.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>`+(diur&&ok(FE.na)?'<div class="warn">Diurético reciente o en tratamiento: la FENa no es valorable; usa la FEurea.</div>':'')+'<div class="note">FE = (X orina × creatinina plasma) / (X plasma × creatinina orina) × 100; para el Mg se usa el 70 % del plasmático (fracción ultrafiltrable).</div>');
+  else if(!ok(sc)||!ucr)h+=card('Excreciones fraccionales','','<div class="note">Necesitan la creatinina en sangre (Datos clínicos) y en orina, y el mismo parámetro en sangre y orina.</div>');
+  // TmP/FG
+  if(ok(FE.p)&&ok(sp)){const trp=1-FE.p/100;const tmp=trp<=0.86?trp*sp:(0.3*trp/(1-0.8*trp))*sp;
+    R.uriB.push(`TmP/FG ${f(tmp,2)} mg/dL (TRP ${f(trp*100,1)} %)${tmp<2.5?', bajo: pérdida renal de fosfato':''}.`);
+    h+=card('Reabsorción tubular de fosfato','Walton-Bijvoet · Payne 1998',kv([['TRP',f(trp*100,1)+' %'],['TmP/FG',f(tmp,2)+' mg/dL ('+f(tmp/3.097,2)+' mmol/L)']])+`<div class="note">${tmp<2.5?'TmP/FG bajo (<2,5 mg/dL): pérdida renal de fosfato.':tmp>4.2?'TmP/FG alto (>4,2 mg/dL): reabsorción aumentada (hipoparatiroidismo, ERC avanzada no aplica).':'TmP/FG normal en el adulto (2,5-4,2 mg/dL; 0,80-1,35 mmol/L).'} Debe medirse en ayunas, en la segunda orina de la mañana.</div>`);}
+  // Cocientes
+  if(ucr>0){const mgg=x=>ok(x)?f(x/ucr*1000)+' mg/g':null,meq=x=>ok(x)?f(x/(ucr/100))+' mEq/g':null;
+    const rows=[['Sodio/creatinina',meq(una)],['Potasio/creatinina',ok(uk)?meq(uk)+' · '+f(uk/(ucr*88.4/1000),2)+' mmol/mmol':null],['Cloro/creatinina',meq(ucl)],['Calcio/creatinina',ok(uca)?f(uca/ucr,2)+' mg/mg'+(uca/ucr>0.2?' · hipercalciuria (>0,2)':''):null],['Fósforo/creatinina',mgg(up)],['Magnesio/creatinina',mgg(umg)],['Ácido úrico/creatinina',ok(uuric)?f(uuric/ucr,2)+' mg/mg':null],['Urea/creatinina',ok(uurea)?f(uurea/ucr,1)+' mg/mg':null],['Glucosa/creatinina',mgg(uglu)]].filter(r=>r[1]);
+    const notes=[];if(ok(uk)&&ok(sk)&&sk<3.5)notes.push(uk/(ucr*88.4/1000)>1.5?'Hipopotasemia con K/Cr >1,5 mmol/mmol (≈13 mEq/g): pérdida renal de potasio.':'Hipopotasemia con K/Cr <1,5 mmol/mmol: pérdida extrarrenal o paso intracelular.');
+    if(ok(uglu)&&uglu>15)notes.push('Glucosuria'+(ok(sglu)&&sglu<180?' con glucemia <180 mg/dL: '+(typeof TTO!=='undefined'&&TTO.some(t=>/gliflozina/i.test(t.n))?'esperable por el iSGLT2 del tratamiento.':'glucosuria renal (tubulopatía proximal o iSGLT2).'):'.'));
+    if(ok(una)&&una<20)notes.push('Sodio en orina <20 mEq/L: avidez renal de sodio (hipovolemia, IC, cirrosis).');
+    if(rows.length)R.uriB.push('Cocientes con creatinina: '+rows.map(r=>r[0].replace('/creatinina','')+' '+r[1]).join(', ')+'.'+(notes.length?' '+notes.join(' '):''));
+    if(rows.length)h+=card('Cocientes con creatinina (muestra aislada)','',kv(rows)+notes.map(n=>`<div class="note">${n}</div>`).join(''));}
+  // Ácido-base y osmolalidad
+  {const rows=[],nt=[];if(ok(una)&&ok(uk)&&ok(ucl)){const uag=una+uk-ucl;rows.push(['Anión gap urinario',f(uag)+' mEq/L']);
+      if(ok(hco3)&&hco3<22)nt.push(uag<0?'Acidosis con anión gap urinario negativo: excreción de amonio adecuada (pérdida digestiva de bicarbonato).':'Acidosis con anión gap urinario positivo: defecto de acidificación distal (ATR distal, hipoaldosteronismo).');}
+    if(ok(una)&&ok(uk)&&ok(uurea)){const cal=2*(una+uk)+uurea/6.006+(ok(uglu)?uglu/18:0);rows.push(['Osmolalidad urinaria calculada',f(cal)+' mOsm/kg']);
+      if(ok(uosm)){const gap=uosm-cal;rows.push(['Gap osmolal urinario',f(gap)+' mOsm/kg · NH₄⁺ estimado '+f(gap/2)+' mmol/L']);if(ok(hco3)&&hco3<22)nt.push(gap>100?'Gap osmolal >100: amoniuria adecuada.':gap<40?'Gap osmolal <40: amoniuria baja (ATR).':'Gap osmolal intermedio.');}}
+    if(ok(uosm)){rows.push(['Osmolalidad medida',f(uosm)+' mOsm/kg']);if(ok(sosm)&&sosm<275)nt.push(uosm<100?'Hiponatremia hipoosmolar con orina <100 mOsm/kg: polidipsia o ingesta baja de solutos.':'Hiponatremia hipoosmolar con orina >100 mOsm/kg: ADH activa (SIADH, hipovolemia, IC, cirrosis); valorar el sodio en orina y la FE de úrico.');}
+    if(ok(uph))rows.push(['pH urinario',f(uph,1)+(ok(hco3)&&hco3<22&&uph>5.5?' · >5,5 en acidosis: sugiere ATR distal':'')]);
+    if(rows.length)R.uriB.push(rows.map(r=>r[0]+' '+r[1]).join('; ')+'.'+(nt.length?' '+nt.join(' '):''));
+    if(rows.length)h+=card('Equilibrio ácido-base y osmolalidad urinaria','Batlle 1988',kv(rows)+nt.map(n=>`<div class="note">${n}</div>`).join(''));}
+  // 24 h
+  const vol=U('u_vol');
+  if(ok(vol)&&c('u_is24')){const L=vol/100;const ex=x=>ok(x)?x*L:NaN;const wt=S.wt;const rows=[],nt=[];
+    const crd=ex(ucr);if(ok(crd)){rows.push(['Creatinina eliminada',f(crd)+' mg/día'+(ok(wt)?' ('+f(crd/wt,1)+' mg/kg)':'')]);if(ok(wt)){const lo=S.sex==='f'?15:20,hi=S.sex==='f'?20:25;if(crd/wt<lo*0.8)nt.push('Creatinina eliminada baja para el peso: posible recogida incompleta.');else if(crd/wt>hi*1.3)nt.push('Creatinina eliminada alta: posible recogida excesiva.');}}
+    let ccr=NaN,cur=NaN;if(ok(ucr)&&ok(sc)&&sc>0){ccr=ucr*vol/(sc*1440);rows.push(['Aclaramiento de creatinina',f(ccr)+' mL/min']);}
+    if(ok(uurea)&&ok(surea)&&surea>0){cur=uurea*vol/(surea*1440);rows.push(['Aclaramiento de urea',f(cur)+' mL/min']);}
+    if(ok(ccr)&&ok(cur))rows.push(['Media aclaramientos (urea + creatinina)/2',f((ccr+cur)/2)+' mL/min · útil en la ERC avanzada']);
+    if(ok(una)){const na=una*vol/1000;rows.push(['Sodio eliminado',f(na)+' mmol/día ≈ '+f(na*0.0585,1)+' g de sal/día']);if(na*0.0585>5)nt.push('Ingesta de sal estimada >5 g/día: reforzar la dieta hiposódica.');}
+    if(ok(uk))rows.push(['Potasio eliminado',f(uk*vol/1000)+' mmol/día']);
+    const pr=ex(uprot);if(ok(pr))rows.push(['Proteinuria',f(pr/1000,2)+' g/día'+(pr>=3500?' · rango nefrótico':'')]);
+    const al=ex(ualb);if(ok(al))rows.push(['Albuminuria',f(al)+' mg/día']);
+    const ca=ex(uca);if(ok(ca)){rows.push(['Calciuria',f(ca)+' mg/día'+(ok(wt)?' ('+f(ca/wt,1)+' mg/kg)':'')]);if((ok(wt)&&ca/wt>4)||ca>(S.sex==='f'?250:300))nt.push('Hipercalciuria (>4 mg/kg/día o >300/250 mg/día).');}
+    const ur=ex(uuric);if(ok(ur)){rows.push(['Uricosuria',f(ur)+' mg/día']);if(ur>(S.sex==='f'?750:800))nt.push('Hiperuricosuria.');}
+    const pp=ex(up);if(ok(pp))rows.push(['Fosfaturia',f(pp)+' mg/día']);
+    const mgd=ex(umg);if(ok(mgd))rows.push(['Magnesuria',f(mgd)+' mg/día']);
+    const urd=ex(uurea);if(ok(urd)){const uun=urd/1000/2.14;rows.push(['Urea eliminada',f(urd/1000,1)+' g/día']);if(ok(wt)){const pna=6.25*(uun+0.031*wt);rows.push(['Ingesta proteica estimada (Maroni)',f(pna,1)+' g/día · '+f(pna/wt,2)+' g/kg/día']);
+      if(R.egfr<60)nt.push(`ERC G3-G5: KDIGO 2024 sugiere mantener una ingesta proteica de 0,8 g/kg/día y evitar >1,3 g/kg/día; estimada ${f(pna/wt,2)} g/kg/día.`);}}
+    R.uriB.push('Orina de 24 h ('+f(vol)+' mL): '+rows.map(r=>r[0].charAt(0).toLowerCase()+r[0].slice(1)+' '+r[1]).join('; ')+'.'+(nt.length?' '+nt.join(' '):''));
+    h+=card('Orina de 24 horas','Maroni 1985',kv(rows)+nt.map(n=>`<div class="note">${n}</div>`).join(''));}
+  else if(ok(vol))h+=card('Orina de 24 horas','','<div class="note">Marca «Las concentraciones son de orina de 24 h» para calcular aclaramientos y excreciones diarias.</div>');
+  $('r_uri').innerHTML=h;}
 
 // ===== Resumen del riesgo =====
 function renderResumen(S,R){const A=S.age;let h='';
@@ -2466,6 +2597,7 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
     if(E.dx.length)P.push('Diagnósticos: '+bJoin(E.dx.map(d=>bLc(d.t)))+'.');else P.push('Sin hallazgos patológicos.');
     if(E.lvh)P.push('Criterios de HVI: '+bJoin(E.lvhBy)+'.');
     const rc=bRec('r_ecg','Recomendación');if(rc)P.push(rc);break;}
+  case 'uri':{if(R.uriB&&R.uriB.length)P.push(...R.uriB);else P.push('Sin datos de orina.');break;}
   case 'life':{
     let a=S.smk===2?'Fumador activo':S.smk===1?'Exfumador':S.smk===0?'Nunca fumador':'';
     if(S.smk===2){const x=[ok(R.packs)?f(R.packs,1)+' paquetes-año':'',R.fag!=null?'Fagerström '+R.fag+'/10':'',R.hsi!=null?'HSI '+R.hsi+'/6 (dependencia '+(R.hsi<=2?'baja':R.hsi<=4?'moderada':'alta')+')':''].filter(Boolean);
