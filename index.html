@@ -932,7 +932,7 @@ function render(){
     `<div class="sum"><div class="k">KFRE 5 años</div><div class="v">${R.k4?pct((R.k8||R.k4).y5):'—'}</div><div class="s">${R.k4?(R.k8?'8 variables':'4 variables')+' · 2 años '+pct((R.k8||R.k4).y2):'Requiere FGe y CAC'}</div></div>`+(R.k4?(()=>{const kk=R.k8||R.k4,KK=kdigoKfre(kk,R.egfr,R.acr);const sm=KK.summary.charAt(0).toUpperCase()+KK.summary.slice(1);
       return `<div class="sum wide"><div class="widehead"><div class="k">Interpretación KFRE para atención primaria · KDIGO 2024</div><button type="button" data-copy="sumKfre">Copiar</button></div><div class="v">${sm}</div><div class="s" id="sumKfre">${kfrePCshort(S,R,kk,KK)}</div></div>`;})():'')
   ].join('');
-  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderAnt();renderFull();
+  renderGlobal(S,R);renderRenal(S,R);renderLip(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderAnt();renderFull();renderTabTexts();
 }
 const EQN={ckd21:'CKD-EPI 2021',ckd09:'CKD-EPI 2009',ekfc:'EKFC',crcys:'CKD-EPI cr-cis 2021',cys:'CKD-EPI cis 2012'};
 
@@ -1283,6 +1283,38 @@ function nodeLines(el,out,ind,opts){
   if(cl.contains('lbl')){out.push(ind+norm(el.textContent)+':');return;}
   if(el.firstElementChild&&el.firstElementChild.classList.contains('lbl')&&el.querySelector('.big')){out.push(ind+norm(el.firstElementChild.textContent)+': '+norm(el.querySelector('.big').textContent));return;}
   [...el.childNodes].forEach(n=>nodeLines(n,out,ind,opts));}
+
+// ===== Texto por pestaña =====
+const METHOD=/^(Variables:|Marcha:|cLDL: >330|Superficie corporal|El cLDL de referencia|CAD-RADS|Apixabán: reducir|Martin-Hopkins|Se requieren|Edad de una persona|Ecuación KFRE|Basada en el KFRE|Edad, HTA, DM|EKFC usa|Sin cociente|Usa edad, peso|Lentitud y debilidad|Las que modifican)/;
+function cardSplit(sec){const h2=sec.querySelector('h2');const ref=h2.querySelector('.ref');
+  const title=[...h2.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()+(ref&&norm(ref.textContent)?' ['+norm(ref.textContent)+']':'');
+  const res=[],rec=[];
+  [...sec.children].forEach(ch=>{if(ch===h2)return;const cl=ch.classList;
+    const isRec=cl.contains('warn')||cl.contains('note')||cl.contains('pc')||(ch.tagName==='UL'&&/Recomendación|Situación de fragilidad/.test(title));
+    const tmp=[];nodeLines(ch,tmp,'    ',{tab:true});
+    tmp.filter(l=>!METHOD.test(l.trim())&&!/^(Interpretación para atención primaria|Versión breve para atención primaria):?$/.test(l.trim())).forEach(l=>(isRec?rec:res).push(l));});
+  const dd=a=>a.filter((l,i)=>i===0||l!==a[i-1]);
+  return {title,res:dd(res),rec:dd(rec)};}
+function tabText(t){const name=(TABS.find(x=>x[0]===t)||[0,t])[1];const L=[name.toUpperCase()];
+  if(t==='ant'){L.push('',antText(false).split('\nTRATAMIENTO ACTUAL')[0].trim());return L.join('\n');}
+  // Datos
+  const D=[];let last=null;
+  REG.forEach(({f,sec,tab})=>{if(tab!==t)return;const val=inputVal(f);if(val==null)return;if(sec!==last){D.push('  '+sec);last=sec;}D.push('    '+norm(f.l).replace(/ ↻$/,'')+': '+val);});
+  L.push('','DATOS INTRODUCIDOS');L.push(...(D.length?D:['  Sin datos introducidos en esta pestaña.']));
+  const col=$('r_'+t);const cards=col?[...col.querySelectorAll(':scope > section.res')].map(cardSplit):[];
+  const C=[],Rc=[];cards.forEach(cd=>{if(cd.res.length){C.push('  '+cd.title);C.push(...cd.res);}if(cd.rec.length){Rc.push('  '+cd.title);Rc.push(...cd.rec);}});
+  L.push('','CÁLCULOS Y RESULTADOS');L.push(...(C.length?C:['  No hay datos suficientes para calcular.']));
+  L.push('','INTERPRETACIÓN Y RECOMENDACIONES');L.push(...(Rc.length?Rc:['  Sin recomendaciones específicas con los datos actuales.']));
+  return L.join('\n');}
+TABS.forEach(([t])=>{if(t==='rep'||t==='tto')return;const pan=document.querySelector(`.panel[data-tab="${t}"]`);if(!pan)return;
+  const sc=document.createElement('section');sc.className='card box';sc.style.gridColumn='1/-1';
+  sc.innerHTML=`<h2>Texto de esta pestaña <span class="ref">datos, cálculos y recomendaciones</span></h2><div class="opts"><span class="note">Se actualiza con cada cambio.</span><div class="btns" style="margin-left:auto"><button type="button" class="primary" data-copyta="tx_${t}">Copiar texto</button></div></div><textarea class="out" id="tx_${t}" readonly spellcheck="false" aria-label="Texto de la pestaña"></textarea>`;
+  pan.appendChild(sc);});
+function renderTabTexts(){TABS.forEach(([t])=>{const ta=$('tx_'+t);if(!ta)return;ta.value=tabText(t);ta.rows=Math.min(60,ta.value.split('\n').length+2);});}
+document.addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.copyta;if(!id)return;const ta=$(id);
+  const fb=()=>{ta.focus();ta.select();toast('Texto seleccionado: cópialo con Ctrl/Cmd + C');};
+  try{navigator.clipboard.writeText(ta.value).then(()=>toast('Texto copiado'),fb);}catch(_){fb();}});
+
 function cardToText(sec,opts){const h2=sec.querySelector('h2');const ref=h2.querySelector('.ref');
   const title=[...h2.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
   const body=[];[...sec.children].forEach(ch=>{if(ch!==h2)nodeLines(ch,body,'  ',opts)});
