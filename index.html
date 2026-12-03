@@ -89,6 +89,7 @@ nav.tabs button[aria-selected=true] .n{background:var(--accent);border-color:var
 .panel.one{grid-template-columns:minmax(0,1fr)!important}
 .col.rescol{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:start}
 .box a,.note a{color:var(--accent)}
+ol.bib{margin:0;padding-left:26px;display:grid;gap:12px}ol.bib li{padding-left:4px}.bref{font-weight:600;line-height:1.4}.bsum{color:var(--muted);margin-top:2px}.blink{margin-top:3px;font-size:12.5px;font-family:var(--mono)}.blink a{color:var(--accent);word-break:break-all}
 .st{white-space:nowrap}
 .opts{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 textarea#full{width:100%;min-height:62vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;background:var(--sunken);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:12px;resize:vertical;white-space:pre;overflow:auto}
@@ -397,6 +398,14 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
     </section>
   </div>
 
+  <!-- Bibliografía -->
+  <div class="panel one" data-tab="bib" hidden>
+    <section class="card box"><h2>Bibliografía de consulta <span class="ref">referencias usadas en la calculadora</span></h2><p class="note">Cada referencia incluye un breve resumen de lo que aporta a la calculadora y los enlaces a la publicación (DOI) y a PubMed.</p>
+      <div class="opts"><span class="note">Lista numerada en formato Vancouver.</span><div class="btns" style="margin-left:auto"><button type="button" class="primary" data-copyta="bibTxt">Copiar bibliografía</button></div></div>
+      <textarea class="out" id="bibTxt" readonly spellcheck="false" aria-label="Bibliografía en texto"></textarea></section>
+    <div class="col" id="bibList"></div>
+  </div>
+
   <section class="card box" id="repBox" hidden><h2>Informe para la historia clínica</h2><p class="note">El portapapeles no está disponible en esta vista. Selecciona el texto y cópialo.</p><textarea id="rep" readonly></textarea></section>
 
   <p class="foot">Herramienta de apoyo a la decisión que reproduce los criterios del documento de Estándares SEA 2026. SCORE2, SCORE2-OP y SCORE2-Diabetes se calculan con las ecuaciones publicadas (ESC 2021 y 2023) recalibradas para la región elegida; España pertenece a la región de bajo riesgo. La edad vascular se obtiene igualando el riesgo sin calibrar con el de una persona de referencia (no fumadora, PAS 100 mmHg, c-no-HDL 4,0 mmol/L), lo que reproduce la figura 3 con una diferencia habitual de 1-2 años. KFRE según Tangri et al., JAMA 2016 (validada en FGe &lt;60). Función renal: CKD-EPI 2009 y 2021, CKD-EPI cistatina C 2012, CKD-EPI creatinina-cistatina 2021, EKFC y Cockcroft-Gault. No sustituye el juicio clínico; no se guarda ningún dato del paciente.</p>
@@ -600,7 +609,7 @@ put('f_hig',[
 ]);
 put('f_hig_cb',[{t:'c',id:'hg_other',l:'Otras causas de hepatopatía descartadas (virus, fármacos, autoinmunidad, sobrecarga férrica…)'},{t:'c',id:'hg_cirr',l:'Cirrosis conocida o signos de hipertensión portal'}]);
 put('f_renal',[
-  {t:'s',id:'eqSel',l:'FGe para clasificar',o:[['auto','Automático'],['ckd21','CKD-EPI 2021'],['ckd09','CKD-EPI 2009'],['ekfc','EKFC'],['crcys','CKD-EPI cr-cis 2021'],['cys','CKD-EPI cistatina 2012']]},
+  {t:'s',id:'eqSel',l:'FGe para clasificar',o:[['ckd09','CKD-EPI 2009 (por defecto)'],['auto','Automático: cr-cis 2021 si hay cistatina C; si no, CKD-EPI 2021'],['ckd21','CKD-EPI 2021'],['ekfc','EKFC'],['crcys','CKD-EPI cr-cis 2021'],['cys','CKD-EPI cistatina 2012']]},
   {t:'s',id:'kfreReg',l:'Calibración KFRE',o:[['non','Fuera de Norteamérica'],['na','Norteamérica']]}
 ]);
 put('f_dlcn',[
@@ -900,7 +909,7 @@ function renderAnt(){const o=antSections();
   const ta=$('antTxt');ta.value=antText(false);ta.rows=ta.value.split('\n').length+4;}
 
 // ===== Pestañas =====
-const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados']];
+const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['lip','Lípidos'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados'],['bib','Bibliografía']];
 const TGRP={ant:'Paciente',resumen:'Evaluación',presc:'Plan y documentos'};
 $('tabs').innerHTML=TABS.map((t,i)=>(TGRP[t[0]]?`<div class="grp">${TGRP[t[0]]}</div>`:'')+`<button type="button" role="tab" id="t-${t[0]}" aria-selected="false" data-t="${t[0]}"><span class="n">${i+1}</span><span>${t[1]}</span></button>`).join('');
 function showTab(name){if(!TABS.some(t=>t[0]===name))name='ant';
@@ -949,7 +958,7 @@ function compute(){
   R.eq={};
   if(ok(cr)&&ok(A)){R.eq.ckd21=ckdepi21(cr,A,X);R.eq.ckd09=ckdepi09(cr,A,X);R.eq.ekfc=ekfc(cr,A,X);if(ok(S.wt))R.cg=cockcroft(cr,A,X,S.wt);}
   if(ok(cys)&&ok(A)){R.eq.cys=ckdepiCys(cys,A,X);if(ok(cr))R.eq.crcys=ckdepiCrCys(cr,cys,A,X);}
-  let sel=s('eqSel');if(sel==='auto')sel=R.eq.crcys?'crcys':'ckd21';
+  let sel=s('eqSel')||'ckd09';if(sel==='auto')sel=R.eq.crcys?'crcys':'ckd21';if(!R.eq[sel]&&!R.eq.ckd09&&R.eq.cys)sel='cys';
   R.eqUsed=sel;R.egfr=R.eq[sel];
   if(ok(R.egfr)){R.G=gStage(R.egfr);}
   if(ok(acr))R.Acat=aStage(acr);
@@ -1262,6 +1271,69 @@ function renderHig(S,R){const H=R.hig;let h='';
     h+=card('Recomendación','EASL-EASD-EASO 2024',`<ul class="reasons">${rec.map(x=>`<li>${x}</li>`).join('')}</ul><div class="note">El hígado graso aumenta el riesgo cardiovascular, que es la primera causa de muerte en estos pacientes: tratar todos los FRV.</div>`);}
   if(!h)h=card('Hígado graso','','<div class="note">Introduce transaminasas, plaquetas o una prueba de imagen.</div>');
   $('r_hig').innerHTML=h;}
+
+// ===== Bibliografía de consulta =====
+const BIB=[
+ ['Riesgo vascular global y lípidos',[
+  ['Mostaza JM, Pintó X, Armario P, Guijarro C, Masana L, Real JT, et al. Estándares SEA 2026 para el control global del riesgo vascular. Clín Investig Arterioscler. 2026;38(2):500889.','Documento base de la calculadora: categorías de riesgo (tabla 7), SCORE2 y factores moduladores, objetivos de cLDL, PA y glucemia, obesidad, tabaco, FA, fragilidad y cuestionarios (anexos).','10.1016/j.arteri.2025.500889'],
+  ['SCORE2 working group and ESC Cardiovascular risk collaboration. SCORE2 risk prediction algorithms: new models to estimate 10-year risk of cardiovascular disease in Europe. Eur Heart J. 2021;42:2439-54.','Modelo de riesgo a 10 años de eventos cardiovasculares mortales y no mortales entre 40 y 69 años, recalibrado para cuatro regiones de riesgo (España, bajo riesgo).','10.1093/eurheartj/ehab309'],
+  ['SCORE2-OP working group and ESC Cardiovascular risk collaboration. SCORE2-OP risk prediction algorithms: estimating incident cardiovascular event risk in older persons in four geographical risk regions. Eur Heart J. 2021;42:2455-67.','Extensión de SCORE2 a personas de 70 años o más, ajustada por el riesgo competitivo de muerte no cardiovascular.','10.1093/eurheartj/ehab312'],
+  ['SCORE2-Diabetes Working Group and the ESC Cardiovascular Risk Collaboration. SCORE2-Diabetes: 10-year cardiovascular risk estimation in type 2 diabetes in Europe. Eur Heart J. 2023;44:2544-56.','Modelo específico para DM2 de 40 a 69 años; añade edad al diagnóstico, HbA1c y FGe a las variables de SCORE2.','10.1093/eurheartj/ehad260'],
+  ['Mach F, Koskinas KC, Roeters van Lennep JE, et al. 2025 Focused Update of the 2019 ESC/EAS Guidelines for the management of dyslipidaemias. Eur Heart J. 2025.','Actualización de las guías europeas de dislipemia: introduce los criterios de riesgo extremo, el papel del ácido bempedoico y la medición de Lp(a).','10.1093/eurheartj/ehaf190'],
+  ['Kronenberg F, Mora S, Stroes ESG, et al. Lipoprotein(a) in atherosclerotic cardiovascular disease and aortic stenosis: a European Atherosclerosis Society consensus statement. Eur Heart J. 2022;43:3925-46.','Recomienda medir la Lp(a) al menos una vez en la vida y describe el aumento continuo del riesgo con su concentración; base del ajuste del riesgo por Lp(a).','10.1093/eurheartj/ehac361'],
+  ['Nordestgaard BG, Chapman MJ, Humphries SE, et al. Familial hypercholesterolaemia is underdiagnosed and undertreated in the general population: guidance for clinicians to prevent coronary heart disease. Eur Heart J. 2013;34:3478-90.','Consenso de la EAS sobre hipercolesterolemia familiar; recoge los criterios de la Dutch Lipid Clinic Network.','10.1093/eurheartj/eht273'],
+  ['Friedewald WT, Levy RI, Fredrickson DS. Estimation of the concentration of low-density lipoprotein cholesterol in plasma, without use of the preparative ultracentrifuge. Clin Chem. 1972;18:499-502.','Fórmula clásica de cLDL calculado; pierde exactitud con TG altos o cLDL bajo.','10.1093/clinchem/18.6.499'],
+  ['Sampson M, Ling C, Sun Q, et al. A new equation for calculation of low-density lipoprotein cholesterol in patients with normolipidemia and/or hypertriglyceridemia. JAMA Cardiol. 2020;5:540-8.','Ecuación Sampson-NIH, más exacta que Friedewald con TG hasta 800 mg/dL.','10.1001/jamacardio.2020.0013']]],
+ ['Función renal y KFRE',[
+  ['Levey AS, Stevens LA, Schmid CH, et al. A new equation to estimate glomerular filtration rate. Ann Intern Med. 2009;150:604-12.','Ecuación CKD-EPI 2009 con creatinina. Es la fórmula por defecto de la calculadora y la utilizada en el desarrollo y la validación del KFRE.','10.7326/0003-4819-150-9-200905050-00006'],
+  ['Inker LA, Eneanya ND, Coresh J, et al. New creatinine- and cystatin C-based equations to estimate GFR without race. N Engl J Med. 2021;385:1737-49.','Ecuaciones CKD-EPI 2021 con creatinina y con creatinina-cistatina C, sin coeficiente racial; la combinada es la más exacta.','10.1056/NEJMoa2102953'],
+  ['Inker LA, Schmid CH, Tighiouart H, et al. Estimating glomerular filtration rate from serum creatinine and cystatin C. N Engl J Med. 2012;367:20-9.','Ecuaciones CKD-EPI 2012 con cistatina C sola y combinada con creatinina.','10.1056/NEJMoa1114248'],
+  ['Pottel H, Björk J, Courbebaisse M, et al. Development and validation of a modified full age spectrum creatinine-based equation to estimate glomerular filtration rate: a cross-sectional analysis of pooled data. Ann Intern Med. 2021;174:183-91.','Ecuación EKFC, válida en todo el rango de edad y desarrollada con poblaciones europeas.','10.7326/M20-4366'],
+  ['Cockcroft DW, Gault MH. Prediction of creatinine clearance from serum creatinine. Nephron. 1976;16:31-41.','Aclaramiento de creatinina estimado; sigue siendo la referencia de las fichas técnicas para ajustar fármacos como los ACOD.','10.1159/000180580'],
+  ['Tangri N, Stevens LA, Griffith J, et al. A predictive model for progression of chronic kidney disease to kidney failure. JAMA. 2011;305:1553-9.','Desarrollo del Kidney Failure Risk Equation de 4 y 8 variables.','10.1001/jama.2011.451'],
+  ['Tangri N, Grams ME, Levey AS, et al. Multinational assessment of accuracy of equations for predicting risk of kidney failure: a meta-analysis. JAMA. 2016;315:164-74.','Validación del KFRE en 31 cohortes de 30 países y recalibración para fuera de Norteamérica (la que usa la calculadora).','10.1001/jama.2015.18202'],
+  ['Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group. KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease. Kidney Int. 2024;105(4S):S117-S314.','Clasificación G/A, uso del KFRE para derivar (3-5 % a 5 años), atención multidisciplinar (>10 % a 2 años) y preparación del tratamiento renal sustitutivo (>40 % a 2 años).','10.1016/j.kint.2023.10.018']]],
+ ['Presión arterial y fibrilación auricular',[
+  ['McEvoy JW, McCarthy CP, Bruno RM, et al. 2024 ESC Guidelines for the management of elevated blood pressure and hypertension. Eur Heart J. 2024;45:3912-4018.','Guía europea de HTA: objetivo de PAS 120-129 mmHg si se tolera, MAPA y AMPA, HTA resistente.','10.1093/eurheartj/ehae178'],
+  ['Van Gelder IC, Rienstra M, Bunting KV, et al. 2024 ESC Guidelines for the management of atrial fibrillation. Eur Heart J. 2024;45:3314-414.','Introduce la escala CHA₂DS₂-VA (sin el sexo) para indicar anticoagulación y el abordaje AF-CARE.','10.1093/eurheartj/ehae176']]],
+ ['Obesidad',[
+  ['Rubino F, Cummings DE, Eckel RH, et al. Definition and diagnostic criteria of clinical obesity. Lancet Diabetes Endocrinol. 2025;13:221-62.','Comisión internacional que define la obesidad clínica (disfunción orgánica por exceso de adiposidad) frente a la preclínica, y exige confirmar el exceso de adiposidad más allá del IMC.','10.1016/S2213-8587(24)00316-4'],
+  ['Gómez-Ambrosi J, Silva C, Catalán V, et al. Clinical usefulness of a new equation for estimating body fat. Diabetes Care. 2012;35:383-8.','Ecuación CUN-BAE para estimar el porcentaje de grasa corporal a partir de edad, sexo e IMC, validada en población española.','10.2337/dc11-1334'],
+  ['Lincoff AM, Brown-Frandsen K, Colhoun HM, et al. Semaglutide and cardiovascular outcomes in obesity without diabetes. N Engl J Med. 2023;389:2221-32.','Ensayo SELECT: semaglutida 2,4 mg redujo un 20 % los eventos cardiovasculares mayores en personas con enfermedad CV establecida e IMC ≥27 sin diabetes.','10.1056/NEJMoa2307563']]],
+ ['Apnea obstructiva del sueño',[
+  ['Mediano O, González Mangado N, Montserrat JM, et al. Documento internacional de consenso sobre apnea obstructiva del sueño. Arch Bronconeumol. 2022;58:52-68.','Consenso liderado por SEPAR: nueva definición de AOS (IAH ≥15/h, o 5-14,9/h con síntomas), algoritmos diagnósticos y criterios de tratamiento.','10.1016/j.arbres.2021.03.017'],
+  ['Chung F, Yegneswaran B, Liao P, et al. STOP questionnaire: a tool to screen patients for obstructive sleep apnea. Anesthesiology. 2008;108:812-21.','Desarrollo y validación del cuestionario STOP y STOP-Bang.','10.1097/ALN.0b013e31816d83e4'],
+  ['Chung F, Abdullah HR, Liao P. STOP-Bang questionnaire: a practical approach to screen for obstructive sleep apnea. Chest. 2016;149:631-8.','Puntos de corte de riesgo bajo, intermedio y alto, y regla de STOP ≥2 más sexo masculino, IMC >35 o cuello >40 cm.','10.1378/chest.15-0903'],
+  ['Johns MW. A new method for measuring daytime sleepiness: the Epworth sleepiness scale. Sleep. 1991;14:540-5.','Escala de somnolencia diurna de 8 situaciones (0-24); >10 indica somnolencia excesiva.','10.1093/sleep/14.6.540'],
+  ['Malhotra A, Grunstein RR, Fietze I, et al. Tirzepatide for the treatment of obstructive sleep apnea and obesity. N Engl J Med. 2024;391:1193-205.','Ensayos SURMOUNT-OSA: tirzepatida redujo de forma significativa el IAH en AOS moderada-grave con obesidad.','10.1056/NEJMoa2404881']]],
+ ['Hígado graso',[
+  ['European Association for the Study of the Liver (EASL), European Association for the Study of Diabetes (EASD), European Association for the Study of Obesity (EASO). EASL-EASD-EASO Clinical Practice Guidelines on the management of metabolic dysfunction-associated steatotic liver disease (MASLD). J Hepatol. 2024;81:492-542.','Guía de referencia de MASLD: cribado en DM2 y obesidad, algoritmo FIB-4 → elastografía (8 y 12 kPa), objetivos de pérdida de peso y tratamiento.','10.1016/j.jhep.2024.04.031'],
+  ['Rinella ME, Lazarus JV, Ratziu V, et al. A multisociety Delphi consensus statement on new fatty liver disease nomenclature. J Hepatol. 2023;79:1542-56.','Nueva nomenclatura: enfermedad hepática esteatósica, MASLD, MetALD y los cinco criterios cardiometabólicos.','10.1016/j.jhep.2023.06.003'],
+  ['Sterling RK, Lissen E, Clumeck N, et al. Development of a simple noninvasive index to predict significant fibrosis in patients with HIV/HCV coinfection. Hepatology. 2006;43:1317-25.','Origen del índice FIB-4 (edad, AST, ALT y plaquetas).','10.1002/hep.21178'],
+  ['Angulo P, Hui JM, Marchesini G, et al. The NAFLD fibrosis score: a noninvasive system that identifies liver fibrosis in patients with NAFLD. Hepatology. 2007;45:846-54.','NAFLD fibrosis score, con puntos de corte −1,455 y 0,676 para fibrosis avanzada.','10.1002/hep.21496'],
+  ['Bedogni G, Bellentani S, Miglioli L, et al. The Fatty Liver Index: a simple and accurate predictor of hepatic steatosis in the general population. BMC Gastroenterol. 2006;6:33.','Fatty Liver Index (TG, IMC, GGT y cintura): <30 descarta y ≥60 sugiere esteatosis.','10.1186/1471-230X-6-33'],
+  ['Lee JH, Kim D, Kim HJ, et al. Hepatic steatosis index: a simple screening tool reflecting nonalcoholic fatty liver disease. Dig Liver Dis. 2010;42:503-8.','Hepatic Steatosis Index (ALT/AST, IMC, DM y sexo): <30 descarta y >36 sugiere esteatosis.','10.1016/j.dld.2009.08.002']]],
+ ['Tabaco y estilo de vida',[
+  ['Heatherton TF, Kozlowski LT, Frecker RC, Fagerström KO. The Fagerström Test for Nicotine Dependence: a revision of the Fagerström Tolerance Questionnaire. Br J Addict. 1991;86:1119-27.','Test de dependencia a la nicotina (0-10) e índice de gravedad del tabaquismo (HSI).','10.1111/j.1360-0443.1991.tb01879.x'],
+  ['Bush K, Kivlahan DR, McDonell MB, et al. The AUDIT alcohol consumption questions (AUDIT-C): an effective brief screening test for problem drinking. Arch Intern Med. 1998;158:1789-95.','Tres preguntas de consumo del AUDIT para cribar el consumo de riesgo de alcohol.','10.1001/archinte.158.16.1789'],
+  ['Schröder H, Fitó M, Estruch R, et al. A short screener is valid for assessing Mediterranean diet adherence among older Spanish men and women. J Nutr. 2011;141:1140-5.','Cuestionario MEDAS de 14 puntos del estudio PREDIMED; ≥9 indica buena adherencia.','10.3945/jn.110.135566'],
+  ['Craig CL, Marshall AL, Sjöström M, et al. International physical activity questionnaire: 12-country reliability and validity. Med Sci Sports Exerc. 2003;35:1381-95.','Cuestionario IPAQ de actividad física en MET-min/semana.','10.1249/01.MSS.0000078924.61453.FB']]],
+ ['Fragilidad',[
+  ['Rockwood K, Song X, MacKnight C, et al. A global clinical measure of fitness and frailty in elderly people. CMAJ. 2005;173:489-95.','Escala Clínica de Fragilidad (CFS) de 9 niveles basada en el juicio clínico.','10.1503/cmaj.050051'],
+  ['Morley JE, Malmstrom TK, Miller DK. A simple frailty questionnaire (FRAIL) predicts outcomes in middle aged African Americans. J Nutr Health Aging. 2012;16:601-8.','Escala FRAIL de 5 preguntas autorreferidas para cribado.','10.1007/s12603-012-0084-2'],
+  ['Fried LP, Tangen CM, Walston J, et al. Frailty in older adults: evidence for a phenotype. J Gerontol A Biol Sci Med Sci. 2001;56:M146-56.','Fenotipo de fragilidad de Fried (5 criterios, con dinamometría y velocidad de marcha).','10.1093/gerona/56.3.m146'],
+  ['Guralnik JM, Simonsick EM, Ferrucci L, et al. A short physical performance battery assessing lower extremity function. J Gerontol. 1994;49:M85-94.','SPPB: equilibrio, velocidad de marcha y levantarse de la silla (0-12); predice discapacidad e ingreso.','10.1093/geronj/49.2.m85'],
+  ['Mahoney FI, Barthel DW. Functional evaluation: the Barthel Index. Md State Med J. 1965;14:61-5.','Índice de Barthel de dependencia en actividades básicas de la vida diaria (0-100).','','https://pubmed.ncbi.nlm.nih.gov/?term=Mahoney+Barthel+1965+Functional+evaluation']]],
+ ['Cuestionarios y exploración vascular',[
+  ['Leng GC, Fowkes FG. The Edinburgh Claudication Questionnaire: an improved version of the WHO/Rose Questionnaire for use in epidemiological surveys. J Clin Epidemiol. 1992;45:1101-9.','Cuestionario de claudicación intermitente de Edimburgo.','10.1016/0895-4356(92)90150-L']]],
+ ['Financiación y medicamentos',[
+  ['Ministerio de Sanidad. BIFIMED: Buscador de la Información sobre la situación de Financiación de los Medicamentos. Nomenclátor de diciembre de 2026 (consultado el 03/12/2026).','Situación de financiación, condiciones restringidas (visado, SCP, DH) y resolución del expediente de financiación por indicación de cada presentación.','','https://www.sanidad.gob.es/farmacia/medicamentos.do'],
+  ['Agencia Española de Medicamentos y Productos Sanitarios. CIMA: Centro de Información online de Medicamentos.','Fichas técnicas, prospectos e informes de posicionamiento terapéutico (IPT).','','https://cima.aemps.es/cima/publico/home.html']]]
+];
+function bibLinks(x){const d=x[2],u=x[3];return (d?`<a href="https://doi.org/${d}" target="_blank" rel="noopener">doi:${d}</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(d)}%5Bdoi%5D" target="_blank" rel="noopener">PubMed</a>`:'')+(u?`<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\//,'').split('/')[0]}</a>`:'');}
+function bibText(){let n=0;return 'BIBLIOGRAFÍA DE CONSULTA\n\n'+BIB.map(([g,it])=>g.toUpperCase()+'\n'+it.map(x=>`${++n}. ${x[0]}${x[2]?' doi:'+x[2]:''}${x[3]?' Disponible en: '+x[3]:''}`).join('\n')).join('\n\n');}
+(function(){let n=0;$('bibList').innerHTML=BIB.map(([g,it])=>`<section class="card box"><h2>${g}</h2><ol class="bib" start="${n+1}">${it.map(x=>{n++;return `<li><div class="bref">${x[0]}</div><div class="bsum">${x[1]}</div><div class="blink">${bibLinks(x)}</div></li>`;}).join('')}</ol></section>`).join('');
+  $('bibTxt').value=bibText();$('bibTxt').rows=14;})();
 
 // ===== Resumen del riesgo =====
 function renderResumen(S,R){const A=S.age;let h='';
@@ -1742,7 +1814,7 @@ function tabText(t){const name=(TABS.find(x=>x[0]===t)||[0,t])[1];const L=[name.
   L.push('','CÁLCULOS Y RESULTADOS');L.push(...(C.length?C:['  No hay datos suficientes para calcular.']));
   L.push('','INTERPRETACIÓN Y RECOMENDACIONES');L.push(...(Rc.length?Rc:['  Sin recomendaciones específicas con los datos actuales.']));
   return L.join('\n');}
-TABS.forEach(([t])=>{if(t==='rep'||t==='tto'||t==='presc')return;const pan=document.querySelector(`.panel[data-tab="${t}"]`);if(!pan)return;
+TABS.forEach(([t])=>{if(t==='rep'||t==='tto'||t==='presc'||t==='bib')return;const pan=document.querySelector(`.panel[data-tab="${t}"]`);if(!pan)return;
   const sc=document.createElement('section');sc.className='card box';sc.style.gridColumn='1/-1';
   sc.innerHTML=`<h2>Texto de esta pestaña <span class="ref">datos, cálculos y recomendaciones</span></h2><div class="opts"><span class="note">Se actualiza con cada cambio.</span><div class="btns" style="margin-left:auto"><button type="button" class="primary" data-copyta="tx_${t}">Copiar texto</button></div></div><textarea class="out" id="tx_${t}" readonly spellcheck="false" aria-label="Texto de la pestaña"></textarea>`;
   pan.appendChild(sc);});
@@ -1909,7 +1981,7 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
     P.push(x.length?bCap(x.join('; '))+'.':'Sin cuestionarios completados.');break;}
   default:return '';}
   return P.filter(Boolean).map(p=>p.replace(/\s+/g,' ').replace(/\.\./g,'.').trim()).join('\n\n');}
-TABS.forEach(([t])=>{if(t==='rep'||t==='presc')return;const pan=document.querySelector(`.panel[data-tab="${t}"]`);if(!pan)return;
+TABS.forEach(([t])=>{if(t==='rep'||t==='presc'||t==='bib')return;const pan=document.querySelector(`.panel[data-tab="${t}"]`);if(!pan)return;
   const sc=document.createElement('section');sc.className='card box';sc.style.gridColumn='1/-1';
   sc.innerHTML=`<h2>Texto resumido <span class="ref">en párrafos, para la historia clínica</span></h2><div class="opts"><span class="note">Versión breve de esta pestaña. Se actualiza con cada cambio.</span><div class="btns" style="margin-left:auto"><button type="button" class="primary" data-copyta="br_${t}">Copiar texto</button></div></div><textarea class="out" id="br_${t}" readonly spellcheck="false" aria-label="Texto resumido de la pestaña"></textarea>`;
   pan.appendChild(sc);});
@@ -2079,14 +2151,14 @@ $('bRep').addEventListener('click',()=>{const t=report();
 
 // ===== Ejemplo =====
 const EXAMPLE={age:58,sex:'m',wt:88,ht:172,region:'low',smk:'2',sbp:148,dbp:88,tc:232,hdl:42,tg:180,lpa:85,lpaU:'mg',regimen:'0',htaTx:true,dm:'0',
-  cr:1.45,crU:'mg',cys:1.3,acr:120,acrU:'mgg',eqSel:'auto',kfreReg:'non',ca:9.4,phos:3.8,alb:4.1,hco3:24,
+  cr:1.45,crU:'mg',cys:1.3,acr:120,acrU:'mgg',eqSel:'ckd09',kfreReg:'non',ca:9.4,phos:3.8,alb:4.1,hco3:24,
   glu:108,waist:104,cpd:20,yrs:35,fa1:'2',fa4:'1',beer:5,wine:7,a_smkT:'cigarrillos',a_stage:'con',a_quitTry:'1',a_alc:'hab',au1:'3',au2:'0',au3:'1',
   __tto:[{g:'Combinaciones antihipertensivas',n:'Enalapril/hidroclorotiazida',p:'20/12,5 mg comprimidos',d:'1-0-0'}],sbpSt:140,dbpSt:86,csc:180,m_sed:true};
 function fill(o){document.querySelectorAll('input,select').forEach(e=>{if(!e.id||e.id==='rep'||e.id.startsWith('o_')||/^p_g\d$/.test(e.id)||e.id==='p_act')return;
   if(e.type==='checkbox')e.checked=!!o[e.id];else if(e.tagName==='SELECT'){if(e.id==='t_drug')return;e.value=o[e.id]!=null?String(o[e.id]):e.options[0].value;}else e.value=o[e.id]!=null?o[e.id]:'';});
   popDrugs();COM=(o.__com||[]).slice();TTO=(o.__tto||[]).map(x=>({...x}));PRESC=[];popDrugsP();SYNC.forEach(([x,y])=>syncPair(y,x));renderCom();renderTto();render();}
 $('bEx').addEventListener('click',()=>{fill(EXAMPLE);toast('Ejemplo cargado')});
-$('bClr').addEventListener('click',()=>{fill({sex:'m',region:'low',smk:'0',regimen:'0',dm:'0',lpaU:'mg',crU:'mg',acrU:'mgg',eqSel:'auto',kfreReg:'non'});toast('Datos vaciados')});
+$('bClr').addEventListener('click',()=>{fill({sex:'m',region:'low',smk:'0',regimen:'0',dm:'0',lpaU:'mg',crU:'mg',acrU:'mgg',eqSel:'ckd09',kfreReg:'non'});toast('Datos vaciados')});
 document.addEventListener('input',e=>{if(e.target.id!=='rep'&&e.target.id!=='full')render();});
 document.addEventListener('change',e=>{if(e.target.id!=='rep'&&e.target.id!=='full')render();});
 $('bFull').addEventListener('click',()=>{showTab('rep');try{history.replaceState(null,'','#rep')}catch(_){}$('full').scrollIntoView({block:'start'});});
