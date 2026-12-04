@@ -114,6 +114,7 @@ label.cb .pts{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(
 .note{font-size:12.5px;color:var(--muted);line-height:1.5}
 details.expl{margin-top:8px;font-size:13px}details.expl summary{cursor:pointer;font-weight:600;color:var(--accent,inherit);margin-bottom:6px}details.expl ul{margin-bottom:6px}
 .warn{font-size:12.5px;background:var(--warn-soft);color:var(--ink);border-left:3px solid var(--warn);padding:7px 10px;border-radius:4px}
+div.sres{border-top:1px solid var(--line);padding:4px 0 2px}div.sres:first-child{border-top:none}div.sres p{margin:4px 0 8px;line-height:1.5}div.sres h3.sub a{color:var(--accent);text-decoration:none}
 h3.sub{font-size:13px;margin:12px 0 4px;color:var(--muted);font-weight:600}
 ul.reasons{margin:0;padding-left:18px;display:grid;gap:3px;font-size:13px}
 .ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
@@ -161,6 +162,7 @@ tr.hit td{background:var(--ok-soft)} tr.cur td{background:var(--accent-soft)}
 .bift{font-size:12.5px}.bift td{min-width:160px}
 @media (max-width:560px){.bif .kv{grid-template-columns:minmax(0,1fr)}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.pqk{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.pqk .lbl{margin:0 4px 0 0}.pqk button.pq{font:inherit;font-family:var(--mono);font-size:12.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--sunken);color:var(--ink);cursor:pointer}.pqk button.pq:hover{border-color:var(--accent);color:var(--accent)}.pqk button.pq.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .chips .chip button{border:none;background:none;padding:0 0 0 4px;font-size:14px;line-height:1;color:inherit;cursor:pointer}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
 .addrow3{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,.8fr) auto;gap:8px;align-items:end}
@@ -187,10 +189,10 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <header class="top">
     <h1>Calculadora de riesgo vascular<small>Estándares SEA 2026 para el control global del riesgo vascular · Clín Investig Arterioscler 2026;38:500889</small></h1>
     <div class="btns">
-      <button type="button" id="bEx">Cargar ejemplo</button>
       <button type="button" id="bClr">Vaciar datos</button>
       <button type="button" id="bRep">Copiar resumen clínico</button>
       <button type="button" class="primary" id="bFull">Ver datos y resultados en texto</button>
+      <button type="button" id="bEx">Cargar ejemplo</button>
     </div>
   </header>
 
@@ -219,9 +221,10 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
         <div class="fld"><label class="lbl" for="t_q">Buscar</label><input type="text" id="t_q" placeholder="Escribe para filtrar"></div>
         <div class="fld"><label class="lbl" for="t_drug">Fármaco o combinación (A-Z)</label><select id="t_drug"></select></div>
         <div class="fld"><label class="lbl" for="t_pres">Presentación</label><select id="t_pres"></select></div>
-        <div class="fld"><label class="lbl" for="t_dose">Pauta</label><input type="text" id="t_dose" placeholder="p. ej. 1-0-0"></div>
+        <div class="fld"><label class="lbl" for="t_dose">Pauta</label><input type="text" id="t_dose" list="pautaList" placeholder="Elige abajo o escribe" autocomplete="off"></div>
         <div class="fld" id="t_freeBox" hidden style="grid-column:1/-1"><label class="lbl" for="t_free">Nombre y presentación del fármaco</label><input type="text" id="t_free" placeholder="p. ej. Tamsulosina 0,4 mg cápsulas"></div>
         <button type="button" class="primary" id="bAddTto">Añadir</button>
+        <div class="pqk" id="t_pq" style="grid-column:1/-1"></div>
       </div></section>
     <section class="card box"><h2>Tratamiento actual</h2><div class="scroll"><table><thead><tr><th>Fármaco</th><th>Presentación</th><th>Pauta</th><th></th></tr></thead><tbody id="ttoList"></tbody></table></div><div id="ttoInfo" class="note"></div><div class="grid" id="f_tto"></div></section>
     <section class="card box"><h2>Intensidad hipolipemiante <span class="ref">Tabla 11</span></h2><div class="grid" id="f_reg"></div><div id="regAuto" class="note"></div><p class="note">Si en Tratamiento actual hay hipolipemiantes con su dosis, la calculadora estima su potencia y el cLDL basal a partir de ellos. La pauta equivalente solo se usa si no hay ninguno en la lista.</p></section>
@@ -455,9 +458,10 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
         <div class="fld"><label class="lbl" for="p_q">Buscar</label><input type="text" id="p_q" placeholder="Escribe para filtrar"></div>
         <div class="fld"><label class="lbl" for="p_drug">Fármaco o combinación (A-Z)</label><select id="p_drug"></select></div>
         <div class="fld"><label class="lbl" for="p_pres">Presentación</label><select id="p_pres"></select></div>
-        <div class="fld"><label class="lbl" for="p_dose">Pauta</label><input type="text" id="p_dose" placeholder="p. ej. 1-0-0"></div>
+        <div class="fld"><label class="lbl" for="p_dose">Pauta</label><input type="text" id="p_dose" list="pautaList" placeholder="Elige abajo o escribe" autocomplete="off"></div>
         <div class="fld" id="p_freeBox" hidden style="grid-column:1/-1"><label class="lbl" for="p_free">Nombre y presentación del fármaco</label><input type="text" id="p_free" placeholder="p. ej. Tamsulosina 0,4 mg cápsulas"></div>
         <button type="button" class="primary" id="bAddPresc">Añadir</button>
+        <div class="pqk" id="p_pq" style="grid-column:1/-1"></div>
       </div>
       <div class="scroll"><table><thead><tr><th>Acción</th><th>Fármaco</th><th>Presentación</th><th>Pauta</th><th>Financiación</th><th></th></tr></thead><tbody id="prescList"></tbody></table></div></section>
     <section class="card box"><h2>Texto de la prescripción</h2>
@@ -469,6 +473,12 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   </div>
 
   <!-- Datos y resultados -->
+  <div class="panel one" data-tab="sres" hidden>
+    <section class="card box"><h2>Resumen breve por apartados <span class="ref">texto resumido de cada pestaña</span></h2>
+      <div class="opts"><span class="note">Reúne el texto resumido de cada pestaña con datos. Las pestañas sin datos no aparecen. Se actualiza con cada cambio.</span><div class="btns" style="margin-left:auto"><button type="button" class="primary" data-copyta="sres_out">Copiar todo</button></div></div>
+      <div id="sres_list"></div>
+      <textarea class="out" id="sres_out" readonly spellcheck="false" aria-label="Resumen por apartados" hidden></textarea></section>
+  </div>
   <div class="panel one" data-tab="rep" hidden>
     <section class="card box">
       <h2>Datos introducidos y resultados <span class="ref">texto plano para copiar y pegar</span></h2>
@@ -1040,8 +1050,22 @@ function presOf(n){const x=PR[n];if(!x)return [];if(x.length===3&&/^(mg|µg)$/.t
 const DRUGG={};Object.entries(CAT).forEach(([g,l])=>l.forEach(n=>{if(!DRUGG[n])DRUGG[n]=g;}));
 const DRUGS=Object.keys(DRUGG).sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
 const FREE='Otro fármaco (indícalo en la dosis)';
+// Pautas rápidas: rellenan el campo Pauta, que sigue siendo texto libre
+const PQ_ORAL=['1-0-0','0-1-0','0-0-1','1-0-1','1-1-1','½-0-0','0-0-½','½-0-½','2-0-0','1-0-0 a días alternos','1 vez a la semana','Si precisa'];
+const PQ_SC=['1 vez al día (sc)','1 vez a la semana (sc)','Cada 2 semanas (sc)','Cada 4 semanas (sc)','1 vez al mes (sc)','Día 0, mes 3 y cada 6 meses (sc)','__ UI en el desayuno (sc)','__ UI en la cena (sc)'];
+const PQ_MOM=['en el desayuno','en la comida','en la cena','al acostarse','en ayunas'];
+document.body.insertAdjacentHTML('beforeend','<datalist id="pautaList">'+[...PQ_ORAL,...PQ_SC].map(x=>`<option value="${x}">`).join('')+'</datalist>');
+const isInj=(n,pr)=>/pluma|jeringa|inyectable|vial|cartucho|subcut/i.test(pr||'')||/^(Inclisirán|Alirocumab|Evolocumab|Insulina|Dulaglutida|Liraglutida|Tirzepatida|Exenatida)/i.test(n||'');
+function pqRender(pre){const box=$(pre+'_pq');if(!box)return;const n=$(pre+'_drug').value,pr=$(pre+'_pres').value,cur=$(pre+'_dose').value.trim();
+  const L=isInj(n,pr)?PQ_SC:PQ_ORAL;
+  box.innerHTML='<span class="lbl">Pautas rápidas</span>'+L.map(x=>`<button type="button" class="pq${cur===x?' on':''}" data-pq="${pre}" data-v="${x}">${x}</button>`).join('')+
+    (isInj(n,pr)?'':'<span class="lbl" style="margin-left:8px">Momento</span>'+PQ_MOM.map(x=>`<button type="button" class="pq" data-pqm="${pre}" data-v="${x}">+ ${x}</button>`).join(''));}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.pq');if(!b)return;
+  if(b.dataset.pq){const pre=b.dataset.pq,inp=$(pre+'_dose');inp.value=b.dataset.v;if(/__/.test(b.dataset.v)){inp.focus();inp.setSelectionRange(0,2);}pqRender(pre);}
+  else if(b.dataset.pqm){const pre=b.dataset.pqm,inp=$(pre+'_dose');const base=inp.value.replace(/\s+(en el desayuno|en la comida|en la cena|al acostarse|en ayunas)$/,'').trim();inp.value=(base?base+' ':'')+b.dataset.v;pqRender(pre);}});
+['t','p'].forEach(pre=>{['change','input'].forEach(ev=>{$(pre+'_drug')&&$(pre+'_drug').addEventListener(ev,()=>setTimeout(()=>pqRender(pre)));$(pre+'_pres')&&$(pre+'_pres').addEventListener(ev,()=>pqRender(pre));$(pre+'_dose')&&$(pre+'_dose').addEventListener(ev,()=>pqRender(pre));});});
 function popPres(){const n=$('t_drug').value;const isF=n===FREE;$('t_freeBox').hidden=!isF;
-  $('t_pres').innerHTML=(isF?[]:presOf(n)).map(p2=>`<option>${p2}</option>`).join('')+'<option value="">Otra presentación (indícala en la pauta)</option>';}
+  $('t_pres').innerHTML=(isF?[]:presOf(n)).map(p2=>`<option>${p2}</option>`).join('')+'<option value="">Otra presentación (indícala en la pauta)</option>';if(window.pqRender)pqRender('t');}
 function popDrugs(){const q=($('t_q').value||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const l=DRUGS.filter(n=>!q||n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
   const cur=$('t_drug').value;$('t_drug').innerHTML=l.length?l.map(n=>`<option${n===cur?' selected':''}>${n===FREE?'Otro fármaco (escribir nombre)':n+(DRUGG[n]==='Combinaciones antidiabéticas no comercializadas en España'?' (no comercializado en España)':'')}</option>`).join(''):'<option value="">Sin resultados</option>';
@@ -1059,7 +1083,7 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.id==='bAddCom'){const v2=$('a_more').value;if(v2&&!COM.some(x=>x.n===v2)){COM.push({n:v2,d:$('a_moreD').value.trim()});comSync(v2,true);renderCom();render();}$('a_more').value='';$('a_moreD').value='';}
   if(t.dataset&&t.dataset.rmcom!=null){const x=COM.splice(+t.dataset.rmcom,1)[0];comSync(x.n,false);renderCom();render();}
   if(t.id==='bAddTto'){let n=$('t_drug').value;if(!n)return;if(n===FREE){n=$('t_free').value.trim();if(!n){toast('Escribe el nombre del fármaco');return;}}
-    TTO.push({g:DRUGG[n]||'Otros',n,p:$('t_pres').value,d:$('t_dose').value.trim()});$('t_dose').value='';$('t_free').value='';renderTto();render();}
+    TTO.push({g:DRUGG[n]||'Otros',n,p:$('t_pres').value,d:$('t_dose').value.trim()});$('t_dose').value='';$('t_free').value='';renderTto();render();pqRender('t');}
   if(t.dataset&&t.dataset.rmtto!=null){TTO.splice(+t.dataset.rmtto,1);renderTto();render();}
   if(t.id==='bCopyAnt'){const tx=$('antTxt').value;const fb=()=>{$('antTxt').focus();$('antTxt').select();toast('Texto seleccionado: cópialo con Ctrl/Cmd + C');};try{navigator.clipboard.writeText(tx).then(()=>toast('Texto copiado'),fb);}catch(_){fb();}}
 });
@@ -1116,7 +1140,7 @@ function renderAnt(){const o=antSections();
   const ta=$('antTxt');ta.value=antText(false);ta.rows=ta.value.split('\n').length+4;}
 
 // ===== Pestañas =====
-const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['lab','Importar analítica'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['uri','Cálculos en orina'],['lip','Lípidos'],['infl','Inflamación y riesgo residual'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['vasc','Arteriopatía periférica y aorta'],['cv','Patología cerebrovascular'],['ecg','ECG'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['rep','Datos y resultados'],['bib','Bibliografía']];
+const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['lab','Importar analítica'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['uri','Cálculos en orina'],['lip','Lípidos'],['infl','Inflamación y riesgo residual'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['vasc','Arteriopatía periférica y aorta'],['cv','Patología cerebrovascular'],['ecg','ECG'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['sres','Resumen por apartados'],['rep','Datos y resultados'],['bib','Bibliografía']];
 const TGRP={ant:'Paciente',resumen:'Evaluación',presc:'Plan y documentos'};
 $('tabs').innerHTML=TABS.map((t,i)=>(TGRP[t[0]]?`<div class="grp">${TGRP[t[0]]}</div>`:'')+`<button type="button" role="tab" id="t-${t[0]}" aria-selected="false" data-t="${t[0]}"><span class="n">${i+1}</span><span>${t[1]}</span></button>`).join('');
 function showTab(name){if(!TABS.some(t=>t[0]===name))name='ant';
@@ -1944,11 +1968,22 @@ function lbClearTargets(){[...new Set(LBF.map(F=>F[5]).filter(Boolean))].forEach
 function lbApply(){let n=0;LABROWS.forEach(r=>{if(!r.on||!r.target)return;const sv=String(r.val).trim();if(!/^-?\d+(?:[.,]\d+)?$/.test(sv))return;const x=parseFloat(sv.replace(',','.'));if(isNaN(x))return;const el=$(r.target);if(!el)return;el.value=Math.round(x*100)/100;if(r.set)Object.entries(r.set).forEach(([id,v])=>{if($(id))$(id).value=v;});n++;});
   render();return n;}
 const LB_RATIO=[['rglu','gluo','Glucosa/creatinina','mg/g'],['rurea','ureao','Urea/creatinina','mg/mg'],['ruric','uricoo','Ácido úrico/creatinina','mg/g'],['rna','nao','Sodio/creatinina','mEq/g'],['rk','ko','Potasio/creatinina','mEq/g'],['rcl','clo','Cloro/creatinina','mEq/g'],['rca','cao','Calcio/creatinina','mg/g'],['rp','po','Fósforo/creatinina','mg/g'],['rmg','mgo','Magnesio/creatinina','mg/g']];
+// Orden clínico de la bioquímica en el texto de la analítica
+const LB_ORDER=[['Función renal',['cr','egfrl','urea','cys']],['Iones',['na','k','cl','hco3','ca','caco','cai','phos','mg','osms']],['Metabolismo de la glucosa',['glu','a1c']],['Metabolismo del ácido úrico',['urico']],['Metabolismo lipídico',['tc','hdl','ldl','nhdl','tg','lpa','apob','apoa1']],[rs=>rs.some(r=>r.k==='bt')?'Enzimas hepáticas y bilirrubina':'Enzimas hepáticas',['ast','alt','ggt','fa','bt']],['Marcadores inflamatorios',['pcrhs','pcr','vsg','il6','fib']]];
 function lbText(){const fr=$('lb_fecha').value.trim();const fm=fr.match(/^(\d{4})-(\d{2})-(\d{2})$/);const fe=fm?fm[3]+'/'+fm[2]+'/'+fm[1]:fr;const L=['ANALÍTICA'+(fe?' ('+fe+')':'')+':'];
   const item=(r,lab)=>`${lab||r.label} ${r.val}${r.unit&&r.num?' '+r.unit:''}${r.ref?' ('+r.ref+')':''}`;
   const get=k=>LABROWS.find(r=>r.k===k&&r.val!=='');const nv=r=>r&&r.num?parseFloat(String(r.val).replace(',','.')):NaN;
   const fmt=x=>String(Math.round(x*100)/100).replace('.',',');
+  const used=new Set(LABROWS.filter(r=>/^no procede/i.test(String(r.val).trim())));const line=(lab,ks)=>{const rs=ks.flatMap(k=>LABROWS.filter(r=>r.k===k&&r.val!==''&&!used.has(r)));rs.forEach(r=>used.add(r));if(rs.length)L.push(`- ${typeof lab==='function'?lab(rs):lab}: `+rs.map(r=>item(r)).join(', '));};
+  // Hemograma: Hb y plaquetas en una línea; el resto en otra
+  line('Hemograma',['hb','plt']);line('Hemograma, resto',LABROWS.filter(r=>r.g==='Hemograma').map(r=>r.k).filter((k,i,a)=>a.indexOf(k)===i));
+  // Bioquímica en orden clínico
+  LB_ORDER.forEach(([lab,ks])=>line(lab,ks));
+  // Resto de la bioquímica en una sola línea
+  const BQ=['Función renal','Bioquímica','Metabolismo glucídico','Perfil lipídico','Perfil hepático','Marcadores cardiacos e inflamación'];
+  line('Resto de la bioquímica',LABROWS.filter(r=>BQ.includes(r.g)).map(r=>r.k).filter((k,i,a)=>a.indexOf(k)===i));
   LBG.forEach(g=>{
+    if(g==='Hemograma')return;
     if(g==='Orina'){const ucr=nv(get('cro'));
       // Albuminuria y proteinuria: línea propia
       const ap=[];[['acr','albo','Albúmina/creatinina'],['upcr','proto','Proteínas/creatinina']].forEach(([rk,ck,lab])=>{const r=get(rk);if(r)ap.push(item(r,lab));else{const x=nv(get(ck));if(ok(x)&&ucr>0)ap.push(`${lab} ${Math.round(x/ucr*1000)} mg/g (calculado)`);}});
@@ -1958,7 +1993,7 @@ function lbText(){const fr=$('lb_fecha').value.trim();const fm=fr.match(/^(\d{4}
         const val=u==='mEq/g'?x/(ucr/100):u==='mg/mg'?x/ucr:x/ucr*1000;rs.push(`${lab} ${u==='mg/mg'?fmt(val):String(Math.round(val))} ${u} (calculado)`);});
       if(rs.length)L.push('- Orina, cocientes con creatinina: '+rs.join(', '));
       return;}
-    const rs=LABROWS.filter(r=>r.g===g&&r.val!=='');if(!rs.length)return;L.push(`- ${g}: `+rs.map(r=>item(r)).join(', '));});
+    const rs=LABROWS.filter(r=>r.g===g&&r.val!==''&&!used.has(r));if(!rs.length)return;rs.forEach(r=>used.add(r));L.push(`- ${g}: `+rs.map(r=>item(r)).join(', '));});
   return LABROWS.length?L.join('\n'):'';}
 const TGT={i_hscrp:'Datos clínicos › PCR ultrasensible',i_crp:'Datos clínicos › PCR convencional',i_vsg:'Datos clínicos › VSG',i_il6:'Datos clínicos › Interleucina 6',i_fib:'Datos clínicos › Fibrinógeno',i_ferr:'Datos clínicos › Ferritina',h_leu:'Datos clínicos › Leucocitos',h_neu:'Datos clínicos › Neutrófilos',h_lin:'Datos clínicos › Linfocitos',h_mono:'Datos clínicos › Monocitos',cr:'Datos clínicos › Creatinina',cys:'Datos clínicos › Cistatina C',acr:'Datos clínicos › CAC',tc:'Datos clínicos › Colesterol total',hdl:'Datos clínicos › cHDL',ldl:'Datos clínicos › cLDL directo',tg:'Datos clínicos › Triglicéridos',lpa:'Datos clínicos › Lp(a)',apob:'Datos clínicos › Apo B',apoa1:'Datos clínicos › Apo A1',glu:'Datos clínicos › Glucemia',a1c:'Datos clínicos › HbA1c',ast:'Datos clínicos › AST',alt:'Datos clínicos › ALT',ggt:'Datos clínicos › GGT',plt:'Datos clínicos › Plaquetas',alb:'Datos clínicos › Albúmina',ca:'Datos clínicos › Calcio',phos:'Datos clínicos › Fósforo',hco3:'Datos clínicos › Bicarbonato',s_na:'Datos clínicos › Sodio',s_k:'Datos clínicos › Potasio',s_cl:'Datos clínicos › Cloro',s_urea:'Datos clínicos › Urea',s_uric:'Datos clínicos › Ácido úrico',s_mg:'Datos clínicos › Magnesio',s_osm:'Datos clínicos › Osmolalidad',u_cr:'Orina › Creatinina',u_na:'Orina › Sodio',u_k:'Orina › Potasio',u_cl:'Orina › Cloro',u_urea:'Orina › Urea',u_uric:'Orina › Ácido úrico',u_ca:'Orina › Calcio',u_p:'Orina › Fósforo',u_mg:'Orina › Magnesio',u_glu:'Orina › Glucosa',u_alb:'Orina › Albúmina',u_prot:'Orina › Proteínas',u_osm:'Orina › Osmolalidad',u_ph:'Orina › pH'};
 function renderLab(){const tb=$('lb_rows');
@@ -2747,11 +2782,11 @@ function popDrugsP(){const q=($('p_q').value||'').trim().toLowerCase().normalize
   $('p_drug').innerHTML=l.length?l.map(n=>`<option${n===cur?' selected':''}>${n===FREE?'Otro fármaco (escribir nombre)':n+(DRUGG[n]==='Combinaciones antidiabéticas no comercializadas en España'?' (no comercializado en España)':'')}</option>`).join(''):'<option value="">Sin resultados</option>';
   [...$('p_drug').options].forEach((o,i)=>{if(l[i])o.value=l[i];});popPresP();}
 function popPresP(){const n=$('p_drug').value;const isF=n===FREE;$('p_freeBox').hidden=!isF;
-  $('p_pres').innerHTML=(isF?[]:presOf(n)).map(p2=>`<option>${p2}</option>`).join('')+'<option value="">Otra presentación (indícala en la pauta)</option>';}
+  $('p_pres').innerHTML=(isF?[]:presOf(n)).map(p2=>`<option>${p2}</option>`).join('')+'<option value="">Otra presentación (indícala en la pauta)</option>';if(window.pqRender)pqRender('p');}
 popDrugsP();
 document.addEventListener('click',e=>{const t=e.target;
   if(t.id==='bAddPresc'){let n=$('p_drug').value;if(!n)return;if(n===FREE){n=$('p_free').value.trim();if(!n){toast('Escribe el nombre del fármaco');return;}}
-    PRESC.push({a:$('p_act').value,n,p:$('p_pres').value,d:$('p_dose').value.trim(),fin:finOf(n,$('p_pres').value)});$('p_dose').value='';$('p_free').value='';render();}
+    PRESC.push({a:$('p_act').value,n,p:$('p_pres').value,d:$('p_dose').value.trim(),fin:finOf(n,$('p_pres').value)});$('p_dose').value='';$('p_free').value='';render();pqRender('p');}
   if(t.dataset&&t.dataset.rmpresc!=null){PRESC.splice(+t.dataset.rmpresc,1);render();}});
 const lc1=x=>/^(AAS|HCTZ)/.test(x)?x:x.charAt(0).toLowerCase()+x.slice(1);
 const ALTA_TXT=["Dieta pobre en sal y grasas.", "Ejercicio moderado y mantener peso ideal.", "Abstinencia del tabaco.", "Hidratación adecuada.", "Ajuste de dosis de diuréticos según la clínica de sobrecarga de volumen.", "Evitar fármacos nefrotóxicos en la medida de lo posible.", "Ajustar fármacos a función renal.", "Control de factores de riesgo vascular por Atención Primaria, ajustando el tratamiento si fuera preciso.", "Controles periódicos de función renal en Atención Primaria, con creatinina sérica, sedimento urinario y cociente albúmina / creatinina en orina. En caso de deterioro progresivo de la función renal, alteración del sedimento urinario o cociente albúmina / creatinina en orina > 300 mg/g, reenviar."];const ALTA_POST=7;
@@ -2823,7 +2858,7 @@ function tabText(t){const name=(TABS.find(x=>x[0]===t)||[0,t])[1];const L=[name.
   L.push('','CÁLCULOS Y RESULTADOS');L.push(...(C.length?C:['  No hay datos suficientes para calcular.']));
   L.push('','INTERPRETACIÓN Y RECOMENDACIONES');L.push(...(Rc.length?Rc:['  Sin recomendaciones específicas con los datos actuales.']));
   return L.join('\n');}
-TABS.forEach(([t])=>{if(t==='rep'||t==='tto'||t==='presc'||t==='bib'||t==='lab')return;const pan=document.querySelector(`.panel[data-tab="${t}"]`);if(!pan)return;
+TABS.forEach(([t])=>{if(t==='rep'||t==='tto'||t==='presc'||t==='bib'||t==='lab'||t==='sres')return;const pan=document.querySelector(`.panel[data-tab="${t}"]`);if(!pan)return;
   const sc=document.createElement('section');sc.className='card box';sc.style.gridColumn='1/-1';
   sc.innerHTML=`<h2>Texto de esta pestaña <span class="ref">datos, cálculos y recomendaciones</span></h2><div class="opts"><span class="note">Se actualiza con cada cambio.</span><div class="btns" style="margin-left:auto"><button type="button" class="primary" data-copyta="tx_${t}">Copiar texto</button></div></div><textarea class="out" id="tx_${t}" readonly spellcheck="false" aria-label="Texto de la pestaña"></textarea>`;
   pan.appendChild(sc);});
@@ -3018,12 +3053,16 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
     P.push(x.length?bCap(x.join('; '))+'.':'Sin cuestionarios completados.');break;}
   default:return '';}
   return P.filter(Boolean).map(p=>p.split('\n').map(l=>l.replace(/\s+/g,' ').replace(/\.\./g,'.').trim()).join('\n')).join('\n\n');}
-TABS.forEach(([t])=>{if(t==='rep'||t==='presc'||t==='bib'||t==='lab')return;const pan=document.querySelector(`.panel[data-tab="${t}"]`);if(!pan)return;
+TABS.forEach(([t])=>{if(t==='rep'||t==='presc'||t==='bib'||t==='lab'||t==='sres')return;const pan=document.querySelector(`.panel[data-tab="${t}"]`);if(!pan)return;
   const sc=document.createElement('section');sc.className='card box';sc.style.gridColumn='1/-1';
   sc.innerHTML=`<h2>Texto resumido <span class="ref">en párrafos, para la historia clínica</span></h2><div class="opts"><span class="note">Versión breve de esta pestaña. Se actualiza con cada cambio.</span><div class="btns" style="margin-left:auto"><button type="button" class="primary" data-copyta="br_${t}">Copiar texto</button></div></div><textarea class="out" id="br_${t}" readonly spellcheck="false" aria-label="Texto resumido de la pestaña"></textarea>`;
   pan.appendChild(sc);});
-function renderBriefs(){TABS.forEach(([t])=>{const ta=$('br_'+t);if(!ta)return;let x='';try{x=briefText(t);}catch(e){console.error(e);x='';}
-  ta.value=x||'Sin datos suficientes.';ta.rows=Math.max(3,Math.min(30,Math.ceil(ta.value.length/130)+ta.value.split('\n').length));});}
+function renderBriefs(){const parts=[];TABS.forEach(([t,lab])=>{const ta=$('br_'+t);if(!ta)return;let x='';try{x=briefText(t);}catch(e){console.error(e);x='';}
+  ta.value=x||'Sin datos suficientes.';ta.rows=Math.max(3,Math.min(30,Math.ceil(ta.value.length/130)+ta.value.split('\n').length));
+  if(x&&!/^(Sin datos|Sin cuestionarios|Sin marcadores)/.test(x.trim()))parts.push([t,lab,x]);});
+  const esc=z=>z.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  if($('sres_list'))$('sres_list').innerHTML=parts.length?parts.map(([t,lab,x])=>`<div class="sres"><h3 class="sub"><a href="#${t}" data-goto="${t}">${lab}</a></h3><p>${esc(x).replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>')}</p></div>`).join(''):'<div class="note">Todavía no hay datos. Rellena Antecedentes, Tratamiento o Datos clínicos, o carga el ejemplo.</div>';
+  if($('sres_out'))$('sres_out').value=parts.map(([t,lab,x])=>lab.toUpperCase()+'\n'+x).join('\n\n');}
 document.addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.copyta;if(!id)return;const ta=$(id);
   const fb=()=>{ta.focus();ta.select();toast('Texto seleccionado: cópialo con Ctrl/Cmd + C');};
   try{navigator.clipboard.writeText(ta.value).then(()=>toast('Texto copiado'),fb);}catch(_){fb();}});
