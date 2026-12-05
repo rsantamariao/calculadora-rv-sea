@@ -2570,6 +2570,8 @@ const EV=[
  ['acr','Cociente albúmina/creatinina','n','mg/g','Función renal',(S,R)=>R.acr],
  ['kfre5','KFRE 4 variables a 5 años','n','%','Función renal',(S,R)=>R.k4?R.k4.y5*100:NaN],
  ['k','Potasio sérico','n','mEq/L','Función renal',()=>v('s_k')],
+ ['ahn','Número de antihipertensivos','n','','Tratamiento',()=>ok(v('nDrugs'))?v('nDrugs'):(TTO.length?ahCount():NaN)],
+ ['diur','Diurético (tiazida, análogo o de asa)','b','','Tratamiento',()=>{const d=ensDiur();return d.th.length?true:d.mra.length?'man':TTO.length?false:NaN;}],
  ['raasany','IECA o ARA-II (al menos uno)','b','','Tratamiento',()=>{const r=ensRaas();return (r.ieca||r.ara)?true:'man';}],
  ['raas1','IECA o ARA-II (uno solo, no ambos)','b','','Tratamiento',()=>{const r=ensRaas();return r.ieca&&r.ara?false:(r.ieca||r.ara)?true:'man';}],
  ['uric','Ácido úrico','n','mg/dL','Función renal',()=>v('s_uric')],
@@ -2590,6 +2592,8 @@ const EV=[
  ['ast','AST','n','U/L','Hígado',()=>v('ast')]];
 const EVK=Object.fromEntries(EV.map(x=>[x[0],x]));
 function ensUpcr(){const r=(typeof LABROWS!=='undefined'?LABROWS:[]).find(x=>x.k==='upcr'&&x.num&&x.val!=='');if(r)return parseFloat(String(r.val).replace(',','.'));const up=v('u_prot'),uc=v('u_cr');return ok(up)&&uc>0?up/uc*1000:NaN;}
+const DIUR_RX=/hidroclorotiazida|clortalidona|indapamida|furosemida|torasemida|xipamida|bumetanida|amilorida/i,MRA_RX=/espironolactona|eplerenona|finerenona/i;
+function ensDiur(){const th=[],mra=[];TTO.forEach(t=>{if(DIUR_RX.test(t.n))th.push(t.n);else if(MRA_RX.test(t.n))mra.push(t.n);});return {th,mra};}
 function ensRaas(){const n=TTO.map(t=>t.n).filter(x=>!/sacubitrilo/i.test(x));return {ieca:n.some(x=>/pril\b/i.test(x)),ara:n.some(x=>/sart[aá]n\b/i.test(x)),arni:TTO.some(t=>/sacubitrilo/i.test(t.n))};}
 const ENS_OPS={n:[['>=','≥'],['>','>'],['<=','≤'],['<','<'],['between','entre (incluidos)'],['range','≥ a y < b']],b:[['si','sí'],['no','no']],tto:[['toma','toma'],['notoma','no toma']],man:[['man','comprobar manualmente']]};
 const ENS_DEF=[1,2,3].map(i=>({id:'e'+i,name:'Ensayo '+i,code:'',desc:'',crit:[]}));
@@ -2629,6 +2633,13 @@ ENS_DEF[1]={id:'e2',ver:1,name:'ELE',code:'',rule:'ele_statin',desc:'Criterios d
 ENS_DEF[2]={id:'e3',ver:1,name:'NUR',code:'',desc:'Criterios renales básicos de inclusión (FGe y CAC en el cribado). FGe con CKD-EPI 2021: confirmar la ecuación que exige el protocolo. El resto de criterios se revisa a mano.',crit:[
  {...EN('egfr21','between','25','75','FGe 25-75 mL/min/1,73 m² (CKD-EPI 2021)'),t:'inc'},
  {...EN('acr','>=','200','','CAC ≥200 mg/g en el cribado'),t:'inc'}]};
+// Ensayo 4 · NN9559: obesidad e HTA no controlada con ≥2 fármacos
+ENS_DEF[3]={id:'e4',ver:1,name:'NN9559',code:'',desc:'Criterios básicos de inclusión (N≈750). Con o sin diabetes tipo 2 (no es criterio). El número de antihipertensivos sale de la pestaña Tratamiento (o del número indicado en la pestaña PA). El resto de criterios se revisa a mano.',crit:[
+ {...EN('bmi','>=','30','','IMC ≥30 kg/m²'),t:'inc'},
+ {...EN('sbp','between','130','160','PAS en consulta 130-160 mmHg'),t:'inc'},
+ {...EN('grp','all','','','≥2 antihipertensivos, incluido un diurético'),t:'inc',ch:[
+   EN('ahn','>=','2','','≥2 antihipertensivos'),
+   EN('diur','si','','','Incluye un diurético')]}]};
 // Estatinas permitidas en ELE (dosis diaria máxima antes de la primera dosis del fármaco del estudio)
 function eleStatin(R){const st=R.lipTx&&R.lipTx.st,g=R.eq?R.eq.ckd21:NaN;
   const alt='Alternativas permitidas: atorvastatina ≤20 mg, pravastatina ≤40 mg o fluvastatina a cualquier dosis (valorar ezetimiba para compensar potencia).';
@@ -2660,6 +2671,8 @@ function ensEval(k,S,R){
   if(k.v==='man')return {st:'man',val:''};
   if(k.v==='tto'){const has=ensTto(k.a);return {st:(k.op==='toma')===has?'ok':'no',val:has?'sí':'no'};}
   const D=EVK[k.v];if(!D)return {st:'nd',val:''};let x;try{x=D[5](S,R);}catch(e){x=NaN;}
+  if(k.v==='diur'){const d=ensDiur();const st=d.th.length?'ok':d.mra.length?'man':TTO.length?'no':'nd';
+    return {st:k.op==='no'?(st==='ok'?'no':st==='no'?'ok':st):st,val:d.th.length?d.th.join(' + '):d.mra.length?d.mra.join(' + ')+' (solo antagonista mineralocorticoide: comprobar si cuenta como diurético)':TTO.length?'ninguno':'—'};}
   if(k.v==='raasany'){const r=ensRaas(),nm=TTO.filter(t=>/pril\b|sart[aá]n\b/i.test(t.n)&&!/sacubitrilo/i.test(t.n)).map(t=>t.n).join(' + ');
     const st=(r.ieca||r.ara)?'ok':'man';return {st:k.op==='no'?(st==='ok'?'no':st):st,val:nm||(r.arni?'ninguno (toma sacubitrilo/valsartán)':'ninguno')};}
   if(k.v==='raas1'){const r=ensRaas(),nm=TTO.filter(t=>/pril\b|sart[aá]n\b/i.test(t.n)&&!/sacubitrilo/i.test(t.n)).map(t=>t.n).join(' + ');
@@ -2668,7 +2681,7 @@ function ensEval(k,S,R){
   if(D[2]==='b'){if(x==='man')return {st:'man',val:'por confirmar'};if(x===undefined||x===null||(typeof x==='number'&&isNaN(x)))return {st:'nd',val:''};const b=!!x;return {st:(k.op==='si')===b?'ok':'no',val:b?'sí':'no'};}
   if(!ok(x))return {st:'nd',val:''};const a=parseFloat(String(k.a).replace(',','.')),bb=parseFloat(String(k.b).replace(',','.'));
   const r=k.op==='>='?x>=a:k.op==='>'?x>a:k.op==='<='?x<=a:k.op==='<'?x<a:k.op==='between'?x>=a&&x<=bb:k.op==='range'?x>=a&&x<bb:false;
-  return {st:r?'ok':'no',val:f(x,D[3]==='%'||x<10?1:0)+(D[3]?' '+D[3]:'')};}
+  return {st:r?'ok':'no',val:f(x,Number.isInteger(x)?0:(D[3]==='%'||x<100)?1:0)+(D[3]?' '+D[3]:'')};}
 function ensLabel(k){if(k.txt)return k.txt;if(k.v==='grp')return k.op==='any'?'Al menos uno de:':'Todos:';if(k.v==='man')return '(criterio sin texto)';if(k.v==='tto')return (k.op==='toma'?'Toma ':'No toma ')+(k.a||'…');
   const D=EVK[k.v];if(!D)return k.v;if(D[2]==='b')return (k.op==='no'?'Sin ':'')+D[1].toLowerCase().replace(/^./,m=>m.toUpperCase());
   const op=(ENS_OPS.n.find(o=>o[0]===k.op)||['',''])[1];return `${D[1]} ${k.op==='between'?'entre '+k.a+' y '+k.b:k.op==='range'?'≥ '+k.a+' y < '+k.b:op+' '+k.a}${D[3]?' '+D[3]:''}`;}
