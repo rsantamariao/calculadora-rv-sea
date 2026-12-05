@@ -2625,6 +2625,10 @@ ENS_DEF[1]={id:'e2',ver:1,name:'ELE',code:'',rule:'ele_statin',desc:'Criterios d
  {...EN('grp','all','','','3. IECA o ARA-II a la dosis máxima tolerada de ficha técnica, estable ≥28 días antes del cribado (salvo intolerancia a inhibidores del SRAA)'),t:'inc',ch:[
    EN('raasany','si','','','Toma IECA o ARA-II (si no: comprobar intolerancia documentada)'),
    EN('man','man','','','Dosis máxima tolerada de ficha técnica, estable ≥28 días antes de la visita 1')]}]};
+// Ensayo 3 · NUR: criterios renales básicos
+ENS_DEF[2]={id:'e3',ver:1,name:'NUR',code:'',desc:'Criterios renales básicos de inclusión (FGe y CAC en el cribado). FGe con CKD-EPI 2021: confirmar la ecuación que exige el protocolo. El resto de criterios se revisa a mano.',crit:[
+ {...EN('egfr21','between','25','75','FGe 25-75 mL/min/1,73 m² (CKD-EPI 2021)'),t:'inc'},
+ {...EN('acr','>=','200','','CAC ≥200 mg/g en el cribado'),t:'inc'}]};
 // Estatinas permitidas en ELE (dosis diaria máxima antes de la primera dosis del fármaco del estudio)
 function eleStatin(R){const st=R.lipTx&&R.lipTx.st,g=R.eq?R.eq.ckd21:NaN;
   const alt='Alternativas permitidas: atorvastatina ≤20 mg, pravastatina ≤40 mg o fluvastatina a cualquier dosis (valorar ezetimiba para compensar potencia).';
