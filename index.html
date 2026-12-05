@@ -2570,6 +2570,7 @@ const EV=[
  ['acr','Cociente albúmina/creatinina','n','mg/g','Función renal',(S,R)=>R.acr],
  ['kfre5','KFRE 4 variables a 5 años','n','%','Función renal',(S,R)=>R.k4?R.k4.y5*100:NaN],
  ['k','Potasio sérico','n','mEq/L','Función renal',()=>v('s_k')],
+ ['raasany','IECA o ARA-II (al menos uno)','b','','Tratamiento',()=>{const r=ensRaas();return (r.ieca||r.ara)?true:'man';}],
  ['raas1','IECA o ARA-II (uno solo, no ambos)','b','','Tratamiento',()=>{const r=ensRaas();return r.ieca&&r.ara?false:(r.ieca||r.ara)?true:'man';}],
  ['uric','Ácido úrico','n','mg/dL','Función renal',()=>v('s_uric')],
  ['a1c','HbA1c','n','%','Metabolismo',S=>S.a1c],
@@ -2612,6 +2613,34 @@ ENS_DEF[0]={id:'e1',ver:1,name:'BAL',code:'',desc:'Criterios principales de incl
  {...EN('grp','all','','','4. IECA o ARA-II (no ambos) a dosis máxima tolerada, estable ≥4 semanas, salvo contraindicación o intolerancia'),t:'inc',ch:[
    EN('raas1','si','','','Toma IECA o ARA-II, no ambos (si no toma ninguno: comprobar contraindicación o intolerancia)'),
    EN('man','man','','','Dosis máxima tolerada y estable ≥4 semanas antes del cribado (visita 1)')]}]};
+// Ensayo 2 · ELE: criterios de inclusión 1-3 y estatinas permitidas
+ENS_DEF[1]={id:'e2',ver:1,name:'ELE',code:'',rule:'ele_statin',desc:'Criterios de inclusión 1-3 del protocolo. FGe con CKD-EPI 2021 (KDIGO 2024): confirmar la ecuación que exige el protocolo. Incluye la comprobación de la estatina permitida antes de la primera dosis.',crit:[
+ {...EN('age','>=','18','','1. Edad ≥18 años (y mayoría de edad legal) en la firma del consentimiento'),t:'inc'},
+ {...EN('grp','all','','','2. ERC confirmada (≥3 meses) y alguna de las combinaciones de CAC y FGe'),t:'inc',ch:[
+   EN('ckddx','si','','','ERC confirmada (albuminuria o FGe bajo ≥3 meses)'),
+   {...EN('grp','any','','','Al menos una de:'),ch:[
+     {...EN('grp','all','','','CAC 30-200 mg/g y FGe ≥20 y <45'),ch:[EN('acr','between','30','200','CAC ≥30 y ≤200 mg/g'),EN('egfr21','range','20','45','FGe CKD-EPI 2021 ≥20 y <45 mL/min/1,73 m²')]},
+     {...EN('grp','all','','','CAC >200 mg/g y FGe ≥20 y <60'),ch:[EN('acr','>','200','','CAC >200 mg/g'),EN('egfr21','range','20','60','FGe CKD-EPI 2021 ≥20 y <60 mL/min/1,73 m²')]},
+     {...EN('grp','all','','','CAC >500 mg/g y FGe ≥60 y <90'),ch:[EN('acr','>','500','','CAC >500 mg/g'),EN('egfr21','range','60','90','FGe CKD-EPI 2021 ≥60 y <90 mL/min/1,73 m²')]}]}]},
+ {...EN('grp','all','','','3. IECA o ARA-II a la dosis máxima tolerada de ficha técnica, estable ≥28 días antes del cribado (salvo intolerancia a inhibidores del SRAA)'),t:'inc',ch:[
+   EN('raasany','si','','','Toma IECA o ARA-II (si no: comprobar intolerancia documentada)'),
+   EN('man','man','','','Dosis máxima tolerada de ficha técnica, estable ≥28 días antes de la visita 1')]}]};
+// Estatinas permitidas en ELE (dosis diaria máxima antes de la primera dosis del fármaco del estudio)
+function eleStatin(R){const st=R.lipTx&&R.lipTx.st,g=R.eq?R.eq.ckd21:NaN;
+  const alt='Alternativas permitidas: atorvastatina ≤20 mg, pravastatina ≤40 mg o fluvastatina a cualquier dosis (valorar ezetimiba para compensar potencia).';
+  if(!st||/^Estatina de/.test(st.n))return st?{lv:'w',t:`No se puede comprobar la estatina: indica fármaco y dosis en Tratamiento. ${alt}`}:{lv:'ok',t:'Sin estatina en tratamiento: no hay restricción.'};
+  const n=st.n,d=st.d,nd=d==null;const lab=`${n.toLowerCase()}${nd?'':' '+String(d).replace('.',',')+' mg'}`;
+  if(/Simvastatina|Pitavastatina|Lovastatina/.test(n))return {lv:'bad',t:`${lab}: prohibida a cualquier dosis en ELE. Hay que cambiarla antes de la primera dosis. ${alt}`};
+  if(n==='Fluvastatina')return {lv:'ok',t:`${lab}: permitida a cualquier dosis.`};
+  if(nd)return {lv:'w',t:`${n}: falta la dosis para comprobar el límite. ${alt}`};
+  if(n==='Atorvastatina')return d<=20?{lv:'ok',t:`${lab}: permitida (máximo 20 mg).`}:{lv:'bad',t:`${lab}: supera el máximo permitido (20 mg). Reducir a ≤20 mg o cambiar. ${alt}`};
+  if(n==='Pravastatina')return d<=40?{lv:'ok',t:`${lab}: permitida (máximo 40 mg).`}:{lv:'bad',t:`${lab}: supera el máximo permitido (40 mg). ${alt}`};
+  if(n==='Rosuvastatina'){if(!ok(g))return {lv:'w',t:`${lab}: el límite depende del FGe, que no está disponible.`};
+    const asia=' Si el paciente es de ascendencia asiática se aplican los límites del tramo de FGe 30-60.';
+    if(g<30)return {lv:'bad',t:`${lab} con FGe ${f(g)}: rosuvastatina prohibida con FGe <30. Cambiar antes de la primera dosis. ${alt}`};
+    if(g<60)return d<=2.5?{lv:'ok',t:`${lab} con FGe ${f(g)}: permitida (máximo 2,5 mg).`}:d<=5?{lv:'w',t:`${lab} con FGe ${f(g)}: permitida solo si se toma separada 12 horas del fármaco del estudio (2,5 mg sin restricción; en España no hay presentación de 2,5 mg).`}:{lv:'bad',t:`${lab} con FGe ${f(g)}: supera el máximo (5 mg separada 12 h). Reducir o cambiar. ${alt}`};
+    return d<=5?{lv:'ok',t:`${lab} con FGe ${f(g)}: permitida (máximo 5 mg).${asia}`}:d<=10?{lv:'w',t:`${lab} con FGe ${f(g)}: permitida solo si se toma separada 12 horas del fármaco del estudio.${asia}`}:{lv:'bad',t:`${lab} con FGe ${f(g)}: supera el máximo (10 mg separada 12 h). Reducir o cambiar. ${alt}`};}
+  return {lv:'w',t:`${lab}: estatina no contemplada en la lista del protocolo; comprobar con el promotor.`};}
 let ENS=(()=>{let x=null;try{x=JSON.parse(localStorage.getItem('rv_ensayos')||'null');}catch(e){}
   if(!Array.isArray(x)||!x.length)return JSON.parse(JSON.stringify(ENS_DEF));
   // Si el código trae una versión nueva de un ensayo predefinido, sustituye a la guardada
@@ -2627,6 +2656,8 @@ function ensEval(k,S,R){
   if(k.v==='man')return {st:'man',val:''};
   if(k.v==='tto'){const has=ensTto(k.a);return {st:(k.op==='toma')===has?'ok':'no',val:has?'sí':'no'};}
   const D=EVK[k.v];if(!D)return {st:'nd',val:''};let x;try{x=D[5](S,R);}catch(e){x=NaN;}
+  if(k.v==='raasany'){const r=ensRaas(),nm=TTO.filter(t=>/pril\b|sart[aá]n\b/i.test(t.n)&&!/sacubitrilo/i.test(t.n)).map(t=>t.n).join(' + ');
+    const st=(r.ieca||r.ara)?'ok':'man';return {st:k.op==='no'?(st==='ok'?'no':st):st,val:nm||(r.arni?'ninguno (toma sacubitrilo/valsartán)':'ninguno')};}
   if(k.v==='raas1'){const r=ensRaas(),nm=TTO.filter(t=>/pril\b|sart[aá]n\b/i.test(t.n)&&!/sacubitrilo/i.test(t.n)).map(t=>t.n).join(' + ');
     const val=r.ieca&&r.ara?'ambos: '+nm:(r.ieca||r.ara)?nm:r.arni?'ninguno (toma sacubitrilo/valsartán)':'ninguno';
     const st=r.ieca&&r.ara?'no':(r.ieca||r.ara)?'ok':'man';return {st:k.op==='no'?(st==='ok'?'no':st==='no'?'ok':st):st,val};}
@@ -2650,9 +2681,12 @@ function renderEns(S,R){const box=$('r_ens');if(!box)return;const B=[];R.ensB=B;
       const word=(res,top)=>res==='good'?(t==='inc'||!top?'Cumple':'No presenta'):res==='bad'?(t==='inc'?(top?'No cumple':'No cumple'):'Excluye'):res==='nd'?'Falta el dato':'Comprobar';
       const sub=(k,e,d)=>(k.ch||[]).map((kk,i)=>{const ee=e.ch[i];const rr=ee.st==='ok'?'good':ee.st==='no'?'bad':ee.st;return `<tr class="ensSub"><td style="padding-left:${10+d*18}px">${kk.v==='grp'?'<em>'+ensLabel(kk)+'</em>':'· '+ensLabel(kk)}</td><td>${ee.val||(kk.v==='grp'?'':'—')}</td><td>${chip(cls[rr],icon[rr]+' '+word(rr,false))}</td></tr>`+sub(kk,ee,d+1);}).join('');
       return `<div class="scroll"><table><thead><tr><th>${t==='inc'?'Criterio de inclusión':'Criterio de exclusión'}</th><th>Dato del paciente</th><th>Resultado</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${r.k.v==='grp'?'<strong>'+ensLabel(r.k)+'</strong>':ensLabel(r.k)}</td><td>${r.e.val||'—'}</td><td>${chip(cls[r.res],icon[r.res]+' '+word(r.res,true))}</td></tr>`+sub(r.k,r.e,1)).join('')}</tbody></table></div>`;};
-    if(T.crit.length)B.push(`${T.name}${T.code?' ('+T.code+')':''}: ${J.v[1].toLowerCase()}${J.bad.length?' ('+J.bad.map(r=>ensLabel(r.k)).join('; ')+')':''}${J.nd.length?'; faltan: '+J.nd.map(r=>ensLabel(r.k)).join('; '):''}.`);
+    let rb='';if(T.rule==='ele_statin'){const E=eleStatin(R);const elig=!J.bad.length;const cl=E.lv==='ok'?'c0':E.lv==='bad'?'c2':'c1';
+      rb=`<div class="${E.lv==='ok'?'note':'warn'}" style="margin-top:8px"><strong>${E.lv==='ok'?'✓ Estatina compatible':E.lv==='bad'?'⚠ Cambiar la estatina':'⚠ Revisar la estatina'}${elig?'':' (si llegara a ser elegible)'}:</strong> ${E.t}</div>`;
+      J.statin=E;}
+    if(T.crit.length)B.push(`${T.name}${T.code?' ('+T.code+')':''}: ${J.v[1].toLowerCase()}${J.bad.length?' ('+J.bad.map(r=>ensLabel(r.k)).join('; ')+')':''}${J.nd.length?'; faltan: '+J.nd.map(r=>ensLabel(r.k)).join('; '):''}`+(J.statin?`; estatina: ${J.statin.t.replace(/ Alternativas.*$/,'').replace(/\.$/,'')}`:'')+'.');
     return card(`${T.name}${T.code?' · '+T.code:''}`,`${T.crit.filter(k=>k.t==='inc').length} inclusión · ${T.crit.filter(k=>k.t==='exc').length} exclusión`,
-      `<div>${chip(J.v[0],J.v[1])}</div>${T.desc?`<p class="note">${T.desc.replace(/</g,'&lt;')}</p>`:''}${T.crit.length?'':'<p class="note">Criterios pendientes de introducir: ábrelo en «Criterios de los ensayos».</p>'}`+(T.crit.length?tab('inc')+tab('exc')+`<div class="note">✓ cumple · ✗ impide la inclusión · ? falta el dato en la calculadora · ! criterio que hay que comprobar en la historia clínica.</div>`:''));}).join('');}
+      `<div>${chip(J.v[0],J.v[1])}</div>${rb}${T.desc?`<p class="note">${T.desc.replace(/</g,'&lt;')}</p>`:''}${T.crit.length?'':'<p class="note">Criterios pendientes de introducir: ábrelo en «Criterios de los ensayos».</p>'}`+(T.crit.length?tab('inc')+tab('exc')+`<div class="note">✓ cumple · ✗ impide la inclusión · ? falta el dato en la calculadora · ! criterio que hay que comprobar en la historia clínica.</div>`:''));}).join('');}
 // Editor (no se reconstruye en cada recálculo para no perder el foco)
 function ensVarOpts(sel){const g={};EV.forEach(x=>{(g[x[4]]=g[x[4]]||[]).push(x);});
   return Object.entries(g).map(([gn,l])=>`<optgroup label="${gn}">${l.map(x=>`<option value="${x[0]}"${x[0]===sel?' selected':''}>${x[1]}${x[3]&&x[2]==='n'?' ('+x[3]+')':''}</option>`).join('')}</optgroup>`).join('')+
@@ -2689,7 +2723,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
   else if(t.id==='ens_addT'){ENS.push({id:ensUid(),name:'Ensayo '+(ENS.length+1),code:'',desc:'',crit:[],_open:true});ensChanged(true);}
   else if(t.id==='ens_exp'){const ta=$('ens_json');ta.hidden=false;ta.value=JSON.stringify(ENS.map(({_open,...x})=>x),null,1);ta.select();try{navigator.clipboard.writeText(ta.value);$('ens_msg').textContent='Criterios copiados al portapapeles. Puedes guardarlos o enviarlos.';}catch(err){$('ens_msg').textContent='Copia el texto del recuadro.';}}
   else if(t.id==='ens_imp'){const ta=$('ens_json');if(ta.hidden||!ta.value.trim()){ta.hidden=false;ta.value='';ta.focus();return;}
-    try{const x=JSON.parse(ta.value);if(!Array.isArray(x))throw 0;ENS=x.map(T=>({id:T.id||ensUid(),name:T.name||'Ensayo',code:T.code||'',desc:T.desc||'',ver:T.ver,crit:(T.crit||[]).map(k=>({...k,id:k.id||ensUid(),t:k.t==='exc'?'exc':'inc',v:k.v||'man',op:k.op||'',a:k.a??'',b:k.b??'',txt:k.txt||''}))}));ensChanged(true);}catch(err){$('ens_msg').textContent='El texto pegado no es un JSON de criterios válido.';}}
+    try{const x=JSON.parse(ta.value);if(!Array.isArray(x))throw 0;ENS=x.map(T=>({id:T.id||ensUid(),name:T.name||'Ensayo',code:T.code||'',desc:T.desc||'',ver:T.ver,rule:T.rule,crit:(T.crit||[]).map(k=>({...k,id:k.id||ensUid(),t:k.t==='exc'?'exc':'inc',v:k.v||'man',op:k.op||'',a:k.a??'',b:k.b??'',txt:k.txt||''}))}));ensChanged(true);}catch(err){$('ens_msg').textContent='El texto pegado no es un JSON de criterios válido.';}}
   else if(t.id==='ens_rst'){if(t.dataset.armed!=='1'){t.dataset.armed='1';t.textContent='Pulsa otra vez para borrar los criterios';setTimeout(()=>{if(t.isConnected){t.dataset.armed='';t.textContent='Restablecer';}},4000);return;}
     ENS=JSON.parse(JSON.stringify(ENS_DEF));try{localStorage.removeItem('rv_ensayos');}catch(err){}ensChanged(true);}});
 
