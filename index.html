@@ -115,7 +115,7 @@ label.cb .pts{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(
 details.expl{margin-top:8px;font-size:13px}details.expl summary{cursor:pointer;font-weight:600;color:var(--accent,inherit);margin-bottom:6px}details.expl ul{margin-bottom:6px}
 .warn{font-size:12.5px;background:var(--warn-soft);color:var(--ink);border-left:3px solid var(--warn);padding:7px 10px;border-radius:4px}
 div.sres{border-top:1px solid var(--line);padding:4px 0 2px}div.sres:first-child{border-top:none}div.sres p{margin:4px 0 8px;line-height:1.5}div.sres h3.sub a{color:var(--accent);text-decoration:none}
-table.ensC td{vertical-align:middle}table.ensC select,table.ensC input{font-size:13px;padding:4px 6px;min-width:0}details.ensT{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}details.ensT summary{cursor:pointer}
+table.ensC td{vertical-align:middle}tr.ensSub td{font-size:13px;color:var(--ink-2,#444);border-top:1px dotted var(--line)!important;padding-top:5px;padding-bottom:5px}table.ensC select,table.ensC input{font-size:13px;padding:4px 6px;min-width:0}details.ensT{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}details.ensT summary{cursor:pointer}
 h3.sub{font-size:13px;margin:12px 0 4px;color:var(--muted);font-weight:600}
 ul.reasons{margin:0;padding-left:18px;display:grid;gap:3px;font-size:13px}
 .ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
@@ -2563,10 +2563,14 @@ const EV=[
  ['smk','Fumador activo','b','','Antecedentes',S=>S.smk===2],
  ['hd','En diálisis','b','','Antecedentes',()=>c('l_hd')],
  ['egfr','FGe (fórmula elegida)','n','mL/min/1,73 m²','Función renal',(S,R)=>R.egfr],
+ ['egfr21','FGe CKD-EPI 2021 (creatinina, sin raza)','n','mL/min/1,73 m²','Función renal',(S,R)=>R.eq?R.eq.ckd21:NaN],
+ ['ckddx','Diagnóstico de ERC','b','','Función renal',(S,R)=>c('a_erc')?true:(R.G&&/G3|G4|G5/.test(R.G))||(R.Acat&&R.Acat!=='A1')?'man':ok(R.egfr)?false:NaN],
+ ['upcr','Cociente proteínas/creatinina','n','mg/g','Función renal',()=>ensUpcr()],
  ['cr','Creatinina sérica','n','mg/dL','Función renal',(S,R)=>R.cr],
  ['acr','Cociente albúmina/creatinina','n','mg/g','Función renal',(S,R)=>R.acr],
  ['kfre5','KFRE 4 variables a 5 años','n','%','Función renal',(S,R)=>R.k4?R.k4.y5*100:NaN],
  ['k','Potasio sérico','n','mEq/L','Función renal',()=>v('s_k')],
+ ['raas1','IECA o ARA-II (uno solo, no ambos)','b','','Tratamiento',()=>{const r=ensRaas();return r.ieca&&r.ara?false:(r.ieca||r.ara)?true:'man';}],
  ['uric','Ácido úrico','n','mg/dL','Función renal',()=>v('s_uric')],
  ['a1c','HbA1c','n','%','Metabolismo',S=>S.a1c],
  ['glu','Glucemia en ayunas','n','mg/dL','Metabolismo',()=>v('glu')],
@@ -2584,23 +2588,55 @@ const EV=[
  ['alt','ALT','n','U/L','Hígado',()=>v('alt')],
  ['ast','AST','n','U/L','Hígado',()=>v('ast')]];
 const EVK=Object.fromEntries(EV.map(x=>[x[0],x]));
-const ENS_OPS={n:[['>=','≥'],['>','>'],['<=','≤'],['<','<'],['between','entre (incluidos)']],b:[['si','sí'],['no','no']],tto:[['toma','toma'],['notoma','no toma']],man:[['man','comprobar manualmente']]};
+function ensUpcr(){const r=(typeof LABROWS!=='undefined'?LABROWS:[]).find(x=>x.k==='upcr'&&x.num&&x.val!=='');if(r)return parseFloat(String(r.val).replace(',','.'));const up=v('u_prot'),uc=v('u_cr');return ok(up)&&uc>0?up/uc*1000:NaN;}
+function ensRaas(){const n=TTO.map(t=>t.n).filter(x=>!/sacubitrilo/i.test(x));return {ieca:n.some(x=>/pril\b/i.test(x)),ara:n.some(x=>/sart[aá]n\b/i.test(x)),arni:TTO.some(t=>/sacubitrilo/i.test(t.n))};}
+const ENS_OPS={n:[['>=','≥'],['>','>'],['<=','≤'],['<','<'],['between','entre (incluidos)'],['range','≥ a y < b']],b:[['si','sí'],['no','no']],tto:[['toma','toma'],['notoma','no toma']],man:[['man','comprobar manualmente']]};
 const ENS_DEF=[1,2,3].map(i=>({id:'e'+i,name:'Ensayo '+i,code:'',desc:'',crit:[]}));
-let ENS=(()=>{try{const x=JSON.parse(localStorage.getItem('rv_ensayos')||'null');if(Array.isArray(x)&&x.length)return x;}catch(e){}return JSON.parse(JSON.stringify(ENS_DEF));})();
+// Ensayo 1 · BAL: criterios principales de inclusión (protocolo, apartado de inclusión 1-4)
+const EN=(v,op,a,b,txt)=>({id:'c'+Math.random().toString(36).slice(2,8),v,op,a:a??'',b:b??'',txt:txt||''});
+ENS_DEF[0]={id:'e1',ver:1,name:'BAL',code:'',desc:'Criterios principales de inclusión 1-4 del protocolo. FGe con CKD-EPI 2021 (creatinina, sin raza), como exige el protocolo. Los valores de la calculadora se consideran de laboratorio local. El resto de criterios se revisa a mano.',crit:[
+ {...EN('age','>=','18','','1. Edad ≥18 años en la firma del consentimiento'),t:'inc'},
+ {...EN('grp','all','','','2. ERC y al menos una de las opciones a o b'),t:'inc',ch:[
+   EN('ckddx','si','','','Diagnóstico de ERC'),
+   {...EN('grp','any','','','Opción a o b'),ch:[
+     {...EN('grp','all','','','a. FGe ≥15 y <45 y albuminuria/proteinuria'),ch:[
+       EN('egfr21','range','15','45','FGe CKD-EPI 2021 ≥15 y <45 mL/min/1,73 m²'),
+       {...EN('grp','any','','','CAC ≥30 (central) o CAC ≥100 (local) o CPC ≥200 (local)'),ch:[
+         EN('acr','>=','100','','CAC ≥100 mg/g (laboratorio local)'),
+         EN('upcr','>=','200','','CPC ≥200 mg/g (laboratorio local)'),
+         EN('man','man','','','CAC ≥30 mg/g en laboratorio central')]}]},
+     {...EN('grp','all','','','b. FGe ≥15 y <30 y CAC <30 (cupo ≈10 % de ese grupo)'),ch:[
+       EN('egfr21','range','15','30','FGe CKD-EPI 2021 ≥15 y <30 mL/min/1,73 m²'),
+       EN('acr','<','30','','CAC <30 mg/g (local o central)')]}]}]},
+ {...EN('k','<=','5','','3. Potasio sérico ≤5,0 mmol/L'),t:'inc'},
+ {...EN('grp','all','','','4. IECA o ARA-II (no ambos) a dosis máxima tolerada, estable ≥4 semanas, salvo contraindicación o intolerancia'),t:'inc',ch:[
+   EN('raas1','si','','','Toma IECA o ARA-II, no ambos (si no toma ninguno: comprobar contraindicación o intolerancia)'),
+   EN('man','man','','','Dosis máxima tolerada y estable ≥4 semanas antes del cribado (visita 1)')]}]};
+let ENS=(()=>{let x=null;try{x=JSON.parse(localStorage.getItem('rv_ensayos')||'null');}catch(e){}
+  if(!Array.isArray(x)||!x.length)return JSON.parse(JSON.stringify(ENS_DEF));
+  // Si el código trae una versión nueva de un ensayo predefinido, sustituye a la guardada
+  ENS_DEF.forEach(D=>{if(!D.ver)return;const i=x.findIndex(T=>T.id===D.id);if(i<0)x.unshift(JSON.parse(JSON.stringify(D)));else if((x[i].ver||0)<D.ver)x[i]=JSON.parse(JSON.stringify(D));});return x;})();
 const ensSave=()=>{try{localStorage.setItem('rv_ensayos',JSON.stringify(ENS));}catch(e){}};
 const ensUid=()=>'c'+Math.random().toString(36).slice(2,8);
 function ensTto(q){q=LBN(q||'');if(!q)return false;return TTO.some(t=>LBN(t.n).includes(q)||LBN(t.g||'').includes(q)||LBN(DRUGG[t.n]||'').includes(q));}
 function ensEval(k,S,R){
+  if(k.v==='grp'){const ch=(k.ch||[]).map(x=>ensEval(x,S,R)),st=ch.map(x=>x.st);let r;
+    if(k.op==='any')r=st.includes('ok')?'ok':st.includes('nd')?'nd':st.includes('man')?'man':'no';
+    else r=st.includes('no')?'no':st.includes('nd')?'nd':st.includes('man')?'man':'ok';
+    return {st:r,val:'',ch};}
   if(k.v==='man')return {st:'man',val:''};
   if(k.v==='tto'){const has=ensTto(k.a);return {st:(k.op==='toma')===has?'ok':'no',val:has?'sí':'no'};}
   const D=EVK[k.v];if(!D)return {st:'nd',val:''};let x;try{x=D[5](S,R);}catch(e){x=NaN;}
-  if(D[2]==='b'){if(x===undefined||x===null||(typeof x==='number'&&isNaN(x)))return {st:'nd',val:''};const b=!!x;return {st:(k.op==='si')===b?'ok':'no',val:b?'sí':'no'};}
+  if(k.v==='raas1'){const r=ensRaas(),nm=TTO.filter(t=>/pril\b|sart[aá]n\b/i.test(t.n)&&!/sacubitrilo/i.test(t.n)).map(t=>t.n).join(' + ');
+    const val=r.ieca&&r.ara?'ambos: '+nm:(r.ieca||r.ara)?nm:r.arni?'ninguno (toma sacubitrilo/valsartán)':'ninguno';
+    const st=r.ieca&&r.ara?'no':(r.ieca||r.ara)?'ok':'man';return {st:k.op==='no'?(st==='ok'?'no':st==='no'?'ok':st):st,val};}
+  if(D[2]==='b'){if(x==='man')return {st:'man',val:'por confirmar'};if(x===undefined||x===null||(typeof x==='number'&&isNaN(x)))return {st:'nd',val:''};const b=!!x;return {st:(k.op==='si')===b?'ok':'no',val:b?'sí':'no'};}
   if(!ok(x))return {st:'nd',val:''};const a=parseFloat(String(k.a).replace(',','.')),bb=parseFloat(String(k.b).replace(',','.'));
-  const r=k.op==='>='?x>=a:k.op==='>'?x>a:k.op==='<='?x<=a:k.op==='<'?x<a:k.op==='between'?x>=a&&x<=bb:false;
+  const r=k.op==='>='?x>=a:k.op==='>'?x>a:k.op==='<='?x<=a:k.op==='<'?x<a:k.op==='between'?x>=a&&x<=bb:k.op==='range'?x>=a&&x<bb:false;
   return {st:r?'ok':'no',val:f(x,D[3]==='%'||x<10?1:0)+(D[3]?' '+D[3]:'')};}
-function ensLabel(k){if(k.txt)return k.txt;if(k.v==='man')return '(criterio sin texto)';if(k.v==='tto')return (k.op==='toma'?'Toma ':'No toma ')+(k.a||'…');
+function ensLabel(k){if(k.txt)return k.txt;if(k.v==='grp')return k.op==='any'?'Al menos uno de:':'Todos:';if(k.v==='man')return '(criterio sin texto)';if(k.v==='tto')return (k.op==='toma'?'Toma ':'No toma ')+(k.a||'…');
   const D=EVK[k.v];if(!D)return k.v;if(D[2]==='b')return (k.op==='no'?'Sin ':'')+D[1].toLowerCase().replace(/^./,m=>m.toUpperCase());
-  const op=(ENS_OPS.n.find(o=>o[0]===k.op)||['',''])[1];return `${D[1]} ${k.op==='between'?'entre '+k.a+' y '+k.b:op+' '+k.a}${D[3]?' '+D[3]:''}`;}
+  const op=(ENS_OPS.n.find(o=>o[0]===k.op)||['',''])[1];return `${D[1]} ${k.op==='between'?'entre '+k.a+' y '+k.b:k.op==='range'?'≥ '+k.a+' y < '+k.b:op+' '+k.a}${D[3]?' '+D[3]:''}`;}
 function ensJudge(T,S,R){const rows=T.crit.map(k=>{const e=ensEval(k,S,R);
   // Inclusión: cumple si ok. Exclusión: excluye si ok.
   const res=k.t==='exc'?(e.st==='ok'?'bad':e.st==='no'?'good':e.st):(e.st==='ok'?'good':e.st==='no'?'bad':e.st);return {k,e,res};});
@@ -2611,7 +2647,9 @@ function renderEns(S,R){const box=$('r_ens');if(!box)return;const B=[];R.ensB=B;
   box.innerHTML=ENS.map((T,ti)=>{const J=ensJudge(T,S,R);
     const icon={good:'✓',bad:'✗',nd:'?',man:'!'};const cls={good:'c0',bad:'c2',nd:'cw',man:'c1'};
     const tab=t=>{const rs=J.rows.filter(r=>r.k.t===t);if(!rs.length)return `<div class="note">Sin criterios de ${t==='inc'?'inclusión':'exclusión'}.</div>`;
-      return `<div class="scroll"><table><thead><tr><th>${t==='inc'?'Criterio de inclusión':'Criterio de exclusión'}</th><th>Dato del paciente</th><th>Resultado</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${ensLabel(r.k)}</td><td>${r.e.val||'—'}</td><td>${chip(cls[r.res],icon[r.res]+' '+(r.res==='good'?(t==='inc'?'Cumple':'No presenta'):r.res==='bad'?(t==='inc'?'No cumple':'Excluye'):r.res==='nd'?'Falta el dato':'Comprobar'))}</td></tr>`).join('')}</tbody></table></div>`;};
+      const word=(res,top)=>res==='good'?(t==='inc'||!top?'Cumple':'No presenta'):res==='bad'?(t==='inc'?(top?'No cumple':'No cumple'):'Excluye'):res==='nd'?'Falta el dato':'Comprobar';
+      const sub=(k,e,d)=>(k.ch||[]).map((kk,i)=>{const ee=e.ch[i];const rr=ee.st==='ok'?'good':ee.st==='no'?'bad':ee.st;return `<tr class="ensSub"><td style="padding-left:${10+d*18}px">${kk.v==='grp'?'<em>'+ensLabel(kk)+'</em>':'· '+ensLabel(kk)}</td><td>${ee.val||(kk.v==='grp'?'':'—')}</td><td>${chip(cls[rr],icon[rr]+' '+word(rr,false))}</td></tr>`+sub(kk,ee,d+1);}).join('');
+      return `<div class="scroll"><table><thead><tr><th>${t==='inc'?'Criterio de inclusión':'Criterio de exclusión'}</th><th>Dato del paciente</th><th>Resultado</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${r.k.v==='grp'?'<strong>'+ensLabel(r.k)+'</strong>':ensLabel(r.k)}</td><td>${r.e.val||'—'}</td><td>${chip(cls[r.res],icon[r.res]+' '+word(r.res,true))}</td></tr>`+sub(r.k,r.e,1)).join('')}</tbody></table></div>`;};
     if(T.crit.length)B.push(`${T.name}${T.code?' ('+T.code+')':''}: ${J.v[1].toLowerCase()}${J.bad.length?' ('+J.bad.map(r=>ensLabel(r.k)).join('; ')+')':''}${J.nd.length?'; faltan: '+J.nd.map(r=>ensLabel(r.k)).join('; '):''}.`);
     return card(`${T.name}${T.code?' · '+T.code:''}`,`${T.crit.filter(k=>k.t==='inc').length} inclusión · ${T.crit.filter(k=>k.t==='exc').length} exclusión`,
       `<div>${chip(J.v[0],J.v[1])}</div>${T.desc?`<p class="note">${T.desc.replace(/</g,'&lt;')}</p>`:''}${T.crit.length?'':'<p class="note">Criterios pendientes de introducir: ábrelo en «Criterios de los ensayos».</p>'}`+(T.crit.length?tab('inc')+tab('exc')+`<div class="note">✓ cumple · ✗ impide la inclusión · ? falta el dato en la calculadora · ! criterio que hay que comprobar en la historia clínica.</div>`:''));}).join('');}
@@ -2619,6 +2657,7 @@ function renderEns(S,R){const box=$('r_ens');if(!box)return;const B=[];R.ensB=B;
 function ensVarOpts(sel){const g={};EV.forEach(x=>{(g[x[4]]=g[x[4]]||[]).push(x);});
   return Object.entries(g).map(([gn,l])=>`<optgroup label="${gn}">${l.map(x=>`<option value="${x[0]}"${x[0]===sel?' selected':''}>${x[1]}${x[3]&&x[2]==='n'?' ('+x[3]+')':''}</option>`).join('')}</optgroup>`).join('')+
   `<optgroup label="Otros"><option value="tto"${sel==='tto'?' selected':''}>Tratamiento actual (fármaco o grupo)</option><option value="man"${sel==='man'?' selected':''}>Criterio de texto (comprobar manualmente)</option></optgroup>`;}
+function ensCount(k){return k.v==='grp'?(k.ch||[]).reduce((a,x)=>a+ensCount(x),0):1;}
 function ensTypeOf(vk){return vk==='tto'?'tto':vk==='man'?'man':EVK[vk]?EVK[vk][2]:'n';}
 function renderEnsEd(){const box=$('ens_ed');if(!box)return;
   box.innerHTML=ENS.map((T,ti)=>`<details class="ensT" ${T._open?'open':''} data-ti="${ti}"><summary><strong>${T.name.replace(/</g,'&lt;')}</strong> · ${T.crit.length} criterios</summary>
@@ -2626,7 +2665,7 @@ function renderEnsEd(){const box=$('ens_ed');if(!box)return;
    <div class="fld"><label>Código (NCT, EudraCT…)</label><input type="text" data-ensf="code" data-ti="${ti}" value="${(T.code||'').replace(/"/g,'&quot;')}"></div>
    <div class="fld" style="grid-column:1/-1"><label>Descripción breve</label><input type="text" data-ensf="desc" data-ti="${ti}" value="${(T.desc||'').replace(/"/g,'&quot;')}" placeholder="Fármaco, población, centro, investigador…"></div></div>
    <div class="scroll"><table class="ensC"><thead><tr><th>Tipo</th><th>Variable</th><th>Condición</th><th>Valor</th><th>Texto que se mostrará (opcional)</th><th></th></tr></thead><tbody>
-   ${T.crit.map((k,ki)=>{const ty=ensTypeOf(k.v);return `<tr><td><select data-ensc="t" data-ti="${ti}" data-ki="${ki}"><option value="inc"${k.t==='inc'?' selected':''}>Inclusión</option><option value="exc"${k.t==='exc'?' selected':''}>Exclusión</option></select></td>
+   ${T.crit.map((k,ki)=>{if(k.v==='grp')return `<tr><td>${k.t==='exc'?'Exclusión':'Inclusión'}</td><td colspan="4"><strong>${ensLabel(k)}</strong> <span class="note">criterio compuesto definido en el código (${ensCount(k)} condiciones)</span></td><td><button type="button" data-ensdel="${ki}" data-ti="${ti}" title="Quitar">×</button></td></tr>`;const ty=ensTypeOf(k.v);return `<tr><td><select data-ensc="t" data-ti="${ti}" data-ki="${ki}"><option value="inc"${k.t==='inc'?' selected':''}>Inclusión</option><option value="exc"${k.t==='exc'?' selected':''}>Exclusión</option></select></td>
      <td><select data-ensc="v" data-ti="${ti}" data-ki="${ki}">${ensVarOpts(k.v)}</select></td>
      <td><select data-ensc="op" data-ti="${ti}" data-ki="${ki}">${ENS_OPS[ty].map(o=>`<option value="${o[0]}"${o[0]===k.op?' selected':''}>${o[1]}</option>`).join('')}</select></td>
      <td>${ty==='n'?`<input type="text" inputmode="decimal" style="width:70px" data-ensc="a" data-ti="${ti}" data-ki="${ki}" value="${k.a??''}">${k.op==='between'?` y <input type="text" inputmode="decimal" style="width:70px" data-ensc="b" data-ti="${ti}" data-ki="${ki}" value="${k.b??''}">`:''}`:ty==='tto'?`<input type="text" placeholder="p. ej. iSGLT2, finerenona" data-ensc="a" data-ti="${ti}" data-ki="${ki}" value="${(k.a||'').replace(/"/g,'&quot;')}">`:'—'}</td>
@@ -2650,7 +2689,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
   else if(t.id==='ens_addT'){ENS.push({id:ensUid(),name:'Ensayo '+(ENS.length+1),code:'',desc:'',crit:[],_open:true});ensChanged(true);}
   else if(t.id==='ens_exp'){const ta=$('ens_json');ta.hidden=false;ta.value=JSON.stringify(ENS.map(({_open,...x})=>x),null,1);ta.select();try{navigator.clipboard.writeText(ta.value);$('ens_msg').textContent='Criterios copiados al portapapeles. Puedes guardarlos o enviarlos.';}catch(err){$('ens_msg').textContent='Copia el texto del recuadro.';}}
   else if(t.id==='ens_imp'){const ta=$('ens_json');if(ta.hidden||!ta.value.trim()){ta.hidden=false;ta.value='';ta.focus();return;}
-    try{const x=JSON.parse(ta.value);if(!Array.isArray(x))throw 0;ENS=x.map(T=>({id:T.id||ensUid(),name:T.name||'Ensayo',code:T.code||'',desc:T.desc||'',crit:(T.crit||[]).map(k=>({id:k.id||ensUid(),t:k.t==='exc'?'exc':'inc',v:k.v||'man',op:k.op||'',a:k.a??'',b:k.b??'',txt:k.txt||''}))}));ensChanged(true);}catch(err){$('ens_msg').textContent='El texto pegado no es un JSON de criterios válido.';}}
+    try{const x=JSON.parse(ta.value);if(!Array.isArray(x))throw 0;ENS=x.map(T=>({id:T.id||ensUid(),name:T.name||'Ensayo',code:T.code||'',desc:T.desc||'',ver:T.ver,crit:(T.crit||[]).map(k=>({...k,id:k.id||ensUid(),t:k.t==='exc'?'exc':'inc',v:k.v||'man',op:k.op||'',a:k.a??'',b:k.b??'',txt:k.txt||''}))}));ensChanged(true);}catch(err){$('ens_msg').textContent='El texto pegado no es un JSON de criterios válido.';}}
   else if(t.id==='ens_rst'){if(t.dataset.armed!=='1'){t.dataset.armed='1';t.textContent='Pulsa otra vez para borrar los criterios';setTimeout(()=>{if(t.isConnected){t.dataset.armed='';t.textContent='Restablecer';}},4000);return;}
     ENS=JSON.parse(JSON.stringify(ENS_DEF));try{localStorage.removeItem('rv_ensayos');}catch(err){}ensChanged(true);}});
 
