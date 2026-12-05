@@ -115,6 +115,7 @@ label.cb .pts{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(
 details.expl{margin-top:8px;font-size:13px}details.expl summary{cursor:pointer;font-weight:600;color:var(--accent,inherit);margin-bottom:6px}details.expl ul{margin-bottom:6px}
 .warn{font-size:12.5px;background:var(--warn-soft);color:var(--ink);border-left:3px solid var(--warn);padding:7px 10px;border-radius:4px}
 div.sres{border-top:1px solid var(--line);padding:4px 0 2px}div.sres:first-child{border-top:none}div.sres p{margin:4px 0 8px;line-height:1.5}div.sres h3.sub a{color:var(--accent);text-decoration:none}
+table.ensC td{vertical-align:middle}table.ensC select,table.ensC input{font-size:13px;padding:4px 6px;min-width:0}details.ensT{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}details.ensT summary{cursor:pointer}
 h3.sub{font-size:13px;margin:12px 0 4px;color:var(--muted);font-weight:600}
 ul.reasons{margin:0;padding-left:18px;display:grid;gap:3px;font-size:13px}
 .ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
@@ -473,6 +474,14 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   </div>
 
   <!-- Datos y resultados -->
+  <div class="panel" data-tab="ens" hidden>
+    <div class="col">
+      <section class="card box"><h2>Criterios de los ensayos <span class="ref">editables</span></h2>
+        <p class="note">Cada criterio se compara con los datos ya introducidos en la calculadora. Los que no se pueden calcular (por ejemplo, consentimiento o embarazo) se añaden como «criterio de texto» y quedan para comprobar en la historia. Los criterios se guardan solo en este navegador, sin datos del paciente; usa «Exportar» para conservarlos o enviarlos.</p>
+        <div id="ens_ed"></div></section>
+    </div>
+    <div class="col" id="r_ens"></div>
+  </div>
   <div class="panel one" data-tab="sres" hidden>
     <section class="card box"><h2>Resumen breve por apartados <span class="ref">texto resumido de cada pestaña</span></h2>
       <div class="opts"><span class="note">Reúne el texto resumido de cada pestaña con datos. Las pestañas sin datos no aparecen. Se actualiza con cada cambio.</span><div class="btns" style="margin-left:auto"><button type="button" class="primary" data-copyta="sres_out">Copiar todo</button></div></div>
@@ -1140,7 +1149,7 @@ function renderAnt(){const o=antSections();
   const ta=$('antTxt');ta.value=antText(false);ta.rows=ta.value.split('\n').length+4;}
 
 // ===== Pestañas =====
-const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['lab','Importar analítica'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['uri','Cálculos en orina'],['lip','Lípidos'],['infl','Inflamación y riesgo residual'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['vasc','Arteriopatía periférica y aorta'],['cv','Patología cerebrovascular'],['ecg','ECG'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['presc','Prescripción'],['sres','Resumen por apartados'],['rep','Datos y resultados'],['bib','Bibliografía']];
+const TABS=[['ant','Antecedentes'],['tto','Tratamiento'],['lab','Importar analítica'],['datos','Datos clínicos'],['resumen','Resumen del riesgo'],['global','Riesgo global'],['renal','Función renal y KFRE'],['uri','Cálculos en orina'],['lip','Lípidos'],['infl','Inflamación y riesgo residual'],['met','PA, glucemia y peso'],['ob','Obesidad'],['aos','SAOS · apnea del sueño'],['hig','Hígado graso (MASLD)'],['vasc','Arteriopatía periférica y aorta'],['cv','Patología cerebrovascular'],['ecg','ECG'],['life','Tabaco y estilo de vida'],['fa','Fibrilación auricular'],['frag','Fragilidad'],['q','Cuestionarios'],['ens','Ensayos clínicos'],['presc','Prescripción'],['sres','Resumen por apartados'],['rep','Datos y resultados'],['bib','Bibliografía']];
 const TGRP={ant:'Paciente',resumen:'Evaluación',presc:'Plan y documentos'};
 $('tabs').innerHTML=TABS.map((t,i)=>(TGRP[t[0]]?`<div class="grp">${TGRP[t[0]]}</div>`:'')+`<button type="button" role="tab" id="t-${t[0]}" aria-selected="false" data-t="${t[0]}"><span class="n">${i+1}</span><span>${t[1]}</span></button>`).join('');
 function showTab(name){if(!TABS.some(t=>t[0]===name))name='ant';
@@ -1321,7 +1330,7 @@ function render(){
     `<div class="sum"><div class="k">KFRE 5 años</div><div class="v">${R.k4?pct((R.k8||R.k4).y5):'—'}</div><div class="s">${R.k4?(R.k8?'8 variables':'4 variables')+' · 2 años '+pct((R.k8||R.k4).y2):'Requiere FGe y CAC'}</div></div>`+(R.k4?(()=>{const kk=R.k8||R.k4,KK=kdigoKfre(kk,R.egfr,R.acr);const sm=KK.summary.charAt(0).toUpperCase()+KK.summary.slice(1);
       return `<div class="sum wide"><div class="widehead"><div class="k">Interpretación KFRE para atención primaria · KDIGO 2024</div><button type="button" data-copy="sumKfre">Copiar</button></div><div class="v">${sm}</div><div class="s" id="sumKfre">${kfrePCshort(S,R,kk,KK)}</div></div>`;})():'')
   ].join('');
-  renderGlobal(S,R);renderRenal(S,R);renderUri(S,R);renderLip(S,R);renderInfl(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderOb(S,R);renderAos(S,R);renderHig(S,R);renderVasc(S,R);renderCv(S,R);renderEcg(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
+  renderGlobal(S,R);renderRenal(S,R);renderUri(S,R);renderLip(S,R);renderInfl(S,R);renderEns(S,R);renderMet(S,R);renderLife(S,R);renderFA(S,R);renderFrag(S,R);renderQ(S,R);renderOb(S,R);renderAos(S,R);renderHig(S,R);renderVasc(S,R);renderCv(S,R);renderEcg(S,R);renderResumen(S,R);renderAnt();renderFull();renderTabTexts();renderBriefs();renderPresc();
 }
 const EQN={ckd21:'CKD-EPI 2021',ckd09:'CKD-EPI 2009',ekfc:'EKFC',mdrd:'MDRD-4 (IDMS)',crcys:'CKD-EPI cr-cis 2021',cys:'CKD-EPI cis 2012'};
 
@@ -2529,6 +2538,123 @@ const INFLREF=[
  ['Agepha Pharma. LODOCO (colchicina 0,5 mg). Ficha técnica (FDA): contraindicaciones e interacciones.','','https://www.drugs.com/pro/lodoco.html']];
 const inflRefHTML=()=>`<details class="expl"><summary>Bibliografía de esta sección</summary><ol class="reasons">${INFLREF.map(r=>`<li>${r[0]} <a href="${r[2]||'https://doi.org/'+r[1]}" target="_blank" rel="noopener">${r[1]?'doi:'+r[1]:'enlace'}</a></li>`).join('')}</ol></details>`;
 
+// ===== Ensayos clínicos: cribado de criterios de inclusión y exclusión =====
+// Variables evaluables: [clave, etiqueta, tipo n|b, unidad, grupo, getter(S,R)]
+const EV=[
+ ['age','Edad','n','años','Demografía',(S,R)=>S.age],
+ ['sexm','Sexo varón','b','','Demografía',S=>S.sex?S.sex==='m':NaN],
+ ['sexf','Sexo mujer','b','','Demografía',S=>S.sex?S.sex==='f':NaN],
+ ['bmi','IMC','n','kg/m²','Demografía',(S,R)=>R.bmi],
+ ['wt','Peso','n','kg','Demografía',S=>S.wt],
+ ['sbp','PAS en consulta','n','mmHg','Presión arterial',S=>S.sbp],
+ ['dbp','PAD en consulta','n','mmHg','Presión arterial',S=>S.dbp],
+ ['hta','Hipertensión arterial','b','','Antecedentes',()=>c('a_hta')],
+ ['dm2','Diabetes tipo 2','b','','Antecedentes',S=>S.dm===2],
+ ['dm1','Diabetes tipo 1','b','','Antecedentes',S=>S.dm===1],
+ ['dmany','Diabetes (cualquier tipo)','b','','Antecedentes',S=>S.dm>0],
+ ['dmyrs','Años de evolución de la diabetes','n','años','Antecedentes',(S,R)=>R.dmYears],
+ ['cor','Cardiopatía isquémica','b','','Antecedentes',()=>c('e_cor')],
+ ['stroke','Ictus o AIT','b','','Antecedentes',()=>c('e_stroke')],
+ ['pad','Enfermedad arterial periférica','b','','Antecedentes',()=>c('e_pad')],
+ ['ascvd','Enfermedad cardiovascular aterosclerótica establecida','b','','Antecedentes',()=>c('e_cor')||c('e_stroke')||c('e_pad')],
+ ['ic','Insuficiencia cardiaca','b','','Antecedentes',()=>c('a_ic')],
+ ['fa','Fibrilación auricular','b','','Antecedentes',()=>c('a_fa')],
+ ['hf','Hipercolesterolemia familiar','b','','Antecedentes',()=>c('a_hf')],
+ ['smk','Fumador activo','b','','Antecedentes',S=>S.smk===2],
+ ['hd','En diálisis','b','','Antecedentes',()=>c('l_hd')],
+ ['egfr','FGe (fórmula elegida)','n','mL/min/1,73 m²','Función renal',(S,R)=>R.egfr],
+ ['cr','Creatinina sérica','n','mg/dL','Función renal',(S,R)=>R.cr],
+ ['acr','Cociente albúmina/creatinina','n','mg/g','Función renal',(S,R)=>R.acr],
+ ['kfre5','KFRE 4 variables a 5 años','n','%','Función renal',(S,R)=>R.k4?R.k4.y5*100:NaN],
+ ['k','Potasio sérico','n','mEq/L','Función renal',()=>v('s_k')],
+ ['uric','Ácido úrico','n','mg/dL','Función renal',()=>v('s_uric')],
+ ['a1c','HbA1c','n','%','Metabolismo',S=>S.a1c],
+ ['glu','Glucemia en ayunas','n','mg/dL','Metabolismo',()=>v('glu')],
+ ['ldl','cLDL','n','mg/dL','Lípidos',(S,R)=>R.ldl],
+ ['nonhdl','c-no-HDL','n','mg/dL','Lípidos',(S,R)=>R.nonhdl],
+ ['tg','Triglicéridos','n','mg/dL','Lípidos',S=>S.tg],
+ ['hdl','cHDL','n','mg/dL','Lípidos',S=>S.hdl],
+ ['lpa','Lp(a)','n','mg/dL','Lípidos',(S,R)=>R.lpaMg],
+ ['lpanmol','Lp(a)','n','nmol/L','Lípidos',(S,R)=>R.lpaNmol],
+ ['apob','Apo B','n','mg/dL','Lípidos',()=>v('apob')],
+ ['hscrp','PCR (ultrasensible o convencional)','n','mg/L','Inflamación',(S,R)=>R.infl?R.infl.crp:NaN],
+ ['plt','Plaquetas','n','×10³/µL','Inflamación',()=>v('plt')],
+ ['cat','Categoría de riesgo SEA (0 bajo-moderado · 1 alto · 2 muy alto · 3 extremo)','n','','Riesgo',(S,R)=>R.cat],
+ ['score','SCORE2 / SCORE2-OP / SCORE2-Diabetes','n','%','Riesgo',(S,R)=>R.score*100],
+ ['alt','ALT','n','U/L','Hígado',()=>v('alt')],
+ ['ast','AST','n','U/L','Hígado',()=>v('ast')]];
+const EVK=Object.fromEntries(EV.map(x=>[x[0],x]));
+const ENS_OPS={n:[['>=','≥'],['>','>'],['<=','≤'],['<','<'],['between','entre (incluidos)']],b:[['si','sí'],['no','no']],tto:[['toma','toma'],['notoma','no toma']],man:[['man','comprobar manualmente']]};
+const ENS_DEF=[1,2,3].map(i=>({id:'e'+i,name:'Ensayo '+i,code:'',desc:'',crit:[]}));
+let ENS=(()=>{try{const x=JSON.parse(localStorage.getItem('rv_ensayos')||'null');if(Array.isArray(x)&&x.length)return x;}catch(e){}return JSON.parse(JSON.stringify(ENS_DEF));})();
+const ensSave=()=>{try{localStorage.setItem('rv_ensayos',JSON.stringify(ENS));}catch(e){}};
+const ensUid=()=>'c'+Math.random().toString(36).slice(2,8);
+function ensTto(q){q=LBN(q||'');if(!q)return false;return TTO.some(t=>LBN(t.n).includes(q)||LBN(t.g||'').includes(q)||LBN(DRUGG[t.n]||'').includes(q));}
+function ensEval(k,S,R){
+  if(k.v==='man')return {st:'man',val:''};
+  if(k.v==='tto'){const has=ensTto(k.a);return {st:(k.op==='toma')===has?'ok':'no',val:has?'sí':'no'};}
+  const D=EVK[k.v];if(!D)return {st:'nd',val:''};let x;try{x=D[5](S,R);}catch(e){x=NaN;}
+  if(D[2]==='b'){if(x===undefined||x===null||(typeof x==='number'&&isNaN(x)))return {st:'nd',val:''};const b=!!x;return {st:(k.op==='si')===b?'ok':'no',val:b?'sí':'no'};}
+  if(!ok(x))return {st:'nd',val:''};const a=parseFloat(String(k.a).replace(',','.')),bb=parseFloat(String(k.b).replace(',','.'));
+  const r=k.op==='>='?x>=a:k.op==='>'?x>a:k.op==='<='?x<=a:k.op==='<'?x<a:k.op==='between'?x>=a&&x<=bb:false;
+  return {st:r?'ok':'no',val:f(x,D[3]==='%'||x<10?1:0)+(D[3]?' '+D[3]:'')};}
+function ensLabel(k){if(k.txt)return k.txt;if(k.v==='man')return '(criterio sin texto)';if(k.v==='tto')return (k.op==='toma'?'Toma ':'No toma ')+(k.a||'…');
+  const D=EVK[k.v];if(!D)return k.v;if(D[2]==='b')return (k.op==='no'?'Sin ':'')+D[1].toLowerCase().replace(/^./,m=>m.toUpperCase());
+  const op=(ENS_OPS.n.find(o=>o[0]===k.op)||['',''])[1];return `${D[1]} ${k.op==='between'?'entre '+k.a+' y '+k.b:op+' '+k.a}${D[3]?' '+D[3]:''}`;}
+function ensJudge(T,S,R){const rows=T.crit.map(k=>{const e=ensEval(k,S,R);
+  // Inclusión: cumple si ok. Exclusión: excluye si ok.
+  const res=k.t==='exc'?(e.st==='ok'?'bad':e.st==='no'?'good':e.st):(e.st==='ok'?'good':e.st==='no'?'bad':e.st);return {k,e,res};});
+  const bad=rows.filter(r=>r.res==='bad'),nd=rows.filter(r=>r.res==='nd'),man=rows.filter(r=>r.res==='man');
+  let v;if(!T.crit.length)v=['cn','Sin criterios'];else if(bad.length)v=['c2','No elegible'];else if(nd.length)v=['cw','Faltan datos'];else if(man.length)v=['c1','Posible candidato · comprobar '+man.length];else v=['c0','Cumple los criterios evaluables'];
+  return {rows,bad,nd,man,v};}
+function renderEns(S,R){const box=$('r_ens');if(!box)return;const B=[];R.ensB=B;
+  box.innerHTML=ENS.map((T,ti)=>{const J=ensJudge(T,S,R);
+    const icon={good:'✓',bad:'✗',nd:'?',man:'!'};const cls={good:'c0',bad:'c2',nd:'cw',man:'c1'};
+    const tab=t=>{const rs=J.rows.filter(r=>r.k.t===t);if(!rs.length)return `<div class="note">Sin criterios de ${t==='inc'?'inclusión':'exclusión'}.</div>`;
+      return `<div class="scroll"><table><thead><tr><th>${t==='inc'?'Criterio de inclusión':'Criterio de exclusión'}</th><th>Dato del paciente</th><th>Resultado</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${ensLabel(r.k)}</td><td>${r.e.val||'—'}</td><td>${chip(cls[r.res],icon[r.res]+' '+(r.res==='good'?(t==='inc'?'Cumple':'No presenta'):r.res==='bad'?(t==='inc'?'No cumple':'Excluye'):r.res==='nd'?'Falta el dato':'Comprobar'))}</td></tr>`).join('')}</tbody></table></div>`;};
+    if(T.crit.length)B.push(`${T.name}${T.code?' ('+T.code+')':''}: ${J.v[1].toLowerCase()}${J.bad.length?' ('+J.bad.map(r=>ensLabel(r.k)).join('; ')+')':''}${J.nd.length?'; faltan: '+J.nd.map(r=>ensLabel(r.k)).join('; '):''}.`);
+    return card(`${T.name}${T.code?' · '+T.code:''}`,`${T.crit.filter(k=>k.t==='inc').length} inclusión · ${T.crit.filter(k=>k.t==='exc').length} exclusión`,
+      `<div>${chip(J.v[0],J.v[1])}</div>${T.desc?`<p class="note">${T.desc.replace(/</g,'&lt;')}</p>`:''}${T.crit.length?'':'<p class="note">Criterios pendientes de introducir: ábrelo en «Criterios de los ensayos».</p>'}`+(T.crit.length?tab('inc')+tab('exc')+`<div class="note">✓ cumple · ✗ impide la inclusión · ? falta el dato en la calculadora · ! criterio que hay que comprobar en la historia clínica.</div>`:''));}).join('');}
+// Editor (no se reconstruye en cada recálculo para no perder el foco)
+function ensVarOpts(sel){const g={};EV.forEach(x=>{(g[x[4]]=g[x[4]]||[]).push(x);});
+  return Object.entries(g).map(([gn,l])=>`<optgroup label="${gn}">${l.map(x=>`<option value="${x[0]}"${x[0]===sel?' selected':''}>${x[1]}${x[3]&&x[2]==='n'?' ('+x[3]+')':''}</option>`).join('')}</optgroup>`).join('')+
+  `<optgroup label="Otros"><option value="tto"${sel==='tto'?' selected':''}>Tratamiento actual (fármaco o grupo)</option><option value="man"${sel==='man'?' selected':''}>Criterio de texto (comprobar manualmente)</option></optgroup>`;}
+function ensTypeOf(vk){return vk==='tto'?'tto':vk==='man'?'man':EVK[vk]?EVK[vk][2]:'n';}
+function renderEnsEd(){const box=$('ens_ed');if(!box)return;
+  box.innerHTML=ENS.map((T,ti)=>`<details class="ensT" ${T._open?'open':''} data-ti="${ti}"><summary><strong>${T.name.replace(/</g,'&lt;')}</strong> · ${T.crit.length} criterios</summary>
+   <div class="grid" style="margin-top:8px"><div class="fld"><label>Nombre</label><input type="text" data-ensf="name" data-ti="${ti}" value="${T.name.replace(/"/g,'&quot;')}"></div>
+   <div class="fld"><label>Código (NCT, EudraCT…)</label><input type="text" data-ensf="code" data-ti="${ti}" value="${(T.code||'').replace(/"/g,'&quot;')}"></div>
+   <div class="fld" style="grid-column:1/-1"><label>Descripción breve</label><input type="text" data-ensf="desc" data-ti="${ti}" value="${(T.desc||'').replace(/"/g,'&quot;')}" placeholder="Fármaco, población, centro, investigador…"></div></div>
+   <div class="scroll"><table class="ensC"><thead><tr><th>Tipo</th><th>Variable</th><th>Condición</th><th>Valor</th><th>Texto que se mostrará (opcional)</th><th></th></tr></thead><tbody>
+   ${T.crit.map((k,ki)=>{const ty=ensTypeOf(k.v);return `<tr><td><select data-ensc="t" data-ti="${ti}" data-ki="${ki}"><option value="inc"${k.t==='inc'?' selected':''}>Inclusión</option><option value="exc"${k.t==='exc'?' selected':''}>Exclusión</option></select></td>
+     <td><select data-ensc="v" data-ti="${ti}" data-ki="${ki}">${ensVarOpts(k.v)}</select></td>
+     <td><select data-ensc="op" data-ti="${ti}" data-ki="${ki}">${ENS_OPS[ty].map(o=>`<option value="${o[0]}"${o[0]===k.op?' selected':''}>${o[1]}</option>`).join('')}</select></td>
+     <td>${ty==='n'?`<input type="text" inputmode="decimal" style="width:70px" data-ensc="a" data-ti="${ti}" data-ki="${ki}" value="${k.a??''}">${k.op==='between'?` y <input type="text" inputmode="decimal" style="width:70px" data-ensc="b" data-ti="${ti}" data-ki="${ki}" value="${k.b??''}">`:''}`:ty==='tto'?`<input type="text" placeholder="p. ej. iSGLT2, finerenona" data-ensc="a" data-ti="${ti}" data-ki="${ki}" value="${(k.a||'').replace(/"/g,'&quot;')}">`:'—'}</td>
+     <td><input type="text" data-ensc="txt" data-ti="${ti}" data-ki="${ki}" value="${(k.txt||'').replace(/"/g,'&quot;')}" placeholder="${ty==='man'?'Escribe el criterio':ensLabel({...k,txt:''}).replace(/"/g,'&quot;')}"></td>
+     <td><button type="button" data-ensdel="${ki}" data-ti="${ti}" title="Quitar">×</button></td></tr>`;}).join('')}</tbody></table></div>
+   <div class="btns" style="margin-top:6px"><button type="button" data-ensadd="inc" data-ti="${ti}">+ Inclusión</button><button type="button" data-ensadd="exc" data-ti="${ti}">+ Exclusión</button></div></details>`).join('')+
+  `<div class="btns" style="margin-top:10px"><button type="button" id="ens_addT">+ Otro ensayo</button><button type="button" id="ens_exp">Exportar criterios</button><button type="button" id="ens_imp">Importar criterios</button><button type="button" id="ens_rst">Restablecer</button></div>
+   <div class="note" id="ens_msg" style="color:var(--warn,#a15c00)"></div>
+   <textarea class="out" id="ens_json" hidden rows="8" spellcheck="false" placeholder="Pega aquí el JSON de criterios y pulsa de nuevo «Importar criterios»"></textarea>`;}
+function ensChanged(rebuild){ensSave();if(rebuild)renderEnsEd();render();}
+document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#ens_ed'))return;const ti=+t.dataset.ti;
+  if(t.dataset.ensf){ENS[ti][t.dataset.ensf]=t.value;ensChanged(false);}
+  else if(t.dataset.ensc&&t.tagName==='INPUT'){ENS[ti].crit[+t.dataset.ki][t.dataset.ensc]=t.value;ensChanged(false);}},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#ens_ed'))return;const ti=+t.dataset.ti;
+  if(t.dataset.ensc&&t.tagName==='SELECT'){const k=ENS[ti].crit[+t.dataset.ki];k[t.dataset.ensc]=t.value;
+    if(t.dataset.ensc==='v'){k.op=ENS_OPS[ensTypeOf(k.v)][0][0];k.a='';k.b='';}ENS[ti]._open=true;ensChanged(true);}},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('ensT'))ENS[+d.dataset.ti]._open=d.open;},true);
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#ens_ed'))return;
+  if(t.dataset.ensadd){const ti=+t.dataset.ti;ENS[ti].crit.push({id:ensUid(),t:t.dataset.ensadd,v:'age',op:'>=',a:'',b:'',txt:''});ENS[ti]._open=true;ensChanged(true);}
+  else if(t.dataset.ensdel!==undefined){const ti=+t.dataset.ti;ENS[ti].crit.splice(+t.dataset.ensdel,1);ENS[ti]._open=true;ensChanged(true);}
+  else if(t.id==='ens_addT'){ENS.push({id:ensUid(),name:'Ensayo '+(ENS.length+1),code:'',desc:'',crit:[],_open:true});ensChanged(true);}
+  else if(t.id==='ens_exp'){const ta=$('ens_json');ta.hidden=false;ta.value=JSON.stringify(ENS.map(({_open,...x})=>x),null,1);ta.select();try{navigator.clipboard.writeText(ta.value);$('ens_msg').textContent='Criterios copiados al portapapeles. Puedes guardarlos o enviarlos.';}catch(err){$('ens_msg').textContent='Copia el texto del recuadro.';}}
+  else if(t.id==='ens_imp'){const ta=$('ens_json');if(ta.hidden||!ta.value.trim()){ta.hidden=false;ta.value='';ta.focus();return;}
+    try{const x=JSON.parse(ta.value);if(!Array.isArray(x))throw 0;ENS=x.map(T=>({id:T.id||ensUid(),name:T.name||'Ensayo',code:T.code||'',desc:T.desc||'',crit:(T.crit||[]).map(k=>({id:k.id||ensUid(),t:k.t==='exc'?'exc':'inc',v:k.v||'man',op:k.op||'',a:k.a??'',b:k.b??'',txt:k.txt||''}))}));ensChanged(true);}catch(err){$('ens_msg').textContent='El texto pegado no es un JSON de criterios válido.';}}
+  else if(t.id==='ens_rst'){if(t.dataset.armed!=='1'){t.dataset.armed='1';t.textContent='Pulsa otra vez para borrar los criterios';setTimeout(()=>{if(t.isConnected){t.dataset.armed='';t.textContent='Restablecer';}},4000);return;}
+    ENS=JSON.parse(JSON.stringify(ENS_DEF));try{localStorage.removeItem('rv_ensayos');}catch(err){}ensChanged(true);}});
+
+renderEnsEd();
 function renderLip(S,R){
   $('r_liptx').innerHTML=renderLipTx(S,R);let h='';const tg=S.tg;
   const apob=v('apob'),apoa1=v('apoa1'),vldl=v('vldl');
@@ -3019,6 +3145,7 @@ function briefText(t){const S=window.__S||{},R=window.__R||{};const P=[];
     if(E.dx.length)P.push('Diagnósticos: '+bJoin(E.dx.map(d=>bLc(d.t)))+'.');else P.push('Sin hallazgos patológicos.');
     if(E.lvh)P.push('Criterios de HVI: '+bJoin(E.lvhBy)+'.');
     const rc=bRec('r_ecg','Recomendación');if(rc)P.push(rc);break;}
+  case 'ens':{if(R.ensB&&R.ensB.length)P.push('Cribado de ensayos clínicos: '+R.ensB.join(' '));else P.push('Sin datos: no hay criterios de ensayos clínicos introducidos.');break;}
   case 'infl':{const I=R.infl;if(!I)break;if(R.inflB&&R.inflB.length)P.push(...R.inflB);else P.push('Sin marcadores de inflamación introducidos.');if(R.inflRec&&R.inflRec.length)P.push('Recomendaciones: '+R.inflRec.map(x=>x.replace(/<[^>]+>/g,'')).join(' '));break;}
   case 'uri':{if(R.uriB&&R.uriB.length)P.push(...R.uriB);else P.push('Sin datos de orina.');break;}
   case 'life':{
