@@ -62,6 +62,7 @@ select{font-family:var(--body)}
 .widehead button{padding:4px 10px;font-size:12px}
 .hvitag{display:inline-block;font-family:var(--body);font-weight:700;font-size:10.5px;line-height:1.5;border-radius:4px;padding:0 5px;margin-left:4px;background:var(--high-soft);color:var(--high);vertical-align:1px;white-space:nowrap}
 .fld.hvi input{border-color:var(--high);box-shadow:inset 3px 0 0 var(--high)}
+.ecgnorm{width:100%;font-size:13px;margin-bottom:10px}.ecgnorm td,.ecgnorm th{white-space:normal;vertical-align:top;padding:6px 6px}.ecgnorm td:nth-child(2),.ecgnorm td:nth-child(3){width:26%}
 .ecgms{display:block;font-size:12px;color:var(--muted);margin-top:2px;min-height:1em}
 .chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--body);font-weight:700;font-size:12px;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .c0{background:var(--ok-soft);color:var(--ok)} .c1{background:var(--high-soft);color:var(--high)} .c2{background:var(--crit-soft);color:var(--crit)} .c3{background:var(--ext-soft);color:var(--ext)} .cw{background:var(--warn-soft);color:var(--warn)} .cn{background:var(--sunken);color:var(--muted);border:1px solid var(--line)}
@@ -394,6 +395,7 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
       <section class="card box ecg-hvi"><h2>Voltajes del QRS · criterios de HVI <span class="ref">mm medidos en el papel</span></h2><p class="note"><span class="hvitag">HVI</span> Campos que entran en los criterios de hipertrofia ventricular izquierda; la etiqueta indica en cuál. Los mm se corrigen según la calibración (estándar 10 mm = 1 mV).</p><div class="grid" id="f_ecg2"></div></section>
       <section class="card box"><h2>Onda P y ventrículo derecho <span class="ref">mm medidos en el papel</span></h2><div class="grid" id="f_ecg2b"></div></section>
       <section class="card box"><h2>Morfología y repolarización</h2><div class="grid" id="f_ecg3"></div><div class="checks" id="f_ecg_cb"></div></section>
+      <section class="card box"><h2>Valores normales <span class="ref" id="ecgNormRef"></span></h2><div id="ecgNorm"></div></section>
     </div>
     <div class="col" id="r_ecg"></div>
   </div>
@@ -1909,6 +1911,24 @@ function ecgCalc(S,R){const E={},X=S.sex;
   if(typeof document!=='undefined'){const put2=(id,t)=>{const e=$('cv_'+id);if(e)e.textContent=t;};
     [['ecg_rr',ok(E.rr)?`= ${f(E.rr)} ms · ${f(E.fcRR)} lpm`:''],['ecg_prm',ok(E.pr)?`= ${f(E.pr)} ms`:''],['ecg_qrsm',ok(E.qrs)?`= ${f(E.qrs)} ms`:''],['ecg_qtm',ok(E.qt)?`= ${f(E.qt)} ms`:''],['ecg_pdm',ok(E.pd)?`= ${f(E.pd)} ms`:''],['ecg_ptfw',ok(ms('ecg_ptfw'))?`= ${f(ms('ecg_ptfw'))} ms`+(ok(E.ptf)?` · PTF ${f(E.ptf)} mm·ms`:''):'']].forEach(([i,t])=>put2(i,t));
     VOLT.forEach(i=>put2(i,gain!==10&&ok(v(i))?`= ${f(n(i),1)} mm a 10 mm/mV (${f(n(i)/10,2)} mV)`:ok(v(i))?`${f(n(i)/10,2)} mV`:''));
+    const nb=$('ecgNorm');if(nb){const mmT=x=>{const y=x*spd/1000;return (Math.round(y*10)/10).toLocaleString('es-ES');};
+      const vT=x=>(Math.round(x*gain/10*10)/10).toLocaleString('es-ES');const rg=(a,b)=>a!=null&&b!=null?`${mmT(a)}-${mmT(b)}`:a!=null?mmT(a):mmT(b);
+      const T=[
+        ['Intervalo R-R (FC 60-100 lpm)','600-1.000 ms',rg(600,1000)+' mm',`FC = ${f(60*spd)} / R-R en mm = ${f(60*spd/5)} / cuadros grandes`],
+        ['Onda P (duración)','<120 ms','<'+mmT(120)+' mm','≥120 ms: crecimiento auricular izquierdo'],
+        ['Intervalo PR','120-200 ms',rg(120,200)+' mm','<120 ms: PR corto (preexcitación); >200 ms: BAV de 1.er grado'],
+        ['QRS (duración)','<110 ms','<'+mmT(110)+' mm',`110-119 ms (${rg(110,120)} mm): bloqueo incompleto; ≥120 ms (≥${mmT(120)} mm): bloqueo completo`],
+        ['Onda Q patológica','≥40 ms','≥'+mmT(40)+' mm','o profundidad ≥25 % de la R siguiente'],
+        ['QT medido (a 60 lpm)','≈350-440 ms',rg(350,440)+' mm','Depende de la FC: usar el QTc'],
+        ['QTc','<450 ms (V) · <460 ms (M)','—','≥500 ms: alto riesgo; ≤360 ms: QTc corto'],
+        ['Eje del QRS','−30° a +90°','—','<−30°: desviación izquierda; >+90°: desviación derecha']];
+      const V=[['Onda P en II (amplitud)','<0,25 mV','<'+vT(2.5)+' mm','≥0,25 mV: crecimiento auricular derecho'],
+        ['Sokolow-Lyon (SV1 + RV5/V6)','<3,5 mV','<'+vT(35)+' mm',''],['R en aVL','<1,1 mV','<'+vT(11)+' mm',''],
+        ['Cornell (RaVL + SV3)','≤2,8 mV (V) · ≤2,0 mV (M)','≤'+vT(28)+' / ≤'+vT(20)+' mm',''],['Peguero (SD + SV4)','<2,8 mV (V) · <2,3 mV (M)','<'+vT(28)+' / <'+vT(23)+' mm',''],
+        ['Bajo voltaje (QRS)','<0,5 mV miembros · <1,0 mV precordiales','<'+vT(5)+' / <'+vT(10)+' mm','Por debajo de estos valores']];
+      const tb=(h,rows)=>`<table class="ecgnorm"><thead><tr><th>${h}</th><th>Normal</th><th>En el papel</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}${r[3]?`<span class="ecgms">${r[3]}</span>`:''}</td><td>${r[1]}</td><td><strong>${r[2]}</strong></td></tr>`).join('')}</tbody></table>`;
+      nb.innerHTML=tb('Tiempos (a '+spd+' mm/s)',T)+tb('Voltajes (a '+gain+' mm/mV)',V)+`<p class="note">A ${spd} mm/s: 1 mm = ${f(1000/spd)} ms y 1 cuadro grande (5 mm) = ${f(5000/spd)} ms. A ${gain} mm/mV: 1 mm = ${(Math.round(100/gain)/100).toLocaleString('es-ES')} mV. Los mm se recalculan al cambiar la velocidad o la calibración. V: varón; M: mujer.</p>`;
+      const nr=$('ecgNormRef');if(nr)nr.textContent=`${spd} mm/s · ${gain} mm/mV`;}
     const pp=$('ecgPaper');if(pp)pp.textContent=`1 mm (cuadrito pequeño) = ${f(1000/spd)} ms; 5 mm (cuadro grande) = ${f(5000/spd)} ms. ${gain===10?'10 mm = 1 mV.':`Calibración ${gain} mm/mV: los voltajes se multiplican por ${f(10/gain,1)} para aplicar los criterios.`}`;}E.ax=n('ecg_eje');E.av=s('ecg_av');E.morf=s('ecg_morf');
   E.any=!!E.rit||[E.fc,E.pr,E.qrs,E.qt,E.ax].some(ok)||!!E.av||['ecg_sv1','ecg_rv5','ecg_ravl','ecg_sv3','ecg_sd','ecg_pdm','ecg_p2','ecg_rr'].some(i=>ok(v(i)))||['ecg_q','ecg_ste','ecg_std','ecg_tneg','ecg_strain','ecg_lowv','ecg_delta','ecg_brug'].some(c);
   if(ok(E.qt)&&ok(E.fc)&&E.fc>0){const RR=60/E.fc;E.qtcB=E.qt/Math.sqrt(RR);E.qtcF=E.qt/Math.cbrt(RR);E.qtcFr=E.qt+154*(1-RR);E.qtcH=E.qt+1.75*(E.fc-60);E.qtc=E.qtcF;
