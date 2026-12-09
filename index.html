@@ -1920,7 +1920,9 @@ function ecgCalc(S,R){const E={},X=S.sex;
         ['QRS (duración)','<110 ms','<'+mmT(110)+' mm',`110-119 ms (${rg(110,120)} mm): bloqueo incompleto; ≥120 ms (≥${mmT(120)} mm): bloqueo completo`],
         ['Onda Q patológica','≥40 ms','≥'+mmT(40)+' mm','o profundidad ≥25 % de la R siguiente'],
         ['QT medido (a 60 lpm)','≈350-440 ms',rg(350,440)+' mm','Depende de la FC: usar el QTc'],
-        ['QTc','<450 ms (V) · <460 ms (M)','—','≥500 ms: alto riesgo; ≤360 ms: QTc corto'],
+        ['QTc (cualquier fórmula)','<450 ms (V) · <460 ms (M)','— (calculado)','>360 ms. ≥500 ms: alto riesgo; ≤360 ms: QTc corto'],
+        ['· Fridericia','QT / ∛RR','—','De referencia; RR en segundos'],['· Bazett','QT / √RR','—','Imprecisa con FC <60 o >90 lpm'],
+        ['· Framingham','QT + 154 × (1 − RR)','—','RR en segundos'],['· Hodges','QT + 1,75 × (FC − 60)','—',''],['· Rautaharju','QT × (120 + FC) / 180','—',''],
         ['Eje del QRS','−30° a +90°','—','<−30°: desviación izquierda; >+90°: desviación derecha']];
       const V=[['Onda P en II (amplitud)','<0,25 mV','<'+vT(2.5)+' mm','≥0,25 mV: crecimiento auricular derecho'],
         ['Sokolow-Lyon (SV1 + RV5/V6)','<3,5 mV','<'+vT(35)+' mm',''],['R en aVL','<1,1 mV','<'+vT(11)+' mm',''],
@@ -1931,8 +1933,8 @@ function ecgCalc(S,R){const E={},X=S.sex;
       const nr=$('ecgNormRef');if(nr)nr.textContent=`${spd} mm/s · ${gain} mm/mV`;}
     const pp=$('ecgPaper');if(pp)pp.textContent=`1 mm (cuadrito pequeño) = ${f(1000/spd)} ms; 5 mm (cuadro grande) = ${f(5000/spd)} ms. ${gain===10?'10 mm = 1 mV.':`Calibración ${gain} mm/mV: los voltajes se multiplican por ${f(10/gain,1)} para aplicar los criterios.`}`;}E.ax=n('ecg_eje');E.av=s('ecg_av');E.morf=s('ecg_morf');
   E.any=!!E.rit||[E.fc,E.pr,E.qrs,E.qt,E.ax].some(ok)||!!E.av||['ecg_sv1','ecg_rv5','ecg_ravl','ecg_sv3','ecg_sd','ecg_pdm','ecg_p2','ecg_rr'].some(i=>ok(v(i)))||['ecg_q','ecg_ste','ecg_std','ecg_tneg','ecg_strain','ecg_lowv','ecg_delta','ecg_brug'].some(c);
-  if(ok(E.qt)&&ok(E.fc)&&E.fc>0){const RR=60/E.fc;E.qtcB=E.qt/Math.sqrt(RR);E.qtcF=E.qt/Math.cbrt(RR);E.qtcFr=E.qt+154*(1-RR);E.qtcH=E.qt+1.75*(E.fc-60);E.qtc=E.qtcF;
-    const lim=X==='f'?460:450;E.qtLim=lim;E.qtCat=E.qtc>=500?3:E.qtc>=lim?2:E.qtc<=360?1:0;}
+  if(ok(E.qt)&&ok(E.fc)&&E.fc>0){const RR=60/E.fc;E.qtcB=E.qt/Math.sqrt(RR);E.qtcF=E.qt/Math.cbrt(RR);E.qtcFr=E.qt+154*(1-RR);E.qtcH=E.qt+1.75*(E.fc-60);E.qtcR=E.qt*(120+E.fc)/180;E.qtc=E.qtcF;E.rrS=RR;
+    const lim=X==='f'?460:450;E.qtLim=lim;E.sexLbl=X==='f'?'mujer':X==='m'?'varón':'varón (sin sexo indicado)';E.qtCat=E.qtc>=500?3:E.qtc>=lim?2:E.qtc<=360?1:0;}
   const sv1=n('ecg_sv1'),rv5=n('ecg_rv5'),rv6=n('ecg_rv6'),ravl=n('ecg_ravl'),sv3=n('ecg_sv3'),sv4=n('ecg_sv4'),sd=n('ecg_sd'),rv1=n('ecg_rv1'),sv56=n('ecg_sv56');
   const L=[],by=[];
   if(ok(sv1)&&(ok(rv5)||ok(rv6))){E.sok=sv1+Math.max(rv5||0,rv6||0);L.push(['Sokolow-Lyon (SV1 + RV5/V6)',f(E.sok,1)+' mm','≥35 mm',E.sok>=35]);if(E.sok>=35)by.push('Sokolow-Lyon');}
@@ -1987,7 +1989,14 @@ function renderEcg(S,R){const E=R.ecg;let h='';
   if(!E||!E.any){$('r_ecg').innerHTML=card('Interpretación del ECG','','<div class="note">Introduce las mediciones del ECG: ritmo, frecuencia, intervalos, eje y voltajes.</div>');return;}
   const rows=[E.rit?['Ritmo',{sin:'Sinusal',fa:'Fibrilación auricular',flut:'Flúter auricular',mp:'Marcapasos',otro:'Otro'}[E.rit]]:null,ok(E.fc)?['Frecuencia',f(E.fc)+' lpm']:null,ok(E.pr)?['PR',f(E.pr)+' ms']:null,ok(E.qrs)?['QRS',f(E.qrs)+' ms']:null,ok(E.ax)?['Eje',f(E.ax)+'°']:null];
   h+=card('Ritmo, conducción y eje','AHA/ACCF/HRS 2009',kv(rows));
-  if(ok(E.qtc))h+=card('Intervalos y QTc','',`<div class="big">${f(E.qtc)} <small>ms (Fridericia)</small></div><div>${chip(['c0','cw','c1','c2'][E.qtCat],['Normal','QTc corto','QTc prolongado','QTc ≥500 ms'][E.qtCat])}</div>`+kv([['QT medido',f(E.qt)+' ms'],['Bazett',f(E.qtcB)+' ms'],['Framingham',f(E.qtcFr)+' ms'],['Hodges',f(E.qtcH)+' ms'],['Límite (sexo)','<'+E.qtLim+' ms']])+(E.fc>90||E.fc<60?'<div class="note">Con frecuencias <60 o >90 lpm, Bazett corrige mal; se usa Fridericia.</div>':''));
+  if(ok(E.qtc)){const lim=E.qtLim,cat=x=>x>=500?3:x>=lim?2:x<=360?1:0,mmq=x=>(Math.round(x*E.spd/100)/10).toLocaleString('es-ES');
+    const QF=[['Fridericia','QT / ∛RR',E.qtcF,'De referencia (ESC); fiable en un rango amplio de FC'],['Bazett','QT / √RR',E.qtcB,(E.fc<60||E.fc>90)?'Corrige mal con FC <60 o >90 lpm (sobrecorrige en taquicardia)':'La más usada; válida con FC 60-90 lpm'],
+      ['Framingham','QT + 154 × (1 − RR)',E.qtcFr,'Lineal; buena con FC altas'],['Hodges','QT + 1,75 × (FC − 60)',E.qtcH,'Lineal; buena con FC altas'],['Rautaharju','QT × (120 + FC) / 180',E.qtcR,'Recomendada por AHA/ACCF/HRS 2009 como alternativa lineal']];
+    const lab=['Normal','QTc corto','Prolongado','≥500 ms'],cl=['c0','cw','c1','c2'];
+    h+=card('Intervalos y QTc','AHA/ACCF/HRS 2009 · ESC 2022',`<div class="big">${f(E.qtc)} <small>ms (Fridericia)</small></div><div>${chip(cl[E.qtCat],lab[E.qtCat])}</div>`+
+      kv([['QT medido',f(E.qt)+' ms ('+mmq(E.qt)+' mm)'],['Frecuencia · RR',f(E.fc)+' lpm · '+f(E.rrS*1000)+' ms']])+
+      `<div class="scroll"><table class="ecgnorm"><thead><tr><th>Fórmula</th><th>QTc</th><th>Normal</th><th>Resultado</th></tr></thead><tbody>${QF.map(q=>`<tr><td><strong>${q[0]}</strong><span class="ecgms">${q[1]} · ${q[3]}</span></td><td><strong>${f(q[2])} ms</strong></td><td>${'≥361 y <'+lim} ms<span class="ecgms">${E.sexLbl}</span></td><td>${chip(cl[cat(q[2])],lab[cat(q[2])])}</td></tr>`).join('')}</tbody></table></div>`+
+      `<p class="note">Normal: QTc <450 ms en varones y <460 ms en mujeres; ≤360 ms, QTc corto; ≥500 ms, alto riesgo de torsade de pointes. Síndrome de QT largo probable con QTc ≥480 ms (≥460 ms con síncope arrítmico; ESC 2022). RR en segundos. ${E.qrs>=120?'Con QRS ≥120 ms el QT se sobrestima: valorar el JT (QT − QRS) o el QTc ajustado.':''}</p>`);}
   if(E.lvhRows.length||E.rvh!=null||E.lae||E.rae)h+=card('Hipertrofia y crecimiento de cavidades','',(E.lvhRows.length?`<div class="scroll"><table><thead><tr><th>Criterio de HVI</th><th>Valor</th><th>Umbral</th><th></th></tr></thead><tbody>${E.lvhRows.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]?chip('c1','Cumple'):chip('c0','No')}</td></tr>`).join('')}</tbody></table></div>`:'')+kv([E.rvh!=null?['Crecimiento VD (RV1 + SV5/V6)',f(E.rvhV,1)+' mm'+(E.rvh?' · >10,5 mm':' · normal')]:null,E.lae?['Aurícula izquierda','P ≥120 ms o fuerza terminal en V1 ≥40 mm·ms']:null,E.rae?['Aurícula derecha','P en II ≥2,5 mm']:null]));
   h+=card('Diagnósticos electrocardiográficos','',E.dx.length?`<ul class="reasons">${E.dx.map(d=>`<li>${chip(['c0','cw','c1','c3'][d.lvl],d.t)}<span class="sr">:</span> ${d.m}</li>`).join('')}</ul>`:'<div class="note">ECG sin hallazgos patológicos con las mediciones introducidas.</div>');
   const fx=[];if(E.qtCat>=2&&E.qtDrugs.length)fx.push('Fármacos del tratamiento actual que pueden alargar el QT: '+E.qtDrugs.join(', ')+'.');
