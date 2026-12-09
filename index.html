@@ -60,6 +60,9 @@ select{font-family:var(--body)}
 .sum.wide .s{font-size:13.5px;color:var(--ink);line-height:1.55;max-width:110ch}
 .widehead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .widehead button{padding:4px 10px;font-size:12px}
+.hvitag{display:inline-block;font-family:var(--body);font-weight:700;font-size:10.5px;line-height:1.5;border-radius:4px;padding:0 5px;margin-left:4px;background:var(--high-soft);color:var(--high);vertical-align:1px;white-space:nowrap}
+.fld.hvi input{border-color:var(--high);box-shadow:inset 3px 0 0 var(--high)}
+.ecgms{display:block;font-size:12px;color:var(--muted);margin-top:2px;min-height:1em}
 .chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--body);font-weight:700;font-size:12px;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .c0{background:var(--ok-soft);color:var(--ok)} .c1{background:var(--high-soft);color:var(--high)} .c2{background:var(--crit-soft);color:var(--crit)} .c3{background:var(--ext-soft);color:var(--ext)} .cw{background:var(--warn-soft);color:var(--warn)} .cn{background:var(--sunken);color:var(--muted);border:1px solid var(--line)}
 /* Pestañas */
@@ -385,8 +388,11 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
   <!-- ECG -->
   <div class="panel" data-tab="ecg" hidden>
     <div class="col">
-      <section class="card box"><h2>Ritmo, frecuencia e intervalos <span class="ref">AHA/ACCF/HRS 2009</span></h2><div data-scl="ecg"></div><p class="note">Sexo y edad se toman de la banda superior; el tratamiento actual, de la pestaña Tratamiento.</p><div class="grid" id="f_ecg1"></div></section>
-      <section class="card box"><h2>Onda P y voltajes del QRS <span class="ref">mm (10 mm = 1 mV)</span></h2><div class="grid" id="f_ecg2"></div></section>
+      <section class="card box"><h2>Ritmo, frecuencia e intervalos <span class="ref">AHA/ACCF/HRS 2009</span></h2><div data-scl="ecg"></div><p class="note">Sexo y edad se toman de la banda superior; el tratamiento actual, de la pestaña Tratamiento.</p>
+        <div class="grid" id="f_ecg0"></div><p class="note" id="ecgPaper"></p>
+        <div class="grid" id="f_ecg1"></div><p class="note">Los intervalos se miden en milímetros (cuadritos pequeños) del papel; la calculadora los convierte a ms con la velocidad indicada. La frecuencia puede escribirse directamente o calcularse desde el intervalo R-R.</p></section>
+      <section class="card box ecg-hvi"><h2>Voltajes del QRS · criterios de HVI <span class="ref">mm medidos en el papel</span></h2><p class="note"><span class="hvitag">HVI</span> Campos que entran en los criterios de hipertrofia ventricular izquierda; la etiqueta indica en cuál. Los mm se corrigen según la calibración (estándar 10 mm = 1 mV).</p><div class="grid" id="f_ecg2"></div></section>
+      <section class="card box"><h2>Onda P y ventrículo derecho <span class="ref">mm medidos en el papel</span></h2><div class="grid" id="f_ecg2b"></div></section>
       <section class="card box"><h2>Morfología y repolarización</h2><div class="grid" id="f_ecg3"></div><div class="checks" id="f_ecg_cb"></div></section>
     </div>
     <div class="col" id="r_ecg"></div>
@@ -805,18 +811,30 @@ put('f_abcd',[
   {t:'s',id:'ab_du',l:'Duración',o:[['','—'],['2','≥60 min (2)'],['1','10-59 min (1)'],['0','<10 min (0)']]}
 ],'cv');
 put('f_mrs',[{t:'s',id:'mrs',l:'Situación funcional actual',o:[['','—'],['0','0 · Sin síntomas'],['1','1 · Síntomas sin discapacidad significativa'],['2','2 · Discapacidad leve, autónomo'],['3','3 · Discapacidad moderada, camina sin ayuda'],['4','4 · Discapacidad moderada-grave, no camina sin ayuda'],['5','5 · Discapacidad grave, encamado'],['6','6 · Fallecido']]}],'cv');
+const HT=(...x)=>x.map(t=>`<span class="hvitag">${t}</span>`).join('');
+put('f_ecg0',[
+  {t:'s',id:'ecg_spd',l:'Velocidad del papel',o:[['25','25 mm/s (estándar)'],['50','50 mm/s']]},
+  {t:'s',id:'ecg_gain',l:'Calibración (voltaje)',o:[['10','10 mm = 1 mV (estándar)'],['5','5 mm = 1 mV (mitad)'],['20','20 mm = 1 mV (doble)']]}
+],'ecg');
 put('f_ecg1',[
   {t:'s',id:'ecg_rit',l:'Ritmo',o:[['','—'],['sin','Sinusal'],['fa','Fibrilación auricular'],['flut','Flúter auricular'],['mp','Ritmo de marcapasos'],['otro','Otro ritmo']]},
-  {id:'ecg_fc',l:'Frecuencia cardiaca',u:'lpm'},{id:'ecg_pr',l:'Intervalo PR',u:'ms'},{id:'ecg_qrs',l:'Duración del QRS',u:'ms'},
-  {id:'ecg_qt',l:'Intervalo QT medido',u:'ms'},{id:'ecg_eje',l:'Eje del QRS',u:'grados'},
+  {id:'ecg_fc',l:'Frecuencia cardiaca',u:'lpm'},{id:'ecg_rr',l:'o intervalo R-R',u:'mm'},
+  {id:'ecg_prm',l:'Intervalo PR',u:'mm'},{id:'ecg_qrsm',l:'Duración del QRS'+HT('Producto de Cornell'),u:'mm'},
+  {id:'ecg_qtm',l:'Intervalo QT medido',u:'mm'},{id:'ecg_eje',l:'Eje del QRS',u:'grados'},
   {t:'s',id:'ecg_av',l:'Bloqueo AV de 2.º o 3.er grado',o:[['','No'],['m1','2.º grado Mobitz I (Wenckebach)'],['m2','2.º grado Mobitz II'],['21','2.º grado 2:1'],['hg','Avanzado o de alto grado'],['3','3.er grado (completo)']]}
 ],'ecg');
 put('f_ecg2',[
-  {id:'ecg_pd',l:'Duración de la P',u:'ms'},{id:'ecg_p2',l:'Amplitud de la P en II',u:'mm'},{id:'ecg_ptf',l:'Fuerza terminal de la P en V1',u:'mm·ms'},
-  {id:'ecg_sv1',l:'S en V1',u:'mm'},{id:'ecg_rv5',l:'R en V5',u:'mm'},{id:'ecg_rv6',l:'R en V6',u:'mm'},
-  {id:'ecg_ravl',l:'R en aVL',u:'mm'},{id:'ecg_sv3',l:'S en V3',u:'mm'},{id:'ecg_sv4',l:'S en V4',u:'mm'},
-  {id:'ecg_sd',l:'S más profunda (cualquier derivación)',u:'mm'},{id:'ecg_rv1',l:'R en V1',u:'mm'},{id:'ecg_sv56',l:'S en V5 o V6 (la mayor)',u:'mm'}
+  {id:'ecg_sv1',l:'S en V1'+HT('Sokolow'),u:'mm'},{id:'ecg_rv5',l:'R en V5'+HT('Sokolow'),u:'mm'},{id:'ecg_rv6',l:'R en V6'+HT('Sokolow'),u:'mm'},
+  {id:'ecg_ravl',l:'R en aVL'+HT('Cornell','R aVL'),u:'mm'},{id:'ecg_sv3',l:'S en V3'+HT('Cornell'),u:'mm'},{id:'ecg_sv4',l:'S en V4'+HT('Peguero'),u:'mm'},
+  {id:'ecg_sd',l:'S más profunda (cualquier derivación)'+HT('Peguero'),u:'mm'}
 ],'ecg');
+put('f_ecg2b',[
+  {id:'ecg_pdm',l:'Duración de la P',u:'mm'},{id:'ecg_p2',l:'Amplitud de la P en II',u:'mm'},
+  {id:'ecg_ptfa',l:'P en V1: profundidad de la porción negativa',u:'mm'},{id:'ecg_ptfw',l:'P en V1: duración de la porción negativa',u:'mm'},
+  {id:'ecg_rv1',l:'R en V1',u:'mm'},{id:'ecg_sv56',l:'S en V5 o V6 (la mayor)',u:'mm'}
+],'ecg');
+['ecg_sv1','ecg_rv5','ecg_rv6','ecg_ravl','ecg_sv3','ecg_sv4','ecg_sd','ecg_qrsm'].forEach(id=>{const e=$(id);if(e)e.closest('.fld').classList.add('hvi');});
+['ecg_rr','ecg_prm','ecg_qrsm','ecg_qtm','ecg_pdm','ecg_ptfw','ecg_sv1','ecg_rv5','ecg_rv6','ecg_ravl','ecg_sv3','ecg_sv4','ecg_sd','ecg_p2','ecg_ptfa','ecg_rv1','ecg_sv56'].forEach(id=>{const e=$(id);if(e)e.closest('.fld').insertAdjacentHTML('beforeend',`<span class="ecgms" id="cv_${id}"></span>`);});
 put('f_ecg3',[{t:'s',id:'ecg_morf',l:'Morfología del QRS ancho',o:[['','—'],['brd','Bloqueo de rama derecha'],['bri','Bloqueo de rama izquierda'],['inesp','Trastorno inespecífico de la conducción']]}],'ecg');
 put('f_ecg_cb',[{t:'c',id:'ecg_q',l:'Ondas Q patológicas'},{t:'c',id:'ecg_ste',l:'Elevación del ST'},{t:'c',id:'ecg_std',l:'Descenso del ST'},{t:'c',id:'ecg_tneg',l:'Ondas T negativas'},{t:'c',id:'ecg_strain',l:'Patrón de sobrecarga (ST-T en V5-V6)'},{t:'c',id:'ecg_lowv',l:'Bajo voltaje (<5 mm en miembros o <10 mm en precordiales)'},{t:'c',id:'ecg_delta',l:'Onda delta (preexcitación)'},{t:'c',id:'ecg_brug',l:'Patrón de Brugada tipo 1'}],'ecg');
 put('d_infl',[
@@ -1880,9 +1898,19 @@ function renderCv(S,R){const C=R.cv,V=R.vasc;let h='';
 // ===== ECG: diagnósticos a partir de las mediciones =====
 const QTDRUG=/amiodarona|dronedarona|sotalol|flecainida|propafenona|haloperidol|citalopram|escitalopram|domperidona|ondansetr|azitromicina|claritromicina|eritromicina|levofloxacino|moxifloxacino|hidroxicloroquina|metadona|quetiapina|tiorida/i;
 const BRADYDRUG=/bisoprolol|carvedilol|metoprolol|atenolol|nebivolol|propranolol|verapamilo|diltiazem|digoxina|ivabradina|amiodarona|dronedarona|sotalol/i;
-function ecgCalc(S,R){const E={},X=S.sex;const n=id=>v(id);
-  E.rit=s('ecg_rit');E.af=E.rit==='fa'||E.rit==='flut';E.fc=n('ecg_fc');E.pr=n('ecg_pr');E.qrs=n('ecg_qrs');E.qt=n('ecg_qt');E.ax=n('ecg_eje');E.av=s('ecg_av');E.morf=s('ecg_morf');
-  E.any=!!E.rit||[E.fc,E.pr,E.qrs,E.qt,E.ax].some(ok)||!!E.av||['ecg_sv1','ecg_rv5','ecg_ravl','ecg_sv3','ecg_sd','ecg_pd','ecg_p2'].some(i=>ok(n(i)))||['ecg_q','ecg_ste','ecg_std','ecg_tneg','ecg_strain','ecg_lowv','ecg_delta','ecg_brug'].some(c);
+function ecgCalc(S,R){const E={},X=S.sex;
+  const spd=+(s('ecg_spd')||25)||25,gain=+(s('ecg_gain')||10)||10;E.spd=spd;E.gain=gain;
+  const VOLT=new Set(['ecg_sv1','ecg_rv5','ecg_rv6','ecg_ravl','ecg_sv3','ecg_sv4','ecg_sd','ecg_rv1','ecg_sv56','ecg_p2','ecg_ptfa']);
+  const n=id=>{const x=v(id);return ok(x)&&VOLT.has(id)?x*10/gain:x;};const ms=id=>{const x=v(id);return ok(x)?x*1000/spd:NaN;};
+  E.rr=ms('ecg_rr');E.fcRR=ok(E.rr)&&E.rr>0?60000/E.rr:NaN;
+  E.rit=s('ecg_rit');E.af=E.rit==='fa'||E.rit==='flut';E.fc=ok(v('ecg_fc'))?v('ecg_fc'):E.fcRR;E.pr=ms('ecg_prm');E.qrs=ms('ecg_qrsm');E.qt=ms('ecg_qtm');E.pd=ms('ecg_pdm');
+  E.ptf=ok(v('ecg_ptfa'))&&ok(v('ecg_ptfw'))?n('ecg_ptfa')*ms('ecg_ptfw'):NaN;
+  // conversiones visibles bajo cada campo
+  if(typeof document!=='undefined'){const put2=(id,t)=>{const e=$('cv_'+id);if(e)e.textContent=t;};
+    [['ecg_rr',ok(E.rr)?`= ${f(E.rr)} ms · ${f(E.fcRR)} lpm`:''],['ecg_prm',ok(E.pr)?`= ${f(E.pr)} ms`:''],['ecg_qrsm',ok(E.qrs)?`= ${f(E.qrs)} ms`:''],['ecg_qtm',ok(E.qt)?`= ${f(E.qt)} ms`:''],['ecg_pdm',ok(E.pd)?`= ${f(E.pd)} ms`:''],['ecg_ptfw',ok(ms('ecg_ptfw'))?`= ${f(ms('ecg_ptfw'))} ms`+(ok(E.ptf)?` · PTF ${f(E.ptf)} mm·ms`:''):'']].forEach(([i,t])=>put2(i,t));
+    VOLT.forEach(i=>put2(i,gain!==10&&ok(v(i))?`= ${f(n(i),1)} mm a 10 mm/mV (${f(n(i)/10,2)} mV)`:ok(v(i))?`${f(n(i)/10,2)} mV`:''));
+    const pp=$('ecgPaper');if(pp)pp.textContent=`1 mm (cuadrito pequeño) = ${f(1000/spd)} ms; 5 mm (cuadro grande) = ${f(5000/spd)} ms. ${gain===10?'10 mm = 1 mV.':`Calibración ${gain} mm/mV: los voltajes se multiplican por ${f(10/gain,1)} para aplicar los criterios.`}`;}E.ax=n('ecg_eje');E.av=s('ecg_av');E.morf=s('ecg_morf');
+  E.any=!!E.rit||[E.fc,E.pr,E.qrs,E.qt,E.ax].some(ok)||!!E.av||['ecg_sv1','ecg_rv5','ecg_ravl','ecg_sv3','ecg_sd','ecg_pdm','ecg_p2','ecg_rr'].some(i=>ok(v(i)))||['ecg_q','ecg_ste','ecg_std','ecg_tneg','ecg_strain','ecg_lowv','ecg_delta','ecg_brug'].some(c);
   if(ok(E.qt)&&ok(E.fc)&&E.fc>0){const RR=60/E.fc;E.qtcB=E.qt/Math.sqrt(RR);E.qtcF=E.qt/Math.cbrt(RR);E.qtcFr=E.qt+154*(1-RR);E.qtcH=E.qt+1.75*(E.fc-60);E.qtc=E.qtcF;
     const lim=X==='f'?460:450;E.qtLim=lim;E.qtCat=E.qtc>=500?3:E.qtc>=lim?2:E.qtc<=360?1:0;}
   const sv1=n('ecg_sv1'),rv5=n('ecg_rv5'),rv6=n('ecg_rv6'),ravl=n('ecg_ravl'),sv3=n('ecg_sv3'),sv4=n('ecg_sv4'),sd=n('ecg_sd'),rv1=n('ecg_rv1'),sv56=n('ecg_sv56');
@@ -1894,7 +1922,7 @@ function ecgCalc(S,R){const E={},X=S.sex;const n=id=>v(id);
   if(ok(sd)&&ok(sv4)){E.peg=sd+sv4;const cut=X==='f'?23:28;L.push(['Peguero-Lo Presti (SD + SV4)',f(E.peg,1)+' mm','≥'+cut+' mm',E.peg>=cut]);if(E.peg>=cut)by.push('Peguero-Lo Presti');}
   E.lvhRows=L;E.lvhBy=by;E.lvh=by.length>0;
   if(ok(rv1)&&ok(sv56)){E.rvhV=rv1+sv56;E.rvh=E.rvhV>10.5;}
-  E.lae=(n('ecg_pd')>=120)||(n('ecg_ptf')>=40);E.rae=n('ecg_p2')>=2.5;
+  E.lae=(E.pd>=120)||(E.ptf>=40);E.rae=n('ecg_p2')>=2.5;
   const dx=[];const add=(lvl,t,m)=>dx.push({lvl,t,m});
   // Ritmo y frecuencia
   if(E.rit==='fa')add(2,'Fibrilación auricular','Calcular CHA₂DS₂-VA y valorar anticoagulación; control de frecuencia (objetivo en reposo <110 lpm). Si no constaba, marcar FA en Antecedentes.');
