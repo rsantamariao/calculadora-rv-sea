@@ -227,6 +227,11 @@ textarea#rep{width:100%;min-height:200px;font-family:var(--mono);font-size:12px;
         <button type="button" class="primary" id="bAddTto">Añadir</button>
         <div class="pqk" id="t_pq" style="grid-column:1/-1"></div>
       </div></section>
+    <section class="card box"><h2>Pegar lista de fármacos <span class="ref">receta, informe o historia · se revisa antes de añadir</span></h2>
+      <p class="note">Pega la lista tal cual (un fármaco por línea o separados por comas o punto y coma). Se reconocen principios activos, combinaciones y nombres comerciales, y se extraen la dosis y la pauta cuando vienen en el texto. Revisa la tabla y pulsa «Añadir seleccionados».</p>
+      <textarea id="pl_txt" rows="5" spellcheck="false" placeholder="p. ej.&#10;ENALAPRIL 20 MG COMPRIMIDOS 1-0-0&#10;Adiro 100 mg en la comida&#10;Co-Diovan 160/12,5 1-0-0&#10;Ozempic 1 mg semanal&#10;Omeprazol 20 mg en ayunas" style="width:100%;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"></textarea>
+      <div class="btns" style="margin-top:8px"><button type="button" class="primary" id="bPlId">Identificar fármacos</button><button type="button" id="bPlClr">Limpiar</button></div>
+      <div id="pl_res"></div></section>
     <section class="card box"><h2>Tratamiento actual</h2><div class="scroll"><table><thead><tr><th>Fármaco</th><th>Presentación</th><th>Pauta</th><th></th></tr></thead><tbody id="ttoList"></tbody></table></div><div id="ttoInfo" class="note"></div><div class="grid" id="f_tto"></div></section>
     <section class="card box"><h2>Intensidad hipolipemiante <span class="ref">Tabla 11</span></h2><div class="grid" id="f_reg"></div><div id="regAuto" class="note"></div><p class="note">Si en Tratamiento actual hay hipolipemiantes con su dosis, la calculadora estima su potencia y el cLDL basal a partir de ellos. La pauta equivalente solo se usa si no hay ninguno en la lista.</p></section>
     <section class="card box"><h2>Antecedentes y tratamiento en texto</h2>
@@ -1080,6 +1085,127 @@ function popDrugs(){const q=($('t_q').value||'').trim().toLowerCase().normalize(
   const cur=$('t_drug').value;$('t_drug').innerHTML=l.length?l.map(n=>`<option${n===cur?' selected':''}>${n===FREE?'Otro fármaco (escribir nombre)':n+(DRUGG[n]==='Combinaciones antidiabéticas no comercializadas en España'?' (no comercializado en España)':'')}</option>`).join(''):'<option value="">Sin resultados</option>';
   [...$('t_drug').options].forEach((o,i)=>{if(l[i])o.value=l[i];});popPres();}
 popDrugs();
+
+// ===== Pegar lista de fármacos =====
+const plN=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[®™]/g,'');
+const PL_SKIP=new Set(['Otro fármaco (indícalo en la dosis)','Inhibidor de la bomba de protones','Heparina de bajo peso molecular','Insulina rápida o ultrarrápida','Insulina premezclada','Semaglutida subcutánea','Semaglutida oral','Semaglutida 2,4 mg','Liraglutida 3 mg','Parches de nicotina','Nicotina oral (chicles o comprimidos)']);
+// Sinónimos y nombres comerciales → componentes (nombre normalizado del componente del catálogo) o fármaco especial (@)
+const PL_SYN={aas:['acido acetilsalicilico'],'a.a.s':['acido acetilsalicilico'],adiro:['acido acetilsalicilico'],tromalyt:['acido acetilsalicilico'],aspirina:['acido acetilsalicilico'],
+ sintrom:['acenocumarol'],aldocumar:['warfarina'],eliquis:['apixaban'],xarelto:['rivaroxaban'],lixiana:['edoxaban'],pradaxa:['dabigatran'],plavix:['clopidogrel'],iscover:['clopidogrel'],efient:['prasugrel'],brilique:['ticagrelor'],duoplavin:['acido acetilsalicilico','clopidogrel'],
+ renitec:['enalapril'],acovil:['ramipril'],zestril:['lisinopril'],prinivil:['lisinopril'],coversyl:['perindopril'],capoten:['captopril'],
+ cozaar:['losartan'],diovan:['valsartan'],atacand:['candesartan'],parapres:['candesartan'],aprovel:['irbesartan'],karvea:['irbesartan'],olmetec:['olmesartan'],openvas:['olmesartan'],ixia:['olmesartan'],micardis:['telmisartan'],pritor:['telmisartan'],
+ entresto:['sacubitrilo','valsartan'],norvas:['amlodipino'],amlodipina:['amlodipino'],zanidip:['lercanidipino'],lercadip:['lercanidipino'],adalat:['nifedipino'],artedil:['manidipino'],masdil:['diltiazem'],manidon:['verapamilo'],
+ hctz:['hidroclorotiazida'],hct:['hidroclorotiazida'],esidrex:['hidroclorotiazida'],higroton:['clortalidona'],tertensif:['indapamida'],seguril:['furosemida'],sutril:['torasemida'],dilutol:['torasemida'],aldactone:['espironolactona'],elecor:['eplerenona'],inspra:['eplerenona'],kerendia:['finerenona'],
+ emconcor:['bisoprolol'],coropres:['carvedilol'],lobivon:['nebivolol'],tenormin:['atenolol'],lopresor:['metoprolol'],beloken:['metoprolol'],carduran:['doxazosina'],rasilez:['aliskireno'],
+ 'co-renitec':['enalapril','hidroclorotiazida'],'co-diovan':['valsartan','hidroclorotiazida'],'cozaar plus':['losartan','hidroclorotiazida'],'atacand plus':['candesartan','hidroclorotiazida'],'parapres plus':['candesartan','hidroclorotiazida'],coaprovel:['irbesartan','hidroclorotiazida'],karvezide:['irbesartan','hidroclorotiazida'],'olmetec plus':['olmesartan','hidroclorotiazida'],'micardis plus':['telmisartan','hidroclorotiazida'],
+ exforge:['valsartan','amlodipino'],'exforge hct':['valsartan','amlodipino','hidroclorotiazida'],sevikar:['olmesartan','amlodipino'],'sevikar hct':['olmesartan','amlodipino','hidroclorotiazida'],twynsta:['telmisartan','amlodipino'],coveram:['perindopril','amlodipino'],bipreterax:['perindopril','indapamida'],preterax:['perindopril','indapamida'],coripren:['enalapril','lercanidipino'],zanipress:['enalapril','lercanidipino'],
+ cardyl:['atorvastatina'],lipitor:['atorvastatina'],zarator:['atorvastatina'],prevencor:['atorvastatina'],crestor:['rosuvastatina'],rosuvastatin:['rosuvastatina'],zocor:['simvastatina'],lipemol:['pravastatina'],liplat:['pravastatina'],livazo:['pitavastatina'],alipza:['pitavastatina'],lescol:['fluvastatina'],digaril:['fluvastatina'],
+ ezetrol:['ezetimiba'],nilemdo:['acido bempedoico'],bempedoico:['acido bempedoico'],nustendi:['acido bempedoico','ezetimiba'],atozet:['atorvastatina','ezetimiba'],orvatez:['atorvastatina','ezetimiba'],vytorin:['simvastatina','ezetimiba'],inegy:['simvastatina','ezetimiba'],cholib:['simvastatina','fenofibrato'],pravafenix:['pravastatina','fenofibrato'],
+ praluent:['alirocumab'],repatha:['evolocumab'],leqvio:['inclisiran'],vazkepa:['icosapento de etilo'],icosapento:['icosapento de etilo'],omacor:['acidos grasos omega-3'],'omega 3':['acidos grasos omega-3'],'omega-3':['acidos grasos omega-3'],secalip:['fenofibrato'],
+ dianben:['metformina'],januvia:['sitagliptina'],tesavel:['sitagliptina'],xelevia:['sitagliptina'],trajenta:['linagliptina'],galvus:['vildagliptina'],jalra:['vildagliptina'],onglyza:['saxagliptina'],vipidia:['alogliptina'],actos:['pioglitazona'],diamicron:['gliclazida'],amaryl:['glimepirida'],novonorm:['repaglinida'],
+ jardiance:['empagliflozina'],forxiga:['dapagliflozina'],invokana:['canagliflozina'],steglatro:['ertugliflozina'],trulicity:['dulaglutida'],victoza:['liraglutida'],mounjaro:['tirzepatida'],
+ synjardy:['metformina','empagliflozina'],xigduo:['metformina','dapagliflozina'],vokanamet:['metformina','canagliflozina'],segluromet:['metformina','ertugliflozina'],janumet:['metformina','sitagliptina'],velmetia:['metformina','sitagliptina'],efficib:['metformina','sitagliptina'],eucreas:['metformina','vildagliptina'],icandra:['metformina','vildagliptina'],jentadueto:['metformina','linagliptina'],vipdomet:['metformina','alogliptina'],competact:['metformina','pioglitazona'],glyxambi:['empagliflozina','linagliptina'],incresync:['alogliptina','pioglitazona'],tandemact:['pioglitazona','glimepirida'],komboglyze:['metformina','saxagliptina'],qtern:['dapagliflozina','saxagliptina'],
+ xultophy:['insulina degludec','liraglutida'],suliqua:['insulina glargina','lixisenatida'],
+ lantus:['insulina glargina'],abasaglar:['insulina glargina'],toujeo:['insulina glargina'],glargina:['insulina glargina'],tresiba:['insulina degludec'],degludec:['insulina degludec'],levemir:['insulina detemir'],detemir:['insulina detemir'],nph:['insulina nph'],insulatard:['insulina nph'],humulina:['insulina nph'],
+ zyloric:['alopurinol'],adenuric:['febuxostat'],eutirox:['levotiroxina'],levothroid:['levotiroxina'],champix:['vareniclina'],todacitan:['citisina'],zyntabac:['bupropion'],xenical:['orlistat'],mysimba:['naltrexona','bupropion'],
+ procoralan:['ivabradina'],ranexa:['ranolazina'],lanacordin:['digoxina'],trangorex:['amiodarona'],multaq:['dronedarona'],apocard:['flecainida'],uniket:['mononitrato de isosorbida'],coronur:['mononitrato de isosorbida'],trinispray:['nitroglicerina'],solinitrina:['nitroglicerina'],nitroderm:['nitroglicerina'],
+ ozempic:['@sema'],rybelsus:['@semaoral'],wegovy:['@sema24'],semaglutida:['@sema'],saxenda:['@lira3'],
+ novorapid:['@irap'],fiasp:['@irap'],humalog:['@irap'],apidra:['@irap'],aspart:['@irap'],lispro:['@irap'],glulisina:['@irap'],actrapid:['@irap'],novomix:['@imix'],'humalog mix':['@imix'],
+ omeprazol:['@ibp:Omeprazol'],pantoprazol:['@ibp:Pantoprazol'],esomeprazol:['@ibp:Esomeprazol'],lansoprazol:['@ibp:Lansoprazol'],nexium:['@ibp:Esomeprazol'],pantecta:['@ibp:Pantoprazol'],anagastra:['@ibp:Pantoprazol'],
+ enoxaparina:['@hbpm:Enoxaparina'],clexane:['@hbpm:Enoxaparina'],bemiparina:['@hbpm:Bemiparina'],hibor:['@hbpm:Bemiparina'],tinzaparina:['@hbpm:Tinzaparina'],innohep:['@hbpm:Tinzaparina'],
+ 'parche de nicotina':['@nicp'],'parches de nicotina':['@nicp'],nicotinell:['@nicp'],niquitin:['@nicp'],'chicles de nicotina':['@nico']};
+const PL_SINGLE={},PL_COMBO={};const PL_KEYS=[];
+DRUGS.forEach(n=>{if(PL_SKIP.has(n))return;const cs=n.split('/').map(c=>plN(c).trim());
+  if(cs.length>1)PL_COMBO[[...cs].sort().join('|')]=n;else PL_SINGLE[cs[0]]=n;
+  cs.forEach(c=>{if(!PL_KEYS.some(k=>k.k===c))PL_KEYS.push({k:c,c:[c]});});});
+Object.entries(PL_SYN).forEach(([k,c])=>PL_KEYS.push({k:plN(k),c}));
+PL_KEYS.sort((a,b)=>b.k.length-a.k.length);
+function plLev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let pr=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,pr+(a[i-1]===b[j-1]?0:1));pr=t;}}return d[b.length];}
+function plSpecial(tag,L){const [t,h]=tag.slice(1).split(':');
+  if(t==='sema')return {n:/oral|comprimid|rybelsus/.test(L)?'Semaglutida oral':/wegovy|\b2[,.]4\b|\b1[,.]7\b/.test(L)?'Semaglutida 2,4 mg':'Semaglutida subcutánea'};
+  if(t==='semaoral')return {n:'Semaglutida oral'};if(t==='sema24')return {n:'Semaglutida 2,4 mg'};if(t==='lira3')return {n:'Liraglutida 3 mg'};
+  if(t==='irap')return {n:/mix|bifasic|25\/75|30\/70|50\/50/.test(L)?'Insulina premezclada':'Insulina rápida o ultrarrápida'};if(t==='imix')return {n:'Insulina premezclada'};
+  if(t==='ibp')return {n:'Inhibidor de la bomba de protones',hint:h};if(t==='hbpm')return {n:'Heparina de bajo peso molecular',hint:h};
+  if(t==='nicp')return {n:'Parches de nicotina'};if(t==='nico')return {n:'Nicotina oral (chicles o comprimidos)'};return null;}
+function plDose(L){const m=L.match(/(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)*)\s*(mg|mcg|µg|ug|microgramos|g|ui|u\/ml|mg\/24\s*h|mg\/16\s*h)\b/);
+  if(!m||m[2]==='ui')return null;let u=m[2].replace(/\s+/g,'');u=/mcg|µg|ug|micro/.test(u)?'µg':u;return {d:m[1].replace(/\s+/g,'').replace(/\./g,','),u};}
+function plPauta(L,inj){let p='';const f=x=>x.replace(/\b1\/2\b|0[,.]5/g,'½');
+  let m=f(L).match(/(?:^|[\s(:,])((?:\d|½|¼)(?:\s*-\s*(?:\d|½|¼)){2,3})(?=$|[\s),.;])/);
+  if(m)p=m[1].replace(/\s+/g,'');
+  else if((m=L.match(/(?:cada|c\/)\s*(\d+)\s*h/)))p=+m[1]===24?'1 vez al día':+m[1]===12?'1-0-1':+m[1]===8?'1-1-1':`cada ${m[1]} h`;
+  else if(/semanal|(?:una|1)\s*vez\s*(?:a|por|cada)\s*(?:la\s*)?semana|cada semana/.test(L))p='1 vez a la semana';
+  else if(/cada\s*(?:2|dos)\s*semanas|quincenal|cada\s*14\s*dias/.test(L))p='Cada 2 semanas';
+  else if(/cada\s*(?:4|cuatro)\s*semanas|cada\s*28\s*dias/.test(L))p='Cada 4 semanas';
+  else if(/mensual|(?:una|1)\s*vez\s*al\s*mes|cada\s*mes/.test(L))p='1 vez al mes';
+  else if(/cada\s*6\s*meses|semestral/.test(L))p='Cada 6 meses';
+  else if(/dias alternos|cada\s*48/.test(L))p='1-0-0 a días alternos';
+  else if((m=L.match(/(\d)\s*(?:veces|vez)\s*al\s*dia/)))p=m[1]==='1'?'1 vez al día':`${m[1]} veces al día`;
+  else if(/\bal dia\b|\bdiari[oa]\b|cada dia/.test(L))p='1 vez al día';
+  if(!p&&(m=L.match(/(\d+)\s*(?:ui|unidades)\b/))&&inj)p=`${m[1]} UI`;
+  if(!p&&/segun (pauta|inr|control|hematolog)/.test(L))p='Según pauta (control de INR)';
+  if(/si precisa|a demanda|\bs\/p\b|si dolor|\bprn\b/.test(L))p=p?p+' si precisa':'Si precisa';
+  if(inj&&p&&!/si precisa/i.test(p)&&!/\(sc\)/.test(p)&&!/^\d+ UI$/.test(p))p+=' (sc)';
+  const mo=/en ayunas|ayunas/.test(L)?'en ayunas':/desayuno/.test(L)?'en el desayuno':/comida|almuerzo/.test(L)?'en la comida':/cena/.test(L)?'en la cena':/acostarse|noche/.test(L)?'al acostarse':'';
+  if(mo&&!(mo==='en la cena'&&/^0-0-1/.test(p)))p=(p?p+' ':'')+mo;
+  return p;}
+function plPres(n,dose,hint){const o=presOf(n);if(!o.length)return dose?`${dose.d} ${dose.u}`:'';const on=o.map(plN);
+  const hm=x=>!hint||x.includes(plN(hint));
+  if(dose){const d=plN(dose.d),u=plN(dose.u);const i=on.findIndex(x=>hm(x)&&(x.startsWith(d+' '+u)||x.includes(' '+d+' '+u)||x.startsWith(d+' ')));if(i>=0)return o[i];return (hint?hint+' ':'')+`${dose.d} ${dose.u}`;}
+  if(hint){const i=on.findIndex(hm);if(i>=0)return o[i];}
+  return o.length===1?o[0]:'';}
+function plParse(txt){const rows=[];
+  const lines=txt.split(/\r?\n|;|,\s+(?=[a-záéíóúñ])/i).map(x=>x.replace(/^\s*(?:[-•*·–>]+|\d{1,2}[.)])\s*/,'').trim()).filter(x=>x&&/[a-záéíóúñ]{3}/i.test(x));
+  lines.forEach(src=>{const L=' '+plN(src).replace(/\s+/g,' ')+' ';if(/^\s*(tratamiento|medicacion|farmacos|medicamentos)[^:]*:\s*$/.test(L))return;
+    let used=L,hits=[],aprox=false;
+    PL_KEYS.forEach(K=>{const re=new RegExp('(^|[^a-z0-9])'+K.k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=[^a-z0-9]|$)');const m=used.match(re);if(m){hits.push({c:K.c,i:m.index});used=used.replace(re,'$1'+' '.repeat(K.k.length));}});
+    if(!hits.length){used.split(/[^a-z\-]+/).filter(w=>w.length>=6).forEach(w=>{let best=null,bd=9;PL_KEYS.forEach(K=>{if(/\s/.test(K.k)||K.k.length<6)return;const dd=plLev(w,K.k);if(dd<bd){bd=dd;best=K;}});
+      if(best&&bd<=(best.k.length>=9?2:1)){hits.push({c:best.c,i:L.indexOf(w)});aprox=true;}});}
+    hits.sort((a,b)=>a.i-b.i);
+    const comps=[],spec=[];hits.forEach(h=>h.c.forEach(c=>{if(c[0]==='@')spec.push(c);else if(!comps.includes(c))comps.push(c);}));
+    const dose=plDose(L);const out=[];
+    spec.forEach(t=>{const r=plSpecial(t,L);if(r)out.push(r);});
+    if(comps.length>1){const key=[...comps].sort().join('|');
+      if(PL_COMBO[key]){let cd=dose;if(!cd||!cd.d.includes('/')){const nums=PL_COMBO[key].split('/').map(c=>{const h=hits.find(x=>x.c.includes(plN(c).trim()));if(!h)return null;const m=L.slice(h.i).match(/^[^\d]{0,30}?(\d+(?:[.,]\d+)?)\s*(?:mg)?(?![\d-])/);return m?m[1].replace('.',','):null;});
+          if(nums.every(Boolean))cd={d:nums.join('/'),u:'mg'};}
+        out.push({n:PL_COMBO[key],dose:cd,split:false,combo:true});}
+      else{const ds=dose&&dose.d.split('/');comps.forEach((c,i)=>{out.push(PL_SINGLE[c]?{n:PL_SINGLE[c],dose:ds&&ds.length===comps.length?{d:ds[i],u:dose.u}:null,split:true}:{n:null,txt:c});});}}
+    else if(comps.length===1){out.push(PL_SINGLE[comps[0]]?{n:PL_SINGLE[comps[0]]}:{n:null});}
+    if(!out.length)out.push({n:null});
+    out.forEach(o=>{const n=o.n;const inj=n?isInj(n,''):false;const dd=(o.split||o.combo)?o.dose:dose;
+      rows.push({src,n:n||'__other',conf:!n?'no':aprox?'aprox':'ok',split:!!o.split,dose:dd,hint:o.hint,pres:n?plPres(n,dd,o.hint):'',pauta:plPauta(L,inj||(n&&isInj(n,plPres(n,dd,o.hint)))),on:true});});});
+  return rows;}
+let PL=[];
+const plEsc=x=>String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+function plRender(){const box=$('pl_res');if(!PL.length){box.innerHTML='';return;}
+  const dOpts=n=>`<option value="__other"${n==='__other'?' selected':''}>→ Otros tratamientos (texto libre)</option><option value="${plEsc(FREE)}"${n===FREE?' selected':''}>Otro fármaco (con su nombre)</option>`+DRUGS.filter(x=>x!==FREE).map(x=>`<option${x===n?' selected':''}>${plEsc(x)}</option>`).join('');
+  const ok1=PL.filter(r=>r.conf==='ok').length,ap=PL.filter(r=>r.conf==='aprox').length,no=PL.filter(r=>r.conf==='no').length;
+  box.innerHTML=`<p class="note" style="margin-top:10px">${PL.length} fila${PL.length>1?'s':''}: ${ok1} identificada${ok1!==1?'s':''}${ap?`, ${ap} aproximada${ap>1?'s':''} (revisar)`:''}${no?`, ${no} sin reconocer (se añaden como texto a «Otros tratamientos no cardiovasculares»; desmárcalas o elige el fármaco si no quieres eso)`:''}.</p>
+  <div class="scroll"><table class="pltab"><thead><tr><th>Añadir</th><th>Texto pegado</th><th>Fármaco</th><th>Presentación</th><th>Pauta</th></tr></thead><tbody>${PL.map((r,i)=>{
+    const isO=r.n==='__other'||r.n===FREE;const po=isO?[]:presOf(r.n);const cur=r.pres||'';const dup=!isO&&TTO.some(t=>t.n===r.n);
+    const chipc=r.conf==='ok'?'c0':r.conf==='aprox'?'c1':'c2',chipt=r.conf==='ok'?'✓ identificado':r.conf==='aprox'?'≈ aproximado':'? no reconocido';
+    return `<tr data-pl="${i}"><td><input type="checkbox" data-plk="on" ${r.on?'checked':''} aria-label="Añadir fila ${i+1}"></td>
+      <td style="max-width:220px"><span class="note">${plEsc(r.src)}</span>${r.split?'<br><span class="note">(componente de una combinación no incluida en el catálogo)</span>':''}</td>
+      <td><select data-plk="n" style="max-width:260px">${dOpts(r.n)}</select><div style="margin-top:4px"><span class="chip ${chipc}">${chipt}</span>${dup?' <span class="chip c1">ya en el tratamiento</span>':''}</div></td>
+      <td>${isO?`<input type="text" data-plk="pres" value="${plEsc(cur)}" placeholder="${r.n==='__other'?'—':'Nombre y presentación'}" style="max-width:220px">`:`<select data-plk="pres" style="max-width:240px">${po.map(x=>`<option${x===cur?' selected':''}>${plEsc(x)}</option>`).join('')}${cur&&!po.includes(cur)?`<option selected>${plEsc(cur)}</option>`:''}<option value=""${!cur?' selected':''}>Sin especificar</option></select>`}</td>
+      <td><input type="text" data-plk="pauta" list="pautaList" value="${plEsc(r.pauta)}" placeholder="Elige o escribe" style="max-width:240px"></td></tr>`;}).join('')}</tbody></table></div>
+  <div class="btns" style="margin-top:8px"><button type="button" class="primary" id="bPlAdd">Añadir seleccionados</button><button type="button" id="bPlAll">Marcar todos</button><button type="button" id="bPlNone">Desmarcar todos</button></div>`;}
+document.addEventListener('click',e=>{const t=e.target;if(!t.id)return;
+  if(t.id==='bPlId'){PL=plParse($('pl_txt').value);plRender();if(!PL.length)toast('No se ha encontrado ningún fármaco en el texto');}
+  if(t.id==='bPlClr'){$('pl_txt').value='';PL=[];plRender();}
+  if(t.id==='bPlAll'||t.id==='bPlNone'){PL.forEach(r=>r.on=t.id==='bPlAll');plRender();}
+  if(t.id==='bPlAdd'){let n1=0;const oth=[];PL.filter(r=>r.on).forEach(r=>{
+      if(r.n==='__other'){oth.push([r.src].join(''));return;}
+      if(r.n===FREE){const nm=(r.pres||r.src).trim();TTO.push({g:'Otros',n:nm,p:'',d:r.pauta});n1++;return;}
+      TTO.push({g:DRUGG[r.n]||'Otros',n:r.n,p:r.pres||'',d:r.pauta||''});n1++;});
+    if(oth.length){const o=$('t_other');o.value=[o.value.trim(),...oth].filter(Boolean).join('; ');}
+    PL=[];plRender();$('pl_txt').value='';renderTto();render();
+    toast(`${n1} fármaco${n1!==1?'s':''} añadido${n1!==1?'s':''}${oth.length?` · ${oth.length} a «Otros tratamientos»`:''}`);}});
+document.addEventListener('change',e=>{const tr=e.target.closest&&e.target.closest('tr[data-pl]');if(!tr)return;const r=PL[+tr.dataset.pl],k=e.target.dataset.plk;if(!r||!k)return;
+  if(k==='on')r.on=e.target.checked;else if(k==='n'){r.n=e.target.value;r.conf=r.n==='__other'?'no':'ok';r.split=false;
+    r.pres=(r.n==='__other'||r.n===FREE)?(r.n===FREE?r.src:''):plPres(r.n,r.dose,r.hint);plRender();}
+  else r[k]=e.target.value;});
+document.addEventListener('input',e=>{const tr=e.target.closest&&e.target.closest('tr[data-pl]');if(!tr)return;const r=PL[+tr.dataset.pl],k=e.target.dataset.plk;if(r&&(k==='pauta'||k==='pres'))r[k]=e.target.value;});
+
 put('f_tto',[{t:'t',id:'t_other',l:'Otros tratamientos no cardiovasculares (texto libre)',ph:'p. ej. omeprazol 20 mg 1-0-0, paracetamol a demanda'}]);
 const SYNC=[['a_hta','htaTx'],['a_dl','dislip'],['a_hf','fh'],['a_ci','e_cor'],['a_ictus','e_stroke'],['a_eap','e_pad'],['a_ic','c_ic'],['a_dm','dm'],['a_smk','smk']];
 function syncPair(src,dst){const a=$(src),b=$(dst);if(!a||!b)return;if(a.type==='checkbox')b.checked=a.checked;else b.value=a.value;}
@@ -3454,7 +3580,7 @@ function fill(o){document.querySelectorAll('input,select').forEach(e=>{if(!e.id|
   popDrugs();COM=(o.__com||[]).slice();TTO=(o.__tto||[]).map(x=>({...x}));PRESC=[];popDrugsP();SYNC.forEach(([x,y])=>syncPair(y,x));renderCom();renderTto();render();}
 $('bEx').addEventListener('click',()=>{fill(EXAMPLE);toast('Ejemplo cargado')});
 $('bClr').addEventListener('click',()=>{fill({sex:'m',region:'low',smk:'0',regimen:'0',dm:'0',lpaU:'mg',crU:'mg',acrU:'mgg',eqSel:'ckd09',kfreReg:'non'});toast('Datos vaciados')});
-document.addEventListener('input',e=>{if(e.target.id!=='rep'&&e.target.id!=='full')render();});
+document.addEventListener('input',e=>{if(e.target.id==='rep'||e.target.id==='full'||e.target.id==='pl_txt'||(e.target.closest&&e.target.closest('#pl_res')))return;render();});
 document.addEventListener('change',e=>{if(e.target.id!=='rep'&&e.target.id!=='full')render();});
 $('bFull').addEventListener('click',()=>{showTab('rep');try{history.replaceState(null,'','#rep')}catch(_){}$('full').scrollIntoView({block:'start'});});
 document.addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.copy;if(!id||!$(id))return;const t=$(id).textContent;
